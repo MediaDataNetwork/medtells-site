@@ -6,10 +6,10 @@ layout: null
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Healthcare and technology | MEDTells</title>
-  <meta name="description" content="Find MEDTells healthcare, family support, mobile connectivity, television and digital services.">
+  <title>Healthcare and family services | MEDTells</title>
+  <meta name="description" content="Explore MEDTells healthcare, autism and caregiver resources, mobile connectivity, television and digital services.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <link rel="stylesheet" href="{{ site.baseurl }}/assets/home.css">
 </head>
 <body>
@@ -21,100 +21,52 @@ layout: null
         <span>MED<span class="brand-accent">Tells</span></span>
       </a>
       <nav aria-label="Main navigation">
-        <a href="#care">Healthcare</a>
-        <a href="#connectivity">Wireless &amp; technology</a>
-        <a href="#media">Television</a>
+        <a href="#ecosystem">All services</a>
         <a href="{{ site.baseurl }}/partners/">Vendors &amp; partners</a>
+        <a href="https://securevault.host/start">Request a solution</a>
       </nav>
     </div>
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="page-title">
+      <img class="hero-art" src="{{ site.baseurl }}/assets/family-care.webp" width="1536" height="1024" alt="A clinician fist-bumps a child as several generations of the family gather at the clinic." fetchpriority="high">
       <div class="shell hero-inner">
-        <h1 id="page-title">Healthcare, connectivity and media</h1>
-        <p>Find healthcare and autism resources, mobile services, on-demand programming and digital tools in one place.</p>
-        <a class="action primary" href="#ecosystem">Browse all services <span aria-hidden="true">↓</span></a>
+        <div class="hero-copy">
+          <h1 id="page-title">Healthcare for the whole family</h1>
+          <p>Find help with care coordination, autism resources, and tools that keep families and caregivers connected.</p>
+          <div class="hero-actions">
+            <a class="action primary" href="{{ site.baseurl }}/healthcare/">Explore healthcare <span aria-hidden="true">→</span></a>
+            <a class="action secondary" href="{{ site.baseurl }}/autism/">Open the Family Hub <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
       </div>
     </section>
-    <div class="shell directory" id="ecosystem">
-      <section class="service-group" id="care" aria-labelledby="care-title">
-        <h2 id="care-title">Healthcare &amp; family support</h2>
-        <ul class="service-grid" role="list">
-          <li class="service-card">
-            <h3>Healthcare Orchestrator</h3>
-            <p>Intake, records requests, referrals and follow-up for clinics and patients.</p>
-            <a class="action" href="{{ site.baseurl }}/healthcare/">Explore healthcare <span aria-hidden="true">→</span></a>
-          </li>
-          <li class="service-card">
-            <h3>Autism 360 &amp; Family Hub</h3>
-            <p>Find caregiver education, family resources and autism program information.</p>
-            <a class="action" href="{{ site.baseurl }}/autism/">Open Family Hub <span aria-hidden="true">→</span></a>
-          </li>
-          <li class="service-card">
-            <h3>GIGANZO Senior</h3>
-            <p>Explore communication tools and community resources for older adults.</p>
-            <a class="action" href="{{ site.baseurl }}/giganzo/">Explore GIGANZO <span aria-hidden="true">→</span></a>
-          </li>
-          <li class="service-card">
-            <h3>Wanido</h3>
-            <p>Employee engagement and workforce insights for organizations and care teams.</p>
-            <a class="action" href="{{ site.baseurl }}/wanido/">Explore Wanido <span aria-hidden="true">→</span></a>
-          </li>
-        </ul>
-      </section>
-      <section class="service-group" id="connectivity" aria-labelledby="connectivity-title">
-        <h2 id="connectivity-title">Wireless &amp; technology</h2>
-        <ul class="service-grid" role="list">
-          <li class="service-card">
-            <h3>MEDTells Wireless</h3>
-            <p>Explore mobile connectivity, routers, hotspots and connected devices.</p>
-            <a class="action" href="{{ site.baseurl }}/wireless/">Explore wireless <span aria-hidden="true">→</span></a>
-          </li>
-          <li class="service-card">
-            <h3>GreenBridge Mobile</h3>
-            <p>Explore mobile plans and connected resources for families and organizations.</p>
-            <a class="action" href="{{ site.baseurl }}/greenbridge/">Explore GreenBridge <span aria-hidden="true">→</span></a>
-          </li>
-          <li class="service-card">
-            <h3>SecureVault</h3>
-            <p>Find the digital workspace and its business tools.</p>
-            <a class="action" href="{{ site.baseurl }}/securevault/">Explore SecureVault <span aria-hidden="true">→</span></a>
-          </li>
-          <li class="service-card">
-            <h3>Products &amp; Digital Services</h3>
-            <p>Explore websites, PWAs, media production, AI workflows and social marketing.</p>
-            <a class="action" href="{{ site.baseurl }}/services/">Browse digital services <span aria-hidden="true">→</span></a>
-          </li>
-        </ul>
-      </section>
-      <section class="service-group" id="media" aria-labelledby="media-title">
-        <h2 id="media-title">Television &amp; media</h2>
-        <ul class="service-grid" role="list">
-          <li class="service-card">
-            <h3>MEDTells TV</h3>
-            <p>Find community programming and educational media.</p>
-            <a class="action" href="{{ site.baseurl }}/tv/">Open MEDTells TV <span aria-hidden="true">→</span></a>
-          </li>
-          <li class="service-card">
-            <h3>Autism TV</h3>
-            <p>Find educational programming for families and caregivers.</p>
-            <a class="action" href="{{ site.baseurl }}/autism-tv/">Open Autism TV <span aria-hidden="true">→</span></a>
-          </li>
-          <li class="service-card">
-            <h3>GIGANZO TV</h3>
-            <p>Open the streaming channel and browse its programming.</p>
-            <a class="action" href="https://securevault.host/tv">Open GIGANZO TV <span aria-hidden="true">→</span></a>
-          </li>
-        </ul>
-      </section>
-      <section class="partner-panel" aria-labelledby="partners-title">
-        <div>
-          <h2 id="partners-title">Technology vendors &amp; partners</h2>
-          <p>Explore the providers listed in the MEDTells vendor directory.</p>
+    <nav class="service-strip" id="ecosystem" aria-labelledby="services-title">
+      <div class="shell">
+        <div class="service-heading">
+          <h2 id="services-title">All MEDTells services</h2>
+          <a class="action request" href="https://securevault.host/start">Request information or a solution <span aria-hidden="true">→</span></a>
         </div>
-        <a class="action" href="{{ site.baseurl }}/partners/">Browse vendors &amp; partners <span aria-hidden="true">→</span></a>
-      </section>
-    </div>
+        <ul class="service-row" role="list">
+          <li><a class="service-button" href="{{ site.baseurl }}/healthcare/">Healthcare Orchestrator</a></li>
+          <li><a class="service-button" href="{{ site.baseurl }}/autism/">Autism 360 &amp; Family Hub</a></li>
+          <li><a class="service-button" href="https://giganzo.com/">GIGANZO Senior</a></li>
+          <li><a class="service-button" href="{{ site.baseurl }}/wireless/">MEDTells Wireless</a></li>
+          <li><a class="service-button" href="https://greenbridgemobile.com/">GreenBridge Mobile</a></li>
+          <li><a class="service-button" href="https://wanido.com/home">Wanido</a></li>
+          <li><a class="service-button" href="{{ site.baseurl }}/tv/">MEDTells TV</a></li>
+          <li><a class="service-button" href="https://medtells-api-preview8c73.scoryell.workers.dev/autism-tv/">Autism TV</a></li>
+          <li><a class="service-button" href="https://securevault.host/tv">GIGANZO TV</a></li>
+          <li><a class="service-button" href="https://securevault.host/">SecureVault</a></li>
+          <li><a class="service-button" href="{{ site.baseurl }}/services/">Digital Services</a></li>
+          <li><a class="service-button" href="https://securevault.host/pwa">PWA Studio</a></li>
+          <li><a class="service-button" href="https://securevault.host/social-marketing">Social Marketing</a></li>
+          <li><a class="service-button" href="https://securevault.host/start" aria-label="Request Website Development">Website Development <span class="request-label">Request</span></a></li>
+          <li><a class="service-button" href="https://securevault.host/start" aria-label="Request Media Production">Media Production <span class="request-label">Request</span></a></li>
+          <li><a class="service-button" href="https://securevault.host/start" aria-label="Request AI Business Solutions">AI Business Solutions <span class="request-label">Request</span></a></li>
+        </ul>
+      </div>
+    </nav>
   </main>
   <footer>
     <div class="shell footer-row">
