@@ -23,7 +23,7 @@ layout: null
       <nav aria-label="Main navigation">
         <a href="#ecosystem">All services</a>
         <a href="{{ site.baseurl }}/partners/">Vendors &amp; partners</a>
-        <a href="https://securevault.host/start">Request a solution</a>
+        <a href="#contact">Contact</a>
       </nav>
     </div>
   </header>
@@ -41,32 +41,168 @@ layout: null
         </div>
       </div>
     </section>
-    <nav class="service-strip" id="ecosystem" aria-labelledby="services-title">
-      <div class="shell">
-        <div class="service-heading">
-          <h2 id="services-title">All MEDTells services</h2>
-          <a class="action request" href="https://securevault.host/start">Request information or a solution <span aria-hidden="true">→</span></a>
-        </div>
-        <ul class="service-row" role="list">
-          <li><a class="service-button" href="{{ site.baseurl }}/healthcare/">Healthcare Orchestrator</a></li>
-          <li><a class="service-button" href="{{ site.baseurl }}/autism/">Autism 360 &amp; Family Hub</a></li>
-          <li><a class="service-button" href="https://giganzo.com/">GIGANZO Senior</a></li>
-          <li><a class="service-button" href="{{ site.baseurl }}/wireless/">MEDTells Wireless</a></li>
-          <li><a class="service-button" href="https://greenbridgemobile.com/">GreenBridge Mobile</a></li>
-          <li><a class="service-button" href="https://wanido.com/home">Wanido</a></li>
-          <li><a class="service-button" href="{{ site.baseurl }}/tv/">MEDTells TV</a></li>
-          <li><a class="service-button" href="https://medtells-api-preview8c73.scoryell.workers.dev/autism-tv/">Autism TV</a></li>
-          <li><a class="service-button" href="https://securevault.host/tv">GIGANZO TV</a></li>
-          <li><a class="service-button" href="https://securevault.host/">SecureVault</a></li>
-          <li><a class="service-button" href="{{ site.baseurl }}/services/">Digital Services</a></li>
-          <li><a class="service-button" href="https://securevault.host/pwa">PWA Studio</a></li>
-          <li><a class="service-button" href="https://securevault.host/social-marketing">Social Marketing</a></li>
-          <li><a class="service-button" href="https://securevault.host/start" aria-label="Request Website Development">Website Development <span class="request-label">Request</span></a></li>
-          <li><a class="service-button" href="https://securevault.host/start" aria-label="Request Media Production">Media Production <span class="request-label">Request</span></a></li>
-          <li><a class="service-button" href="https://securevault.host/start" aria-label="Request AI Business Solutions">AI Business Solutions <span class="request-label">Request</span></a></li>
+    <section class="shell service-directory" id="ecosystem" aria-labelledby="services-title">
+      <h2 id="services-title">Explore MEDTells services</h2>
+      <section class="service-group care" aria-labelledby="care-title">
+        <h3 id="care-title">Healthcare &amp; family support</h3>
+        <ul class="service-grid" role="list">
+          <li>
+            <a class="service-card" href="{{ site.baseurl }}/healthcare/">
+              <h4>Healthcare Orchestrator</h4>
+              <p>Coordinate intake, records requests, referrals and follow-up.</p>
+              <span class="card-action">Explore healthcare <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="service-card" href="{{ site.baseurl }}/autism/">
+              <h4>Autism 360 &amp; Family Hub</h4>
+              <p>Find caregiver education and autism program resources.</p>
+              <span class="card-action">Open the Family Hub <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="service-card" href="https://giganzo.com/">
+              <h4>GIGANZO Senior</h4>
+              <p>Explore communication and community resources for older adults.</p>
+              <span class="card-action">Visit GIGANZO <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="service-card" href="https://wanido.com/home">
+              <h4>Wanido</h4>
+              <p>Explore workforce engagement and insights for care teams.</p>
+              <span class="card-action">Visit Wanido <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
         </ul>
+      </section>
+      <section class="service-group digital" aria-labelledby="digital-title">
+        <h3 id="digital-title">Wireless &amp; digital tools</h3>
+        <ul class="service-grid" role="list">
+          <li>
+            <a class="service-card" href="{{ site.baseurl }}/wireless/">
+              <h4>MEDTells Wireless</h4>
+              <p>Find mobile, router, hotspot and connected-device options.</p>
+              <span class="card-action">Explore wireless <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="service-card" href="https://greenbridgemobile.com/">
+              <h4>GreenBridge Mobile</h4>
+              <p>Explore mobile plans and tools for families and organizations.</p>
+              <span class="card-action">Visit GreenBridge <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="service-card" href="https://securevault.host/">
+              <h4>SecureVault</h4>
+              <p>Open the digital workspace and its business tools.</p>
+              <span class="card-action">Open SecureVault <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="service-card" href="https://securevault.host/pwa">
+              <h4>PWA Studio</h4>
+              <p>Explore progressive web app design and submit an app brief.</p>
+              <span class="card-action">Open PWA Studio <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+      <section class="service-group media" aria-labelledby="media-title">
+        <h3 id="media-title">Television &amp; media</h3>
+        <ul class="service-grid" role="list">
+          <li>
+            <a class="service-card" href="{{ site.baseurl }}/tv/">
+              <h4>MEDTells TV</h4>
+              <p>Find community programming and educational media.</p>
+              <span class="card-action">Open MEDTells TV <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="service-card" href="https://medtells-api-preview8c73.scoryell.workers.dev/autism-tv/">
+              <h4>Autism TV</h4>
+              <p>Find educational programming for families and caregivers.</p>
+              <span class="card-action">Open Autism TV <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="service-card" href="https://securevault.host/tv">
+              <h4>GIGANZO TV</h4>
+              <p>Browse the GIGANZO streaming channel.</p>
+              <span class="card-action">Watch GIGANZO TV <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="service-card" href="https://securevault.host/start">
+              <h4>Media Production</h4>
+              <p>Tell us about your video or other media project.</p>
+              <span class="card-action">Request media production <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+      <section class="service-group business" aria-labelledby="business-title">
+        <h3 id="business-title">Business services</h3>
+        <ul class="service-grid" role="list">
+          <li>
+            <a class="service-card" href="{{ site.baseurl }}/services/">
+              <h4>Digital Services</h4>
+              <p>Browse website, app, media and marketing services.</p>
+              <span class="card-action">Browse digital services <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="service-card" href="https://securevault.host/social-marketing">
+              <h4>Social Marketing</h4>
+              <p>Plan a campaign and find social marketing tools.</p>
+              <span class="card-action">Open Social Marketing <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="service-card" href="https://securevault.host/start">
+              <h4>Website Development</h4>
+              <p>Tell us what you want to build or improve on your website.</p>
+              <span class="card-action">Request website development <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+          <li>
+            <a class="service-card" href="https://securevault.host/start">
+              <h4>AI Business Solutions</h4>
+              <p>Describe the workflow or business problem you want help with.</p>
+              <span class="card-action">Request an AI solution <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </section>
+    <section class="about-panel" id="about" aria-labelledby="about-title">
+      <div class="shell about-grid">
+        <div>
+          <h2 id="about-title">About MEDTells</h2>
+          <p>MEDTells, Inc. brings healthcare coordination, caregiver resources, connectivity and educational media together for families, care teams and community organizations.</p>
+          <a class="text-link" href="{{ site.baseurl }}/partners/">Meet our technology vendors and partners <span aria-hidden="true">→</span></a>
+        </div>
+        <div>
+          <h3>For families and caregivers</h3>
+          <p>Explore autism education, community programming and tools for staying connected.</p>
+          <h3>For clinics and organizations</h3>
+          <p>Explore support for patient intake, referrals, records requests and follow-up.</p>
+        </div>
       </div>
-    </nav>
+    </section>
+    <section class="contact-panel" id="contact" aria-labelledby="contact-title">
+      <div class="shell contact-grid">
+        <div>
+          <h2 id="contact-title">Contact MEDTells</h2>
+          <p>Have a question about a service, a collaboration, or a project? Tell us what you need and how to reach you. Keep medical records and other sensitive information out of general inquiries.</p>
+        </div>
+        <div class="contact-actions">
+          <a class="action request" href="https://securevault.host/start">Request information or a solution <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="mailto:scoryell@mediadatanetwork.com">Email our team <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
   </main>
   <footer>
     <div class="shell footer-row">
