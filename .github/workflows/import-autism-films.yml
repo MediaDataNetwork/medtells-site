@@ -1,0 +1,82 @@
+name: Import ten narrated Autism TV films
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-autism-films.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: autism-film-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Install media verifier
+        run: |
+          command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Copy and verify all ten MP4 files before changing player URLs
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, subprocess, tempfile
+          from urllib.parse import urlparse
+          page = pathlib.Path('autism-tv/channel-3/index.html')
+          html = page.read_text(encoding='utf-8')
+          match = re.search(r'const data=(\{.*?\});let channelIndex=', html, re.S)
+          assert match, 'Catalog not found'
+          catalog = json.loads(match.group(1))
+          films = [p for p in catalog['programs'] if p.get('edition') == 'Ping Voice']
+          assert len(films) == 10, 'Expected exactly ten films'
+          limit = 95 * 1024 * 1024
+          total = 0
+          target = page.parent / 'media'
+          target.mkdir(exist_ok=True)
+          for i, film in enumerate(films, 1):
+              url = film['media_url']
+              name = pathlib.PurePosixPath(urlparse(url).path).name
+              assert re.fullmatch(r'Ping_Voice_\d{2}_[a-z0-9_]+\.mp4', name), name
+              assert film['id'] == f'mdn-ping-voice-{i:02d}'
+              file = target / name
+              if url.startswith('https://'):
+                  assert urlparse(url).hostname == 'mediadatanetwork.com'
+                  with tempfile.TemporaryDirectory() as tmp:
+                      partial = pathlib.Path(tmp) / name
+                      subprocess.run(['curl','--fail','--location','--retry','3','--connect-timeout','20','--max-time','600','--max-filesize',str(limit),'--output',str(partial),url],check=True)
+                      assert 0 < partial.stat().st_size < limit, name
+                      partial.replace(file)
+              else:
+                  assert url == 'media/' + name and file.is_file(), url
+              assert 0 < file.stat().st_size < limit, name
+              report = json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type:format=duration','-of','json',str(file)]))
+              kinds = {s['codec_type'] for s in report['streams']}
+              assert {'audio','video'} <= kinds, f'Missing audio or video: {name}'
+              assert float(report['format']['duration']) > 0, name
+              total += file.stat().st_size
+              assert total < 700 * 1024 * 1024, 'Media exceeds safe site size budget'
+              film['media_url'] = 'media/' + name
+              print(f'Verified {name}: {file.stat().st_size} bytes')
+          page.write_text(html[:match.start(1)] + json.dumps(catalog,ensure_ascii=True,separators=(',',':')) + html[match.end(1):],encoding='utf-8')
+          print(f'All ten verified; total {total} bytes')
+          PY
+      - name: Commit media and player together
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add autism-tv/channel-3/media autism-tv/channel-3/index.html
+          if git diff --cached --quiet; then echo "Already imported"; exit 0; fi
+          git commit -m "Store ten verified narrated films in the MEDTells master repository"
+          git push origin HEAD:main
+      - name: Request GitHub Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"; then
+            echo "::warning::Media committed; a Pages rebuild may need to be triggered by a maintainer commit."
+          fi
