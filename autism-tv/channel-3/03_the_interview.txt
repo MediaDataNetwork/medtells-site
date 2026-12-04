@@ -1,0 +1,69 @@
+The Interview
+
+Alex had spent the last year learning how to test websites. They liked solving problems, writing clear bug reports, and finding the small details that made a page difficult to use.
+
+They also dreaded job interviews.
+
+The problem wasn't that Alex couldn't do the work. The problem was that some interviews felt like a different kind of test. Questions arrived without warning. The room was unfamiliar. People sometimes interpreted a pause as uncertainty, or a lack of eye contact as a lack of interest.
+
+Alex was autistic. They knew what helped them perform well, but asking for those things had not always gone smoothly.
+
+This time the invitation included a sentence: Please tell us if there is anything we can do to make the interview accessible.
+
+Alex read it twice. Then they wrote back, requesting written questions, a few moments to think, and a practical work sample.
+
+The recruiter replied, “Yes, we can do that.”
+
+On interview day, Alex found a small meeting room with a glass of water and a printed list of questions.
+
+The hiring manager, Priya, explained the format. They would talk about past experience, try a short work sample, and leave time for questions. Alex could refer to notes.
+
+The first question was about a difficult problem.
+
+Alex paused. Priya waited.
+
+“I tested a checkout page that looked fine on a desktop,” Alex said. “But on a phone, the payment button disappeared when the text size was increased.”
+
+“What did you do?”
+
+“I reproduced it, documented the steps, and suggested testing at different text sizes.”
+
+Priya wrote down the answer. She wasn't scoring Alex on how quickly they spoke, where they looked, or whether they made small talk.
+
+She was interested in the job requirements.
+
+For Alex, that difference meant they could concentrate on the actual question.
+
+The work sample was a simple website with a handful of problems. Alex found a broken form label and a button that couldn't be reached with the keyboard.
+
+They missed another issue.
+
+Priya showed them where to look. Alex asked a question, then explained how they would check similar pages in a real project.
+
+The exercise didn't require Alex to be extraordinary. It was an opportunity to demonstrate relevant skills, receive information and respond to it.
+
+At the end, Alex asked whether the team used written task descriptions and whether quiet work areas were available.
+
+Priya explained what the company already offered and what would need to be arranged. They talked about expectations and support, rather than assuming every autistic employee needed the same things.
+
+A week later, Alex received an offer.
+
+They accepted after reviewing the role, pay and working arrangements. It was a job, not a charity project.
+
+The first few weeks were not perfect. Alex sometimes needed clearer instructions. One meeting ran long, and an unexpected change left them unsure which task to do first.
+
+A colleague wrote down the new priorities. Alex asked for clarification, then got back to work.
+
+Other employees used the written priorities too.
+
+Autistic people have different strengths, support needs and employment goals. Some want full-time careers. Others need part-time work, substantial support, or different opportunities. A person's value is not measured by whether they have a job.
+
+For employers, accessible hiring begins with identifying what actually matters for a role and avoiding unnecessary barriers to demonstrating it.
+
+For Alex, the important thing was simple. They could arrive at work, ask questions, make mistakes, improve, and contribute without spending the whole day pretending to be somebody else.
+
+At the end of Friday, Alex sent a final bug report and closed their laptop.
+
+“See you Monday,” said a colleague.
+
+“See you Monday,” Alex replied.
