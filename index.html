@@ -10,7 +10,7 @@ layout: null
   <meta name="description" content="Explore MEDTells healthcare, autism and caregiver resources, mobile connectivity, television and digital services.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://securevault.host; media-src 'self' https://mediadatanetwork.com; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
-  <link rel="stylesheet" href="{{ site.baseurl }}/assets/home.css?v=medtells-tv-2">
+  <link rel="stylesheet" href="{{ site.baseurl }}/assets/home.css?v=medtells-circles-3">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -36,12 +36,20 @@ layout: null
         <div class="hero-copy">
           <h1 id="page-title">Healthcare for the whole family</h1>
           <p>Find help with care coordination, autism resources, and tools that keep families and caregivers connected.</p>
-          <div class="hero-actions">
-            <a class="action primary" href="{{ site.baseurl }}/healthcare/">Explore healthcare <span aria-hidden="true">→</span></a>
-            <a class="action secondary" href="{{ site.baseurl }}/autism/">Open the Family Hub <span aria-hidden="true">→</span></a>
-            <a class="action tv-hero-action" href="{{ site.baseurl }}/autism-tv/channel-3/">▶ Watch Autism TV</a>
-            <a class="action" href="{{ site.baseurl }}/autism-tv/news/">Autism Global News · Channel 05</a>
-          </div>
+        </div>
+        <div class="hero-actions hero-circles" role="group" aria-label="Explore MEDTells">
+          <a class="action primary" href="{{ site.baseurl }}/healthcare/">
+            <svg class="circle-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>
+            <span class="circle-label">Explore Healthcare</span>
+          </a>
+          <a class="action secondary" href="{{ site.baseurl }}/autism/">
+            <svg class="circle-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-7 9 7v11H3z"/><path d="M9 21v-7h6v7"/></svg>
+            <span class="circle-label">Open the Family Hub</span>
+          </a>
+          <a class="action tv-hero-action" href="{{ site.baseurl }}/autism-tv/channel-3/">
+            <svg class="circle-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="m10 8 5 2.5-5 2.5zM8 21h8m-4-4v4"/></svg>
+            <span class="circle-label">Watch Autism TV</span>
+          </a>
         </div>
       </div>
     </section>
