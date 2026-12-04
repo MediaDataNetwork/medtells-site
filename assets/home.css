@@ -281,3 +281,12 @@ footer { border-top: 1px solid var(--line); background: #f3f7f8; color: var(--mu
   .hero-circles .action { transition: none; }
   .hero-circles .action:hover, .hero-circles .action:focus-visible { transform: none; }
 }
+
+/* Optional family motion header; retain still image as fallback. */
+.hero-motion { opacity: 0; pointer-events: none; }
+.hero-motion.is-playing { opacity: 1; }
+.hero-motion-toggle { position: absolute; bottom: .65rem; right: max(.65rem, calc((100% - 74rem) / 2)); z-index: 1; min-height: 44px; padding: .45rem .8rem; color: white; background: #0a2834; border: 1px solid #bfdfdf; border-radius: 99px; font: 650 .8rem system-ui,sans-serif; cursor: pointer; }
+.hero-motion-toggle[hidden] { display: none; }
+.hero-motion-toggle:focus-visible { outline: 3px solid #ffca86; outline-offset: 3px; }
+.hero:has(.hero-motion-toggle:not([hidden])) .hero-inner { padding-bottom: 4rem; }
+@media(max-width:43rem){.hero-motion-toggle{right:1rem;}}
