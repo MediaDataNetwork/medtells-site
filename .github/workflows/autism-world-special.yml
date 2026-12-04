@@ -1,0 +1,151 @@
+name: Render Autism TV interactive special
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/autism-world-special.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: autism-world-special
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Kokoro and video tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libsndfile1 ffmpeg fonts-dejavu-core
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install 'kokoro>=0.9.4,<1' soundfile numpy pillow
+      - name: Generate narration and render ten 90-second chapters
+        env:
+          PYTHONUNBUFFERED: '1'
+        run: |
+          python - <<'PY'
+          import json, re, pathlib, subprocess, tempfile, textwrap, math
+          import numpy as np
+          import soundfile as sf
+          from PIL import Image, ImageDraw, ImageFont, ImageOps
+          from kokoro import KPipeline
+          root = pathlib.Path('autism-tv/special')
+          html = (root/'index.html').read_text()
+          chapters = json.loads(re.search(r'<script id="film-data" type="application/json">(.*?)</script>',html,re.S).group(1))
+          assert len(chapters)==10
+          pipeline=KPipeline(lang_code='a',device='cpu')
+          sr=24000
+          font='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+          bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          def run(*args):
+              subprocess.run(list(map(str,args)),check=True)
+          def stamp(seconds, sep='.'):
+              ticks=round(seconds*1000)
+              return f'{ticks//3600000:02d}:{ticks//60000%60:02d}:{ticks//1000%60:02d}{sep}{ticks%1000:03d}'
+          def ass_stamp(seconds):
+              ticks=round(seconds*100)
+              return f'{ticks//360000}:{ticks//6000%60:02d}:{ticks//100%60:02d}.{ticks%100:02d}'
+          def split(text):
+              words=text.split()
+              n=math.ceil(len(words)/19)
+              return [' '.join(words[round(j*len(words)/n):round((j+1)*len(words)/n)]) for j in range(n)]
+          vtt=['WEBVTT','']
+          with tempfile.TemporaryDirectory() as temp:
+              temp=pathlib.Path(temp)
+              parts=[]
+              for i,chapter in enumerate(chapters):
+                  print('Rendering chapter',i+1,chapter['title'],flush=True)
+                  cues=[]
+                  for paragraph in chapter['lines']:
+                      for cue in split(paragraph):
+                          arr=[np.asarray(a,dtype=np.float32) for _,_,a in pipeline(cue,voice='af_heart',speed=0.95) if a is not None]
+                          assert arr, cue
+                          audio=np.concatenate(arr)
+                          assert np.isfinite(audio).all() and np.max(np.abs(audio))>1e-5
+                          cues.append((cue,audio))
+                  speech=sum(len(a) for _,a in cues)/sr
+                  factor=max(1.0,speech/(90-0.4*len(cues)-1))
+                  if factor>1.25: print('::warning::Narration requires increased pace:',factor)
+                  audio_parts=[]
+                  timings=[]
+                  pos=0
+                  gap=max(0,(90*sr-sum(round(len(a)/factor) for _,a in cues))//len(cues))
+                  for j,(cue,a) in enumerate(cues):
+                      if factor>1.0001:
+                          inp=temp/'cue.wav'; out=temp/'cue-fit.wav'
+                          sf.write(inp,a,sr)
+                          run('ffmpeg','-y','-loglevel','error','-i',inp,'-af',f'atempo={factor:.8f}',out)
+                          a,_=sf.read(out,dtype='float32')
+                      start=pos/sr
+                      pos+=len(a)
+                      end=pos/sr
+                      audio_parts.extend([a,np.zeros(gap,dtype=np.float32)])
+                      pos+=gap
+                      timings.append((start,end,cue))
+                  # ffmpeg tempo can vary by a few samples; never truncate spoken words.
+                  combined=np.concatenate(audio_parts)
+                  if len(combined)>90*sr:
+                      overflow=len(combined)-90*sr
+                      assert overflow<=gap, 'Chapter duration overflow'
+                      combined=combined[:90*sr]
+                  elif len(combined)<90*sr:
+                      combined=np.pad(combined,(0,90*sr-len(combined)))
+                  assert timings[-1][1]<=90
+                  wav=temp/f'{i:02d}.wav'; sf.write(wav,combined,sr)
+                  canvas=Image.new('RGB',(1280,720),'#071827')
+                  art=Image.open(root.parent/'channel-3'/chapter['image']).convert('RGB')
+                  art=ImageOps.contain(art,(1180,478))
+                  canvas.paste(art,((1280-art.width)//2,78+(478-art.height)//2))
+                  d=ImageDraw.Draw(canvas)
+                  d.rectangle((0,0,1280,78),fill='#071827')
+                  d.text((36,14),'AUTISM TV ORIGINALS  |  DIFFERENT MINDS, DIFFERENT STORIES',font=ImageFont.truetype(bold,22),fill='#88e2d6')
+                  d.text((36,43),chapter['title'],font=ImageFont.truetype(bold,25),fill='white')
+                  d.rectangle((0,558,1280,720),fill='#071827')
+                  d.text((640,698),'AUTISM — A WORLD OF UNDERSTANDING   •   INFORMATIONAL PURPOSES ONLY · NOT MEDICAL ADVICE',anchor='ms',font=ImageFont.truetype(font,16),fill='#b6cfde')
+                  png=temp/f'{i:02d}.png'; canvas.save(png)
+                  ass=temp/f'{i:02d}.ass'
+                  lines=['[Script Info]','ScriptType: v4.00+','PlayResX: 1280','PlayResY: 720','[V4+ Styles]','Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding','Style: Caption,DejaVu Sans,30,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,2,60,60,55,1','[Events]','Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text']
+                  for start,end,cue in timings:
+                      wrapped=r'\N'.join(textwrap.wrap(cue,width=61))
+                      lines.append(f'Dialogue: 0,{ass_stamp(start)},{ass_stamp(end)},Caption,,0,0,0,,{wrapped}')
+                      vtt.extend([f'{stamp(i*90+start)} --> {stamp(i*90+end)}',cue,''])
+                  ass.write_text('\n'.join(lines),encoding='utf-8')
+                  part=temp/f'chapter-{i:02d}.mp4'
+                  run('ffmpeg','-y','-loglevel','error','-loop','1','-framerate','24','-i',png,'-i',wav,'-vf',f'ass={ass}','-t','90','-c:v','libx264','-preset','veryfast','-crf','24','-maxrate','600k','-bufsize','1200k','-pix_fmt','yuv420p','-c:a','aac','-b:a','64k','-ar','48000','-ac','1','-movflags','+faststart',part)
+                  parts.append(part)
+                  print('Chapter complete',i+1,'speech seconds',speech)
+              manifest=temp/'concat.txt'
+              manifest.write_text('\n'.join("file '"+str(p)+"'" for p in parts))
+              output=root/'autism-world.mp4'
+              run('ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',manifest,'-c','copy','-movflags','+faststart',output)
+              (root/'autism-world.vtt').write_text('\n'.join(vtt),encoding='utf-8')
+              report=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type:format=duration','-of','json',str(output)]))
+              assert {'video','audio'} <= {s['codec_type'] for s in report['streams']}
+              assert abs(float(report['format']['duration'])-900)<1.0, report
+              assert output.stat().st_size<95*1024*1024, 'Exceeds safe GitHub file size'
+              # Captions already burned into the picture. Leave optional VTT track off by default.
+              html=html.replace('src="autism-world.vtt" default','src="autism-world.vtt"').replace('15 MINUTE TARGET','15 MINUTES')
+              (root/'index.html').write_text(html,encoding='utf-8')
+              print('Verified final video:',report,'bytes:',output.stat().st_size)
+          PY
+      - name: Commit finished film, captions and page
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add autism-tv/special/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish verified 15-minute Autism TV interactive special"
+          git push origin HEAD:main
+      - name: Request Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::Pages rebuild may need a maintainer commit."
