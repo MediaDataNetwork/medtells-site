@@ -1,0 +1,65 @@
+name: MEDTells launch checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '**.html'
+      - 'assets/**'
+      - 'autism-hub/**'
+      - 'scripts/**'
+      - '.github/workflows/launch-checks.yml'
+permissions:
+  contents: read
+jobs:
+  source-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify local routes and media
+        run: python3 scripts/audit_site.py
+      - name: Check browser script syntax
+        run: |
+          node --check assets/family-hero.js
+          for script in autism-hub/assets/*.js autism-hub/sw.js; do node --check "$script" || exit 1; done
+      - name: Verify manifest and local safeguards
+        run: |
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          const read=p=>readFileSync(p,'utf8');
+          const m=JSON.parse(read('autism-hub/manifest.webmanifest'));
+          assert.equal(m.name,'MEDTells Caregiver Hub');
+          assert.equal(m.scope,'/autism-hub/');
+          const app=read('autism-hub/assets/app.js');
+          assert.ok(app.includes('Remote sign-in is not connected'));
+          assert.ok(app.includes('medtells_autism_hub_v1_'));
+          assert.ok(app.includes('AutismParents.lock()'));
+          assert.ok(read('index.html').includes('family-hero-15s.mp4'));
+          assert.ok(read('wireless/index.html').includes('https://greenbridgemobile.com/'));
+          JS
+  browser-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install temporary test dependencies
+        run: |
+          npm install --no-save --ignore-scripts @playwright/test@1.51.1
+          npx playwright install --with-deps chromium webkit
+      - name: Serve static Caregiver Hub (no production accounts)
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/medtells-server.log 2>&1 &
+      - name: Exercise synthetic device-local workflows
+        run: node scripts/launch-browser-check.mjs
