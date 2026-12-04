@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc"><title id="title">MedTells TV</title><desc id="desc">A modern blue television studio with teal lights and the MedTells TV brand.</desc><defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc"><title id="title">MEDTells TV</title><desc id="desc">A modern blue television studio with teal lights and the MEDTells TV brand.</desc><defs>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#030e1d"/><stop offset=".54" stop-color="#0c3247"/><stop offset="1" stop-color="#04121d"/></linearGradient>
 <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#081f38"/><stop offset=".5" stop-color="#135582"/><stop offset="1" stop-color="#08263a"/></linearGradient>
 <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#26647b"/><stop offset=".13" stop-color="#0a2537"/><stop offset="1" stop-color="#061420"/></linearGradient>
@@ -11,7 +11,7 @@
 <rect x="195" y="109" width="890" height="385" rx="12" fill="#050f1d" stroke="#5ca6b8" stroke-width="3"/><rect x="211" y="125" width="858" height="353" rx="5" fill="url(#screen)"/>
 <g fill="none" stroke="#49b9e2" opacity=".27"><path d="M211 414Q420 110 710 130T1069 256" stroke-width="3"/><path d="M211 450Q520 160 1069 165" stroke-width="10"/><path d="M211 470Q610 250 1069 395" stroke-width="2"/></g>
 <path d="M247 172h31v-31h18v31h31v18h-31v31h-18v-31h-31z" fill="#bdf3de" opacity=".95"/>
-<text x="640" y="300" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="99" text-anchor="middle" letter-spacing="-4">MedTells TV</text>
+<text x="640" y="300" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="99" text-anchor="middle" letter-spacing="-4">MEDTells TV</text>
 <path d="M400 332H880" stroke="#a6ead9" stroke-width="3" opacity=".8"/>
 <text x="640" y="378" fill="#d3f4f0" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="600" text-anchor="middle" letter-spacing="5">WATCH. LEARN. CONNECT.</text>
 <path d="M0 572L640 473 1280 572V720H0Z" fill="#071b28"/><path d="M0 640L640 487 1280 640M0 688L640 495 1280 688" fill="none" stroke="#1d5368" opacity=".5" stroke-width="2"/>
