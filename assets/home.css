@@ -290,3 +290,6 @@ footer { border-top: 1px solid var(--line); background: #f3f7f8; color: var(--mu
 .hero-motion-toggle:focus-visible { outline: 3px solid #ffca86; outline-offset: 3px; }
 .hero:has(.hero-motion-toggle:not([hidden])) .hero-inner { padding-bottom: 4rem; }
 @media(max-width:43rem){.hero-motion-toggle{right:1rem;}}
+
+/* Four home destinations, two columns on small phones. */
+.hero-actions.hero-circles{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,49rem)}.hero-circles .mobile-hero-action{background:#dbeff9;color:#103a53;border-color:#fff}.hero-circles .mobile-hero-action:hover{background:#c3f6e5}@media(max-width:35rem){.hero-actions.hero-circles{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,21rem)}.hero-circles .action{width:min(100%,7.5rem)}}
