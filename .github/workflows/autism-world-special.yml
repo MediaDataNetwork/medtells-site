@@ -74,30 +74,29 @@ jobs:
                   speech=sum(len(a) for _,a in cues)/sr
                   factor=max(1.0,speech/(90-0.4*len(cues)-1))
                   if factor>1.25: print('::warning::Narration requires increased pace:',factor)
-                  audio_parts=[]
-                  timings=[]
-                  pos=0
-                  gap=max(0,(90*sr-sum(round(len(a)/factor) for _,a in cues))//len(cues))
+                  fitted=[]
                   for j,(cue,a) in enumerate(cues):
                       if factor>1.0001:
                           inp=temp/'cue.wav'; out=temp/'cue-fit.wav'
                           sf.write(inp,a,sr)
                           run('ffmpeg','-y','-loglevel','error','-i',inp,'-af',f'atempo={factor:.8f}',out)
                           a,_=sf.read(out,dtype='float32')
+                      fitted.append((cue,a))
+                  remaining=90*sr-sum(len(a) for _,a in fitted)
+                  assert remaining>=0, 'Narration exceeds chapter duration'
+                  gap=remaining//len(fitted)
+                  audio_parts=[]
+                  timings=[]
+                  pos=0
+                  for cue,a in fitted:
                       start=pos/sr
                       pos+=len(a)
                       end=pos/sr
                       audio_parts.extend([a,np.zeros(gap,dtype=np.float32)])
                       pos+=gap
                       timings.append((start,end,cue))
-                  # ffmpeg tempo can vary by a few samples; never truncate spoken words.
                   combined=np.concatenate(audio_parts)
-                  if len(combined)>90*sr:
-                      overflow=len(combined)-90*sr
-                      assert overflow<=gap, 'Chapter duration overflow'
-                      combined=combined[:90*sr]
-                  elif len(combined)<90*sr:
-                      combined=np.pad(combined,(0,90*sr-len(combined)))
+                  combined=np.pad(combined,(0,90*sr-len(combined)))
                   assert timings[-1][1]<=90
                   wav=temp/f'{i:02d}.wav'; sf.write(wav,combined,sr)
                   canvas=Image.new('RGB',(1280,720),'#071827')
@@ -143,6 +142,7 @@ jobs:
           git add autism-tv/special/
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Publish verified 15-minute Autism TV interactive special"
+          git pull --rebase origin main
           git push origin HEAD:main
       - name: Request Pages rebuild
         env:
