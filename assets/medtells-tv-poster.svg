@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-labelledby="title desc"><title id="title">MedTells TV</title><desc id="desc">A modern blue television studio with teal lights and the MedTells TV brand.</desc><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#030e1d"/><stop offset=".54" stop-color="#0c3247"/><stop offset="1" stop-color="#04121d"/></linearGradient>
+<linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#081f38"/><stop offset=".5" stop-color="#135582"/><stop offset="1" stop-color="#08263a"/></linearGradient>
+<linearGradient id="desk" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#26647b"/><stop offset=".13" stop-color="#0a2537"/><stop offset="1" stop-color="#061420"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#4edbdf" stop-opacity=".48"/><stop offset="1" stop-color="#4edbdf" stop-opacity="0"/></radialGradient>
+<linearGradient id="trim"><stop stop-color="#2aaebd"/><stop offset=".5" stop-color="#bbf4e4"/><stop offset="1" stop-color="#2aaebd"/></linearGradient>
+</defs><path fill="url(#bg)" d="M0 0h1280v720H0z"/><ellipse cx="640" cy="300" rx="620" ry="370" fill="url(#glow)" opacity=".45"/>
+<path d="M0 82 Q640 -55 1280 82 L1280 111 Q640 -15 0 111Z" fill="#122f43"/><path d="M0 108Q640 -14 1280 108" fill="none" stroke="#63b0c7" stroke-width="5" opacity=".8"/>
+<g fill="#c7f7f0" opacity=".85"><rect x="140" y="47" width="88" height="9" rx="4"/><rect x="360" y="22" width="88" height="9" rx="4"/><rect x="596" y="14" width="88" height="9" rx="4"/><rect x="832" y="22" width="88" height="9" rx="4"/><rect x="1052" y="47" width="88" height="9" rx="4"/></g>
+<path d="M45 133L175 112V518L45 548Z M1105 112L1235 133V548L1105 518Z" fill="#0a2436" stroke="#1e596c" stroke-width="2"/><path d="M94 145V516 M1186 145V516" stroke="#4ccdcf" stroke-width="8" opacity=".8"/>
+<rect x="195" y="109" width="890" height="385" rx="12" fill="#050f1d" stroke="#5ca6b8" stroke-width="3"/><rect x="211" y="125" width="858" height="353" rx="5" fill="url(#screen)"/>
+<g fill="none" stroke="#49b9e2" opacity=".27"><path d="M211 414Q420 110 710 130T1069 256" stroke-width="3"/><path d="M211 450Q520 160 1069 165" stroke-width="10"/><path d="M211 470Q610 250 1069 395" stroke-width="2"/></g>
+<path d="M247 172h31v-31h18v31h31v18h-31v31h-18v-31h-31z" fill="#bdf3de" opacity=".95"/>
+<text x="640" y="300" fill="#fff" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="99" text-anchor="middle" letter-spacing="-4">MedTells TV</text>
+<path d="M400 332H880" stroke="#a6ead9" stroke-width="3" opacity=".8"/>
+<text x="640" y="378" fill="#d3f4f0" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="600" text-anchor="middle" letter-spacing="5">WATCH. LEARN. CONNECT.</text>
+<path d="M0 572L640 473 1280 572V720H0Z" fill="#071b28"/><path d="M0 640L640 487 1280 640M0 688L640 495 1280 688" fill="none" stroke="#1d5368" opacity=".5" stroke-width="2"/>
+<ellipse cx="640" cy="610" rx="455" ry="72" fill="#020b13" opacity=".85"/><path d="M265 508Q640 455 1015 508L976 615Q640 660 304 615Z" fill="url(#desk)" stroke="#367b92" stroke-width="2"/><path d="M265 508Q640 455 1015 508L969 529Q640 495 311 529Z" fill="#9adce2" opacity=".86"/><path d="M304 615Q640 660 976 615" fill="none" stroke="url(#trim)" stroke-width="5"/><text x="640" y="583" text-anchor="middle" fill="#bdf3de" font-family="Arial,Helvetica,sans-serif" font-size="25" font-weight="700" letter-spacing="5">FEATURED PROGRAM</text></svg>
