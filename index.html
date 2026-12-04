@@ -1,6 +1,7 @@
 ---
 layout: null
 ---
+{% assign family_motion = site.static_files | where: 'path', '/assets/family-hero-loop.mp4' | first %}
 <!doctype html>
 <html lang="en">
 <head>
@@ -9,8 +10,9 @@ layout: null
   <title>Healthcare and family services | MEDTells</title>
   <meta name="description" content="Explore MEDTells healthcare, autism and caregiver resources, mobile connectivity, television and digital services.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://securevault.host; media-src 'self' https://mediadatanetwork.com; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
-  <link rel="stylesheet" href="{{ site.baseurl }}/assets/home.css?v=medtells-circles-3">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://securevault.host; media-src 'self' https://mediadatanetwork.com; script-src {% if family_motion %}'self'{% else %}'none'{% endif %}; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <link rel="stylesheet" href="{{ site.baseurl }}/assets/home.css?v=medtells-motion-1">
+  {% if family_motion %}<script src="{{ site.baseurl }}/assets/family-hero.js" defer></script>{% endif %}
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -32,6 +34,10 @@ layout: null
   <main id="main">
     <section class="hero" aria-labelledby="page-title">
       <img class="hero-art" src="{{ site.baseurl }}/assets/family-care.webp" width="1536" height="1024" alt="A clinician fist-bumps a child as several generations of the family gather at the clinic." fetchpriority="high">
+      {% if family_motion %}
+      <video class="hero-art hero-motion" id="family-hero-video" muted loop playsinline preload="none" aria-hidden="true" data-src="{{ site.baseurl }}/assets/family-hero-loop.mp4"></video>
+      <button type="button" id="family-hero-toggle" class="hero-motion-toggle" hidden>Play background video</button>
+      {% endif %}
       <div class="shell hero-inner">
         <div class="hero-copy">
           <h1 id="page-title">Healthcare for the whole family</h1>
