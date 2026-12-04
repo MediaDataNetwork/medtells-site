@@ -13,7 +13,7 @@ permissions:
   contents: read
 jobs:
   source-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +45,7 @@ jobs:
           assert.ok(read('wireless/index.html').includes('https://greenbridgemobile.com/'));
           JS
   browser-preview:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
