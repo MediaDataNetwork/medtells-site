@@ -1,0 +1,5 @@
+# MEDTells app v1.0.0
+
+Public entry: /app/. 57 service destinations in 7 groups, static links to the actual website pages and external services. Includes local search, favorites, generic tasks, accessibility settings, browser installation and an offline shell. Caregiver Hub remains a separate scoped PWA; existing settings and games are not copied or changed. The main app is an unrestricted public directory. Hub parental controls do not extend to it. No remote registration, pairing, tracking, billing or clinical data access. The $9.99 plan is a proposal pending provider confirmation. Master Controller remains a separate authenticated Worker. Offline mode caches only the public main app shell; external and other service pages require internet unless separately cached by their own applications.
+
+Validation: automated source audit and synthetic Chromium/WebKit tests are configured in launch-checks.yml. Real device and live deployment verification are separate. No analytics or third-party scripts were introduced.

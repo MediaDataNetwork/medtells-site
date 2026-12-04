@@ -1,0 +1,38 @@
+import {chromium,webkit,devices} from '@playwright/test';
+import assert from 'node:assert/strict';
+for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,devices['Pixel 7']],[webkit,devices['iPhone 13']]]){
+ const browser=await engine.launch({headless:true});
+ try{
+  const context=await browser.newContext(options),page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:8765/app/');
+  await page.getByRole('heading',{name:'Healthcare for the whole family.'}).waitFor();
+  assert.equal(await page.locator('.service').count(),57);
+  await page.locator('#service-search').fill('GreenBridge');
+  assert.ok(await page.locator('.service:visible').count()>0);
+  assert.ok(await page.locator('.service:visible').count()<57);
+  await page.locator('#service-search').clear();
+  await page.locator('[data-favorite="healthcare"]').click();
+  await page.locator('#favorite-list').getByRole('link',{name:'Healthcare Orchestrator'}).waitFor();
+  await page.locator('#task-input').fill('Read a book');
+  await page.locator('#task-form button').click();
+  await page.locator('#tasks').getByText('Read a book',{exact:true}).waitFor();
+  await page.locator('#tasks input[type=checkbox]').check();
+  await page.locator('#task-count').getByText('1 of 1 completed').waitFor();
+  await page.reload();
+  await page.locator('#favorite-list').getByRole('link',{name:'Healthcare Orchestrator'}).waitFor();
+  assert.equal(await page.locator('#tasks input[type=checkbox]').isChecked(),true);
+  await page.locator('[data-pref="large"]').check();
+  assert.equal(await page.locator('html').evaluate(x=>x.classList.contains('large')),true);
+  await page.locator('#offline-status').getByText('Offline shell ready').waitFor({timeout:20000});
+  await page.reload();
+  await page.evaluate(()=>navigator.serviceWorker.ready);
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByRole('heading',{name:'Healthcare for the whole family.'}).waitFor();
+  await page.locator('#tasks').getByText('Read a book',{exact:true}).waitFor();
+  assert.deepEqual(errors,[]);
+  console.log('MEDTells app PASS',engine.name(),options.viewport);
+  await context.close();
+ }finally{await browser.close()}
+}
