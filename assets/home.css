@@ -237,3 +237,47 @@ footer { border-top: 1px solid var(--line); background: #f3f7f8; color: var(--mu
 
 /* MedTells TV public-facing branding */
 .tv-feature-copy a:not(.action){color:#a6ead9;font-weight:650;text-underline-offset:.2em}.tv-feature-copy a:not(.action):hover{color:#fff}.tv-screen-label span:last-child{color:#bdf3de;letter-spacing:.045em;text-transform:none}
+
+
+/* Homepage: three circular destinations across the bottom of the hero. */
+.hero-actions.hero-circles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  width: min(100%, 39rem);
+  margin: 2rem auto 0;
+  gap: clamp(.5rem, 3vw, 2rem);
+}
+.hero-circles .action {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  width: min(100%, 9rem);
+  aspect-ratio: 1 / 1;
+  min-height: 0;
+  border-radius: 50%;
+  padding: .65rem;
+  gap: .5rem;
+  text-align: center;
+  line-height: 1.22;
+  font-size: clamp(.78rem, 1.5vw, 1.02rem);
+  border: 2px solid #ffffffb3;
+  box-shadow: 0 6px 20px #00141d55;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.hero-circles .circle-icon { width: 1.65rem; height: 1.65rem; flex: none; }
+.hero-circles .circle-label { display: block; max-width: 10ch; }
+.hero-circles .action:hover, .hero-circles .action:focus-visible {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 10px 24px #00141d77;
+}
+@media (max-width: 43rem) {
+  .hero-actions.hero-circles { margin-top: 1.35rem; gap: .55rem; }
+  .hero-circles .action { padding: .4rem; gap: .35rem; }
+  .hero-circles .circle-icon { width: 1.35rem; height: 1.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-circles .action { transition: none; }
+  .hero-circles .action:hover, .hero-circles .action:focus-visible { transform: none; }
+}
