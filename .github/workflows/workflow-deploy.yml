@@ -1,0 +1,136 @@
+name: MEDTells secure workspace deployment
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Validate configuration or deploy the protected non-clinical pilot"
+        required: true
+        type: choice
+        options: [validate, deploy]
+        default: validate
+  push:
+    branches: [main]
+    paths: ['.github/workflows/workflow-deploy.yml']
+permissions:
+  contents: read
+concurrency:
+  group: medtells-workflow-pilot
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.config.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check source and database schema
+        run: |
+          node --check backend/workflow/src/worker.mjs
+          node --check assets/workflow-platform.js
+          python3 - <<'PY'
+          import sqlite3
+          db=sqlite3.connect(':memory:')
+          db.executescript(open('backend/workflow/migrations/0001_initial.sql').read())
+          assert db.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+          PY
+      - name: Check account configuration without exposing values
+        id: config
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ vars.MEDTELLS_WORKFLOW_D1_ID }}
+          ACCESS_ISSUER: ${{ vars.MEDTELLS_WORKFLOW_ACCESS_ISSUER }}
+          ACCESS_AUD: ${{ vars.MEDTELLS_WORKFLOW_ACCESS_AUD }}
+          ACCESS_CONFIRMED: ${{ vars.MEDTELLS_WORKFLOW_ACCESS_CONFIRMED }}
+        run: |
+          python3 - <<'PY'
+          import os,re
+          checks={
+            'Cloudflare API token':bool(os.getenv('CLOUDFLARE_API_TOKEN')),
+            'Cloudflare account ID':bool(re.fullmatch(r'[0-9a-fA-F]{32}',os.getenv('CLOUDFLARE_ACCOUNT_ID',''))),
+            'Dedicated D1 database UUID':bool(re.fullmatch(r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}',os.getenv('D1_DATABASE_ID',''))),
+            'Access issuer':bool(re.fullmatch(r'https://[a-z0-9-]+\.cloudflareaccess\.com',os.getenv('ACCESS_ISSUER',''))),
+            'Access audience':bool(re.fullmatch(r'[0-9a-fA-F]{64}',os.getenv('ACCESS_AUD',''))),
+            'Protected workspace hostname confirmed':os.getenv('ACCESS_CONFIRMED')=='true',
+          }
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('## MEDTells deployment readiness\n\n')
+              for label,ok in checks.items():
+                  f.write(f'- {label}: {"configured" if ok else "missing or invalid"}\n')
+              f.write('\nConfiguration presence is not proof of valid credentials or access policy.\n')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              f.write('ready='+str(all(checks.values())).lower()+'\n')
+          PY
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'deploy'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      D1_DATABASE_ID: ${{ vars.MEDTELLS_WORKFLOW_D1_ID }}
+      ACCESS_ISSUER: ${{ vars.MEDTELLS_WORKFLOW_ACCESS_ISSUER }}
+      ACCESS_AUD: ${{ vars.MEDTELLS_WORKFLOW_ACCESS_AUD }}
+    steps:
+      - name: Require complete configuration
+        env:
+          READY: ${{ needs.validate.outputs.ready }}
+        run: |
+          if [ "$READY" != "true" ]; then
+            echo "::error::Configuration incomplete. See validation job summary."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Generate deployment configuration
+        working-directory: backend/workflow
+        run: |
+          python3 - <<'PY'
+          import os,json
+          cfg=json.load(open('wrangler.example.jsonc'))
+          cfg['account_id']=os.environ['CLOUDFLARE_ACCOUNT_ID']
+          cfg['vars']={'ACCESS_ISSUER':os.environ['ACCESS_ISSUER'],'ACCESS_AUD':os.environ['ACCESS_AUD']}
+          cfg['d1_databases'][0]['database_id']=os.environ['D1_DATABASE_ID']
+          cfg['routes']=[{'pattern':'workspace.medtells.com','custom_domain':True}]
+          open('wrangler.jsonc','w').write(json.dumps(cfg))
+          PY
+      - name: Install and validate
+        working-directory: backend/workflow
+        run: npm install --ignore-scripts --no-audit --no-fund && npm test
+      - name: Verify Cloudflare account and build Worker
+        working-directory: backend/workflow
+        run: npx --no-install wrangler deploy --dry-run
+      - name: Apply dedicated database migrations
+        working-directory: backend/workflow
+        run: npx --no-install wrangler d1 migrations apply medtells-workflow --remote
+      - name: Deploy independent Worker
+        working-directory: backend/workflow
+        run: npx --no-install wrangler deploy
+      - name: Verify anonymous requests cannot enter the workspace
+        run: |
+          python3 - <<'PY'
+          import urllib.request,urllib.error
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs): return None
+          client=urllib.request.build_opener(NoRedirect)
+          for path in ['/','/api/organizations']:
+              try:
+                  response=client.open('https://workspace.medtells.com'+path,timeout=20)
+              except urllib.error.HTTPError as e:
+                  response=e
+              assert response.code in (302,303,307,308,401,403),f'Unexpected anonymous response {response.code}'
+          PY
+      - name: Record release
+        run: |
+          echo '## Protected workspace deployed' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Anonymous access check passed. Authorized account and tenant-isolation acceptance tests remain required before customer onboarding.' >> "$GITHUB_STEP_SUMMARY"
