@@ -43,25 +43,14 @@ async function loadControllerPrograms(){
   status.textContent=additions.length?'Additional published programs loaded. Choose a program above.':'All available library programs loaded.';
  }catch{status.textContent='Additional catalog unavailable. Existing programs remain available.';}finally{clearTimeout(timeout)}
 }
-async function loadSupportSeason(){
- const base='support-season-one/';
+function loadSupportSeason(){
+ const base='/';
  const titles=["Autism: Yesterday, Today and Tomorrow","Recognizing Autism: Seeing the Signs","You Are Not Alone: Support for the Entire Family","Autism and the Government","Learning to Support Autism","Every Child Deserves an Education","Communication Beyond Words","Understanding the Autistic World","The Autism We Don't Always See","Growing Up With Autism","Building Autism-Friendly Communities","The Future of Autism"];
  const times=["5:40","2:32","2:18","15:57","2:26","2:24","2:16","2:11","2:21","2:23","2:20","2:31"];
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
- try{
-  const marker=await fetch(base+'season-ready.json',{cache:'no-cache',signal:controller.signal});
-  if(!marker.ok)return;
-  const manifest=await marker.json();
-  if(manifest.season!==1||manifest.edition!=='review'||manifest.episodes!==12)return;
   const episodes=titles.map((title,i)=>{
     const n=String(i+1).padStart(2,'0'),prefix=base+'ASTV_S01E'+n;
     return {id:'astv-s01e'+n,channel:'support',title:'S1 E'+n+' · '+title,description:'Autism Support Television — Understanding Autism: A Journey of Support. Condensed review edition · '+times[i]+' · Draft English captions. General educational information, not individualized professional advice.',media_url:prefix+'_REVIEW.mp4',captions_url:prefix+'_en-US.vtt',transcript_url:prefix+'_transcript.txt',silent:0};
   });
-  const checks=await Promise.all(episodes.map(async p=>{
-   const res=await fetch(p.media_url,{method:'HEAD',cache:'no-cache',signal:controller.signal});
-   return res.ok&&/video\/mp4|application\/octet-stream/i.test(res.headers.get('content-type')||'');
-  }));
-  if(!checks.every(Boolean))return;
   const selected=programList()[Number($('#program').value)]?.id;
   originalPrograms.unshift(...episodes);
   data.programs=[...originalPrograms];
@@ -82,8 +71,7 @@ async function loadSupportSeason(){
     select.value=String(Math.max(0,list.findIndex(p=>p.id===selected)));$('#program-label').hidden=false;
    }
   }
- }catch(e){/* Keep existing Channel 07 available if the season files are not yet published. */}
- finally{clearTimeout(timer);}
 }
-loadSupportSeason().finally(loadControllerPrograms);
+loadSupportSeason();
+loadControllerPrograms();
 </script></body></html>
