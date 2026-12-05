@@ -1,0 +1,48 @@
+name: Autism Support TV — Neural Voice Remaster
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/astv-neural-remaster.yml'
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: astv-neural-remaster
+  cancel-in-progress: false
+jobs:
+  remaster:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install established neural speech and rendering tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y espeak-ng libsndfile1 ffmpeg fonts-dejavu-core
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install 'kokoro>=0.9.4,<1' soundfile numpy pillow
+      - name: Regenerate all eleven review episodes with neural narration
+        env:
+          PYTHONUNBUFFERED: '1'
+          OMP_NUM_THREADS: '2'
+        run: python scripts/astv_neural_rerender.py
+      - name: Commit remastered videos, synchronized captions and updated runtimes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ASTV_S01E*_REVIEW.mp4 ASTV_S01E*_en-US.vtt autism-tv/channel-3/index.html
+          git diff --cached --quiet && exit 0
+          git commit -m "Remaster Autism Support TV episodes 02–12 with neural narration"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Request Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::Pages rebuild may require a maintainer commit."
