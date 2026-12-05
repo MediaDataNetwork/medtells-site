@@ -1,0 +1,40 @@
+name: Autism 360 public route publication
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/autism360-publication.yml','autism-360/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify safe public entry file and request configured Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          test -f autism-360/index.html
+          grep -F 'https://medtells-api-preview8c73.scoryell.workers.dev/autism-360/' autism-360/index.html
+          if grep -E 'Phoenix monthly royalty|\$250,000|54 / 36' autism-360/index.html; then exit 1; fi
+          status=$(curl -sSL -o /tmp/public360.html -w '%{http_code}' 'https://medtells.com/autism-360/')
+          echo "Public route HTTP $status"
+          if [ "$status" = 200 ] && grep -q 'Authorized visitors only' /tmp/public360.html; then
+            echo 'Autism 360 entry page verified live.'
+            exit 0
+          fi
+          config=$(gh api "repos/$GH_REPO/pages")
+          echo "$config" | jq '{status,build_type,source,cname,html_url}'
+          if echo "$config" | jq -e '.build_type == "legacy" and .source.branch == "main" and .source.path == "/"' >/dev/null; then
+            gh api --method POST "repos/$GH_REPO/pages/builds" --jq '{status,url}'
+            echo 'Requested a fresh build of the existing Pages configuration.'
+          else
+            echo 'Existing Pages configuration uses another deployment source; no settings changed.'
+            exit 1
+          fi
