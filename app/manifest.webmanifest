@@ -28,6 +28,10 @@
       "url": "/app/#directory"
     },
     {
+      "name": "Clinic assessment",
+      "url": "/app/#clinic-pilot"
+    },
+    {
       "name": "My favorites",
       "url": "/app/#favorites"
     },
