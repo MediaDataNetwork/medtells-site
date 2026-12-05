@@ -1,0 +1,14 @@
+{
+  "name": "medtells-workflow-pilot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --check src/worker.mjs"
+  },
+  "dependencies": {
+    "jose": "^6.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

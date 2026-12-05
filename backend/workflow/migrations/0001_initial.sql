@@ -1,0 +1,10 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE organizations (id TEXT PRIMARY KEY,name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 120),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE memberships (org_id TEXT NOT NULL REFERENCES organizations(id), subject TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('admin','editor','viewer')), PRIMARY KEY(org_id,subject));
+CREATE TABLE subscriptions (org_id TEXT PRIMARY KEY REFERENCES organizations(id), status TEXT NOT NULL CHECK(status IN ('prospect','trial','active','past_due','cancelled')), monthly_cents INTEGER NOT NULL DEFAULT 250000 CHECK(monthly_cents>=0), currency TEXT NOT NULL DEFAULT 'USD', updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE projects (id TEXT PRIMARY KEY,org_id TEXT NOT NULL REFERENCES organizations(id),name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 120),template TEXT NOT NULL CHECK(template IN ('clinic','autism','business')),created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, UNIQUE(org_id,id));
+CREATE TABLE tasks (id TEXT PRIMARY KEY,org_id TEXT NOT NULL,project_id TEXT NOT NULL,title TEXT NOT NULL CHECK(length(title) BETWEEN 1 AND 120),owner_role TEXT NOT NULL CHECK(length(owner_role) BETWEEN 1 AND 80),status TEXT NOT NULL DEFAULT 'todo' CHECK(status IN ('todo','doing','blocked','done')),updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(org_id,project_id) REFERENCES projects(org_id,id));
+CREATE TABLE audit_events (id TEXT PRIMARY KEY,org_id TEXT NOT NULL REFERENCES organizations(id),subject TEXT NOT NULL,action TEXT NOT NULL,object_id TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX idx_project_org ON projects(org_id);
+CREATE INDEX idx_task_project ON tasks(org_id,project_id);
+CREATE INDEX idx_audit_org ON audit_events(org_id,created_at);

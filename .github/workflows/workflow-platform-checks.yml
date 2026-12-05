@@ -1,0 +1,35 @@
+name: Workflow platform source checks
+on:
+  push:
+    branches: [main]
+    paths: ['backend/workflow/**','assets/workflow-home.css','index.html','.github/workflows/workflow-platform-checks.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check backend/workflow/src/worker.mjs && node --check assets/workflow-platform.js
+      - name: Validate migration and tenant relationship
+        run: |
+          python3 - <<'PY'
+          import sqlite3
+          db=sqlite3.connect(':memory:')
+          db.executescript(open('backend/workflow/migrations/0001_initial.sql').read())
+          db.execute("insert into organizations(id,name) values ('a','A'),('b','B')")
+          db.execute("insert into projects(id,org_id,name,template) values ('pa','a','Demo','clinic')")
+          db.execute("insert into tasks(id,org_id,project_id,title,owner_role) values ('ok','a','pa','Demo','Owner')")
+          try:
+              db.execute("insert into tasks(id,org_id,project_id,title,owner_role) values ('bad','b','pa','Demo','Owner')")
+          except sqlite3.IntegrityError:
+              pass
+          else:
+              raise AssertionError('Cross-tenant foreign key failed')
+          assert 'id="enterprise-workflow"' in open('index.html').read()
+          assert 'workflow-home.css' in open('index.html').read()
+          PY
