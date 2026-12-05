@@ -44,7 +44,7 @@ jobs:
           assert.ok(app.includes('Remote sign-in is not connected'));
           assert.ok(app.includes('medtells_autism_hub_v1_'));
           assert.ok(app.includes('AutismParents.lock()'));
-          assert.ok(read('index.html').includes('family-hero-15s.mp4'));
+          assert.ok(read('index.html').includes('family-hero-loop.mp4'));
           assert.ok(read('wireless/index.html').includes('https://greenbridgemobile.com/'));
           JS
   browser-preview:
