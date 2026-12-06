@@ -293,3 +293,6 @@ footer { border-top: 1px solid var(--line); background: #f3f7f8; color: var(--mu
 
 /* Four home destinations, two columns on small phones. */
 .hero-actions.hero-circles{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,49rem)}.hero-circles .mobile-hero-action{background:#dbeff9;color:#103a53;border-color:#fff}.hero-circles .mobile-hero-action:hover{background:#c3f6e5}@media(max-width:35rem){.hero-actions.hero-circles{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,21rem)}.hero-circles .action{width:min(100%,7.5rem)}}
+
+/* Five equal service balloons, responsive on smaller screens. */
+@media(min-width:48rem){.hero-actions.hero-circles{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,58rem)}}
