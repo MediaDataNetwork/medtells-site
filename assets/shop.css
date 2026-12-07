@@ -1,0 +1,18 @@
+.shop { padding-block: clamp(2rem, 5vw, 5rem); }
+.shop h1 { margin: 0; font-size: clamp(2.5rem, 6vw, 4.6rem); line-height: 1.05; letter-spacing: -.045em; }
+.shop .intro { max-width: 46rem; margin-block: 1rem 2rem; font-size: 1.2rem; }
+.offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1.2rem; }
+.offers article { display: flex; flex-direction: column; padding: clamp(1.3rem, 3vw, 2.2rem); background: #fff; border: 1px solid #bdd6da; border-radius: 1rem; }
+.offers .category { margin: 0; color: #065f66; font-size: .8rem; font-weight: 750; }
+.offers h2 { margin: .4rem 0 0; line-height: 1.15; }
+.offers .price { margin-top: auto; font-size: 1.35rem; }
+.offers .terms { color: #435d66; margin: .25rem 0 1.25rem; }
+.offers .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; }
+.offers .sales-action { background: #075e65; color: #fff; padding: .7rem 1rem; border-radius: .5rem; text-decoration: none; font-weight: 700; }
+.offers .sales-action:hover { background: #06484e; }
+.shop section { margin-top: 3rem; }
+.shop section > h2 { font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.15; }
+.offers h3 { margin: .4rem 0 0; font-size: 1.5rem; line-height: 1.15; }
+#buy + p { margin-top: -.5rem; }
+.price + .actions { margin-top: 1rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
