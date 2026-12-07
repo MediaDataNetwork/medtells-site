@@ -1,0 +1,16 @@
+@media screen and (forced-colors: none) {
+  html:not(.pwa-a11y-contrast) body {
+    min-height: 100vh;
+    isolation: isolate;
+  }
+
+  html:not(.pwa-a11y-contrast) body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: #f0f9fa url("medtells-globe.webp") center / cover no-repeat;
+    opacity: var(--globe-opacity, 1);
+  }
+}

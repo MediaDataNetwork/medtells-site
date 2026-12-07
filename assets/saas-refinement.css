@@ -54,3 +54,12 @@ color:#087e77}
 .mt-grid,.mt-sales-grid{grid-template-columns:1fr}
 .mt-actions a{width:100%;text-align:center;
 box-sizing:border-box}}
+
+@media screen and (forced-colors: none) {
+  .medtells-saas-hero, .medtells-sales-pathways, .wfhome {
+    background: transparent;
+  }
+  .medtells-saas-hero, .medtells-saas-hero h2 { color: #102b44; }
+  .medtells-saas-hero .mt-kicker { color: #085d60; }
+  .medtells-saas-hero .mt-lead { color: #294755; }
+}
