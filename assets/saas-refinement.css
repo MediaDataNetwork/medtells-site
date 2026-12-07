@@ -1,0 +1,56 @@
+
+.medtells-saas-hero,.medtells-sales-pathways{
+padding:clamp(32px,5vw,72px) 24px;
+font-family:system-ui,sans-serif}
+.medtells-saas-hero{
+background:linear-gradient(125deg,#102b44,#123e50);
+color:white}
+.mt-shell{max-width:1200px;margin:auto}
+.mt-kicker{font-size:12px;font-weight:700;
+letter-spacing:.12em;color:#087e77}
+.medtells-saas-hero .mt-kicker{color:#81e0d3}
+.medtells-saas-hero h2{
+font-size:clamp(34px,5vw,64px);
+color:white;line-height:1.08;
+letter-spacing:-.035em;margin:20px 0}
+.mt-lead{font-size:19px;line-height:1.6;
+max-width:720px;color:#d5e5ef}
+.mt-actions{display:flex;flex-wrap:wrap;
+gap:12px;margin:24px 0}
+.mt-actions a{background:#087e77;color:white;
+padding:14px 20px;border-radius:8px;
+text-decoration:none;font-weight:600;
+border:1px solid #81bcb9}
+.mt-actions a:hover{background:#09635e}
+.mt-grid,.mt-sales-grid{display:grid;gap:16px}
+.mt-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mt-grid>a{background:white;color:#102b44;
+padding:24px;border-radius:12px;
+text-decoration:none;display:flex;
+flex-direction:column}
+.mt-grid h3{color:#086b65;font-size:18px}
+.mt-grid p{color:#475569;line-height:1.6}
+.mt-grid strong{margin-top:auto;color:#086b65}
+.mt-grid>a:hover{box-shadow:0 0 0 3px #81e0d3}
+.mt-grid>a:focus-visible,.mt-actions a:focus-visible{
+outline:3px solid #e3aa4e;outline-offset:4px}
+.medtells-sales-pathways{background:#f4f8fa;
+color:#102b44}
+.medtells-sales-pathways h2{
+font-size:clamp(28px,4vw,44px);line-height:1.15}
+.mt-sales-grid{
+grid-template-columns:repeat(2,minmax(0,1fr))}
+.mt-sales-grid article{background:white;
+border:1px solid #dce5eb;border-radius:16px;
+padding:clamp(20px,3vw,36px)}
+.mt-sales-grid h3{font-size:24px}
+.mt-sales-grid p,.mt-sales-grid li{line-height:1.65}
+.mt-price{font-size:38px;font-weight:700;
+color:#087e77}
+.mt-price small{font-size:15px;font-weight:400}
+@media(max-width:900px){
+.mt-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){
+.mt-grid,.mt-sales-grid{grid-template-columns:1fr}
+.mt-actions a{width:100%;text-align:center;
+box-sizing:border-box}}
