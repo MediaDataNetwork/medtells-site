@@ -1,0 +1,55 @@
+name: Master Controller practical training demonstration
+on:
+  push:
+    branches: [master-controller-full-training]
+    paths: ['.github/workflows/master-controller-full-training.yml']
+permissions:
+  contents: write
+concurrency:
+  group: master-controller-full-training
+  cancel-in-progress: false
+jobs:
+  demonstrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser and video tools
+        run: |
+          npm install --no-save --ignore-scripts @playwright/test@1.51.1
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Verify all training actions and capture actual practice screens
+        run: |
+          node --check training/master-demo/demo.js
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/master-training-server.log 2>&1 &
+          node scripts/master-training-demo-check.mjs
+      - name: Render silent 8 minute 52 second training demonstration
+        run: |
+          ffmpeg -v error -y -f concat -safe 0 -i training-frames/frames.txt -vf 'fps=24,format=yuv420p' -t 532 -an -c:v libx264 -preset veryfast -crf 23 -movflags +faststart training/master-demo/master-controller-demonstration.mp4
+          python3 - <<'PY'
+          import subprocess,json,pathlib
+          p=pathlib.Path('training/master-demo/master-controller-demonstration.mp4')
+          r=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,width,height:format=duration','-of','json',str(p)]))
+          assert [s['codec_type'] for s in r['streams']]==['video']
+          assert abs(float(r['format']['duration'])-532)<0.2
+          assert p.stat().st_size<90*1024*1024
+          print(r)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MEDTells-Practical-Training-Demo
+          path: |
+            training/master-demo/master-controller-demonstration.mp4
+            training-frames/frame-000.png
+          retention-days: 14
+      - name: Commit verified training film to development branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add training/master-demo/master-controller-demonstration.mp4
+          git commit -m "Add practical training video captured from working simulated forms"
+          git push origin HEAD:master-controller-full-training
