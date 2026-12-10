@@ -1,13 +1,13 @@
-name: Publish and verify practical Master Controller training
+name: Verify live practical Master Controller training
 on:
   push:
     branches: [main]
     paths: ['training/master-demo/**','.github/workflows/practical-training-publication.yml']
 permissions:
   contents: read
-  pages: write
+  pages: read
 concurrency:
-  group: medtells-training-publication
+  group: medtells-practical-training-verification
   cancel-in-progress: false
 jobs:
   publish:
@@ -17,17 +17,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Request configured Pages deployment
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+      - name: Check release files locally (Pages deployment handled by existing training publisher)
         run: |
           set -eu
           test -s training/master-demo/master-controller-demonstration.mp4
           node --check training/master-demo/demo.js
           node --check training/master-demo/film-controls.js
-          gh api "repos/$GH_REPO/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
-          gh api --method POST "repos/$GH_REPO/pages/builds" --jq '{status,url}'
       - name: Verify public practical training files
         env:
           GH_TOKEN: ${{ github.token }}
@@ -38,6 +33,7 @@ jobs:
             q="release=${GITHUB_SHA}&attempt=$i"
             gh api "repos/$GH_REPO/pages/builds/latest" --jq '{status,commit,error}' || true
             if curl -fsSL --max-time 15 "https://medtells.com/training/master-demo/?$q" -o /tmp/demo.html && grep -Fq 'id="film-play"' /tmp/demo.html &&
+               curl -fsSL --max-time 15 "https://medtells.com/training/master-demo/film-controls.js?$q" -o /tmp/film-controls.js && cmp -s /tmp/film-controls.js training/master-demo/film-controls.js &&
                curl -fsSL --max-time 15 "https://medtells.com/training/master-demo/lessons.json?$q" -o /tmp/lessons.json && python3 -c "import json;assert len(json.load(open('/tmp/lessons.json')))==14" &&
                curl -fsSL --max-time 20 --range 0-1023 "https://medtells.com/training/master-demo/master-controller-demonstration.mp4?$q" -o /tmp/video.mp4 && python3 -c "assert b'ftyp' in open('/tmp/video.mp4','rb').read(64)"; then
               echo 'Public practical training page and video available'
