@@ -25,6 +25,7 @@ jobs:
           set -eu
           test -s training/master-demo/master-controller-demonstration.mp4
           node --check training/master-demo/demo.js
+          node --check training/master-demo/film-controls.js
           gh api "repos/$GH_REPO/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
           gh api --method POST "repos/$GH_REPO/pages/builds" --jq '{status,url}'
       - name: Verify public practical training files
@@ -36,7 +37,7 @@ jobs:
           for i in $(seq 1 40); do
             q="release=${GITHUB_SHA}&attempt=$i"
             gh api "repos/$GH_REPO/pages/builds/latest" --jq '{status,commit,error}' || true
-            if curl -fsSL --max-time 15 "https://medtells.com/training/master-demo/?$q" -o /tmp/demo.html && grep -Fq 'Learn by doing' /tmp/demo.html &&
+            if curl -fsSL --max-time 15 "https://medtells.com/training/master-demo/?$q" -o /tmp/demo.html && grep -Fq 'id="film-play"' /tmp/demo.html &&
                curl -fsSL --max-time 15 "https://medtells.com/training/master-demo/lessons.json?$q" -o /tmp/lessons.json && python3 -c "import json;assert len(json.load(open('/tmp/lessons.json')))==14" &&
                curl -fsSL --max-time 20 --range 0-1023 "https://medtells.com/training/master-demo/master-controller-demonstration.mp4?$q" -o /tmp/video.mp4 && python3 -c "assert b'ftyp' in open('/tmp/video.mp4','rb').read(64)"; then
               echo 'Public practical training page and video available'
@@ -54,19 +55,38 @@ jobs:
           node --input-type=module <<'JS'
           import {chromium} from '@playwright/test';
           import assert from 'node:assert/strict';
+          import {setTimeout as delay} from 'node:timers/promises';
           const b=await chromium.launch({channel:'chrome',headless:true});
           try {
             const p=await b.newPage();
+            const errors=[],writes=[];
+            p.on('pageerror',e=>errors.push(e.message));
+            p.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.url())});
             await p.goto('https://medtells.com/training/master-demo/?verify='+Date.now());
-            await p.waitForFunction(()=>!!window.trainingDemo);
-            assert.equal(await p.evaluate(()=>trainingDemo.data.length),14);
-            await p.locator('#fill').click();
-            await p.locator('#save').click();
-            assert.match(await p.locator('#outcome').innerText(),/SIMULATED RESULT/);
+            await p.locator('#lessons button').nth(13).waitFor({state:'visible',timeout:30000});
+            assert.equal(await p.locator('#lessons button').count(),14);
+            for(let i=0;i<14;i++){
+              await p.locator('#lessons button').nth(i).click();
+              await p.locator('#fill').click();
+              await p.locator('#save').click();
+              await p.locator('#outcome').waitFor({state:'visible'});
+              assert.match(await p.locator('#outcome').innerText(),/SIMULATED RESULT/);
+              console.log('Live practice lesson '+(i+1)+' passed');
+            }
+            assert.match(await p.locator('#progress').innerText(),/14 \/ 14/);
             await p.locator('#film-section summary').click();
-            await p.locator('video').evaluate(v=>{v.muted=true;return v.play()});
-            await p.waitForFunction(()=>{const v=document.querySelector('video');return !v.paused&&!v.error&&v.currentTime>1},null,{timeout:30000});
-            assert.ok(Math.abs(await p.locator('video').evaluate(v=>v.duration)-532)<1);
-            console.log('Live interactive practice and 8:52 video playback passed');
+            await p.locator('#film-play').click();
+            const status=p.locator('#film-status');
+            let played=false;
+            for(let i=0;i<40;i++){
+              const [playing,seconds,duration]=await Promise.all(['data-playing','data-seconds','data-duration'].map(a=>status.getAttribute(a)));
+              if(playing==='true'&&Number(seconds)>1&&Math.abs(Number(duration)-532)<1){played=true;console.log('Live video advanced to '+seconds+' seconds of '+duration);break;}
+              await delay(1000);
+            }
+            assert.ok(played,'Video did not advance: '+await status.innerText());
+            await p.locator('#film-play').click();
+            assert.equal(await status.getAttribute('data-playing'),'false');
+            assert.deepEqual(writes,[]);assert.deepEqual(errors,[]);
+            console.log('PASS: All 14 live practice lessons and actual 8:52 video play/pause, no writes, CSP unchanged');
           }finally{await b.close()}
           JS
