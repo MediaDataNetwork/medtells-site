@@ -1,0 +1,39 @@
+name: Autism TV alternate voice listening test
+on:
+  push:
+    branches: [autism-tv-firefly-voice-remaster]
+    paths: ['.github/workflows/autism-voice-alternate-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install standalone neural speech engine
+        run: python -m pip install piper-tts
+      - name: Generate actual MEDTells passage
+        run: |
+          mkdir -p review
+          python -m piper.download_voices en_US-hifi_tts_92-medium
+          printf '%s\n' "Welcome to Coming Soon, a MedTells TV educational special. Imagine being able to visit a new classroom, explore a doctor's office, or practice an everyday activity before doing it in person. That is the idea behind the immersive learning experiences we are developing through Autism three sixty." | python -m piper --model en_US-hifi_tts_92-medium.onnx --output_file review/MEDTells_voice_test.wav
+          python - <<'PY'
+          import wave, array, math
+          with wave.open('review/MEDTells_voice_test.wav','rb') as w:
+              assert w.getsampwidth()==2 and w.getnchannels()==1
+              duration=w.getnframes()/w.getframerate()
+              a=array.array('h',w.readframes(w.getnframes()))
+              rms=math.sqrt(sum(x*x for x in a)/len(a))
+              assert 8<duration<45 and rms>100
+              print(f'{duration:.2f}s, {w.getframerate()} Hz, RMS {rms:.0f}')
+          PY
+          printf '%s\n' 'Listening test only. Voice: Piper en_US-hifi_tts_92-medium, trained on Hi-Fi TTS reader 92 (Cori Samuel), CC BY 4.0. https://creativecommons.org/licenses/by/4.0/ . Not Adobe Brittney. No production changes.' > review/README.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MEDTells-alternate-voice-test
+          path: review/
+          retention-days: 7
