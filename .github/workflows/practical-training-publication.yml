@@ -1,0 +1,72 @@
+name: Publish and verify practical Master Controller training
+on:
+  push:
+    branches: [main]
+    paths: ['training/master-demo/**','.github/workflows/practical-training-publication.yml']
+permissions:
+  contents: read
+  pages: write
+concurrency:
+  group: medtells-training-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Request configured Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          test -s training/master-demo/master-controller-demonstration.mp4
+          node --check training/master-demo/demo.js
+          gh api "repos/$GH_REPO/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
+          gh api --method POST "repos/$GH_REPO/pages/builds" --jq '{status,url}'
+      - name: Verify public practical training files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          for i in $(seq 1 40); do
+            q="release=${GITHUB_SHA}&attempt=$i"
+            gh api "repos/$GH_REPO/pages/builds/latest" --jq '{status,commit,error}' || true
+            if curl -fsSL --max-time 15 "https://medtells.com/training/master-demo/?$q" -o /tmp/demo.html && grep -Fq 'Learn by doing' /tmp/demo.html &&
+               curl -fsSL --max-time 15 "https://medtells.com/training/master-demo/lessons.json?$q" -o /tmp/lessons.json && python3 -c "import json;assert len(json.load(open('/tmp/lessons.json')))==14" &&
+               curl -fsSL --max-time 20 --range 0-1023 "https://medtells.com/training/master-demo/master-controller-demonstration.mp4?$q" -o /tmp/video.mp4 && python3 -c "assert b'ftyp' in open('/tmp/video.mp4','rb').read(64)"; then
+              echo 'Public practical training page and video available'
+              exit 0
+            fi
+            sleep 12
+          done
+          exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check live practice and video in Chrome
+        run: |
+          npm install --no-save --ignore-scripts @playwright/test@1.51.1
+          node --input-type=module <<'JS'
+          import {chromium} from '@playwright/test';
+          import assert from 'node:assert/strict';
+          const b=await chromium.launch({channel:'chrome',headless:true});
+          try {
+            const p=await b.newPage();
+            await p.goto('https://medtells.com/training/master-demo/?verify='+Date.now());
+            await p.waitForFunction(()=>!!window.trainingDemo);
+            assert.equal(await p.evaluate(()=>trainingDemo.data.length),14);
+            await p.locator('#fill').click();
+            await p.locator('#save').click();
+            assert.match(await p.locator('#outcome').innerText(),/SIMULATED RESULT/);
+            await p.locator('#film-section summary').click();
+            await p.locator('video').evaluate(v=>{v.muted=true;return v.play()});
+            await p.waitForFunction(()=>{const v=document.querySelector('video');return !v.paused&&!v.error&&v.currentTime>1},null,{timeout:30000});
+            assert.ok(Math.abs(await p.locator('video').evaluate(v=>v.duration)-532)<1);
+            console.log('Live interactive practice and 8:52 video playback passed');
+          }finally{await b.close()}
+          JS
