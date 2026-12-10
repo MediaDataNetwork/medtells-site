@@ -1,0 +1,44 @@
+name: Split MEDTells Support into separate shows
+on:
+  push:
+    branches: [training-center-20261210]
+    paths: ['.github/workflows/medtells-support-shows.yml']
+permissions:
+  contents: write
+concurrency:
+  group: medtells-training-render
+  cancel-in-progress: false
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Create and verify separate silent programs
+        run: |
+          set -eu
+          test -s training/medtells-training.mp4
+          ffmpeg -v error -y -i training/medtells-training.mp4 -t 270 -an -c:v libx264 -preset veryfast -crf 23 -movflags +faststart training/medtells-support-01.mp4
+          ffmpeg -v error -y -ss 270 -i training/medtells-training.mp4 -t 285 -an -c:v libx264 -preset veryfast -crf 23 -movflags +faststart training/medtells-support-02.mp4
+          python3 - <<'PY'
+          import subprocess,json
+          from pathlib import Path
+          for n,duration in [(1,270),(2,285)]:
+              p=Path(f'training/medtells-support-{n:02d}.mp4')
+              r=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type:format=duration','-of','json',str(p)]))
+              assert [s['codec_type'] for s in r['streams']]==['video']
+              assert abs(float(r['format']['duration'])-duration)<0.2
+              assert p.stat().st_size<90*1024*1024
+              print(p,r)
+          PY
+          grep -Fq 'medtells-support-01.mp4' training/index.html
+          grep -Fq 'medtells-support-02.mp4' training/index.html
+      - name: Commit verified programs only to training branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add training/medtells-support-01.mp4 training/medtells-support-02.mp4
+          git commit -m "Add separate MEDTells Support training shows"
+          git push origin HEAD:training-center-20261210

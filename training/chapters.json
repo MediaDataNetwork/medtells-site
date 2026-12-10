@@ -1,0 +1,409 @@
+[
+  {
+    "time": 0,
+    "title": "Welcome to MEDTells",
+    "status": "Platform overview",
+    "tiles": [
+      "Healthcare",
+      "Family services",
+      "Enterprise operations"
+    ],
+    "caption": "Start at MEDTells.com. The public website explains the services; authorized staff coordinate delivery."
+  },
+  {
+    "time": 15,
+    "title": "Explore the home page",
+    "status": "Public website",
+    "tiles": [
+      "Explore services",
+      "Partners & vendors",
+      "Request a demo"
+    ],
+    "caption": "Use the navigation to find solutions, the app, television, products, donations and partners."
+  },
+  {
+    "time": 30,
+    "title": "MEDTells App",
+    "status": "/app/",
+    "tiles": [
+      "Service directory",
+      "My day & favorites",
+      "Help & settings"
+    ],
+    "caption": "Search for a service, save favorites and organize daily tasks. Local tasks remain on the device."
+  },
+  {
+    "time": 45,
+    "title": "Services directory",
+    "status": "/services/directory/",
+    "tiles": [
+      "Healthcare & family",
+      "Wireless & digital",
+      "Business services"
+    ],
+    "caption": "Choose a service category, read its description and open the relevant service or partner."
+  },
+  {
+    "time": 60,
+    "title": "Healthcare Orchestrator",
+    "status": "Concept • clinical release pending",
+    "tiles": [
+      "Intake & consent",
+      "Govern & connect",
+      "Follow up & audit"
+    ],
+    "caption": "The intended workflow is access, consent, normalization, coordination, follow-up and audit. Clinical integrations require validation."
+  },
+  {
+    "time": 75,
+    "title": "Enterprise workflow",
+    "status": "/workflow/",
+    "tiles": [
+      "Discover & design",
+      "Configure & integrate",
+      "Train, launch & optimize"
+    ],
+    "caption": "Assess a facility, define scope and governance, configure access, test connections, train staff and measure progress."
+  },
+  {
+    "time": 90,
+    "title": "Autism 360",
+    "status": "Program overview",
+    "tiles": [
+      "Family hub",
+      "Education & skills",
+      "Care coordination"
+    ],
+    "caption": "Explore resources, caregiver engagement, learning and coordinated services. Confirm availability before enrollment."
+  },
+  {
+    "time": 105,
+    "title": "Immersive learning",
+    "status": "Coming soon • concept",
+    "tiles": [
+      "VR & AR learning",
+      "Haptic training",
+      "Practice daily skills"
+    ],
+    "caption": "Immersive experiences are designed to help practice activities. This initiative is coming soon."
+  },
+  {
+    "time": 120,
+    "title": "Caregiver Hub",
+    "status": "/autism-hub/",
+    "tiles": [
+      "Children & teens",
+      "Adults & seniors",
+      "Schools & groups"
+    ],
+    "caption": "Open the relevant hub for age-appropriate resources, routines, games and caregiver help."
+  },
+  {
+    "time": 135,
+    "title": "Family tools & GIGANZO",
+    "status": "Caregiver Hub",
+    "tiles": [
+      "Parent–Child Link",
+      "Games & routines",
+      "GIGANZO Senior"
+    ],
+    "caption": "Explore games, routines and device-linking tools. Verify access and device compatibility."
+  },
+  {
+    "time": 150,
+    "title": "Wireless & mobile",
+    "status": "/wireless/",
+    "tiles": [
+      "GreenBridge Mobile",
+      "MDN Wireless & Wi-Fi",
+      "Routers, hotspots & IoT"
+    ],
+    "caption": "Review the caregiver plan, check device compatibility and use the mobile provider’s activation process."
+  },
+  {
+    "time": 165,
+    "title": "PWAmobile & digital services",
+    "status": "Service directory",
+    "tiles": [
+      "PWAmobile & PWA Studio",
+      "SecureVault",
+      "MDN digital & social"
+    ],
+    "caption": "Explore web development, hosting, PWA tools, social marketing and AI business solutions. Synchronization requires acceptance."
+  },
+  {
+    "time": 180,
+    "title": "MEDTells TV",
+    "status": "/tv/ • Autism TV",
+    "tiles": [
+      "Education & training",
+      "Entertainment & products",
+      "News, podcasts & support"
+    ],
+    "caption": "Choose a channel and select a program. The app also lists Autism Global News, Autism World and Coming Soon."
+  },
+  {
+    "time": 195,
+    "title": "Partner ecosystem",
+    "status": "/partners/",
+    "tiles": [
+      "NVIDIA • CorePLUS • Jet",
+      "Phoenix • Wanido • JUICE",
+      "MergeWiFi • Perch • VDO • MDN • EngageWell"
+    ],
+    "caption": "Review each partner’s published role and verify current terms, availability and integration before commitments."
+  },
+  {
+    "time": 210,
+    "title": "Products & services",
+    "status": "Quotes • no live checkout",
+    "tiles": [
+      "Green wrAPP",
+      "AI consulting & websites",
+      "Enterprise & implementation"
+    ],
+    "caption": "Browse mobile, digital and enterprise offers, choose quantities and request a quote. Online payment is not yet enabled on the public shop."
+  },
+  {
+    "time": 225,
+    "title": "Autism Family Support Fund",
+    "status": "Charitable initiative",
+    "tiles": [
+      "Family membership",
+      "Ladies Turn Global",
+      "90% support / 10% admin"
+    ],
+    "caption": "The goal is $100 monthly platform access per selected family. Gifts are handled by Ladies Turn Global; applications are not open yet."
+  },
+  {
+    "time": 240,
+    "title": "What family support covers",
+    "status": "Program overview",
+    "tiles": [
+      "Phoenix immersive learning",
+      "Family Hub, AI & education",
+      "TV, mobile & member support"
+    ],
+    "caption": "Confirm the gift designation through the charity. Proposed allocation: 90% family assistance and 10% administration."
+  },
+  {
+    "time": 255,
+    "title": "Support & next steps",
+    "status": "/support/",
+    "tiles": [
+      "Caregiver & mobile help",
+      "TV & account help",
+      "Privacy, terms & contact"
+    ],
+    "caption": "Use Support for assistance and review privacy and terms. Organizations can contact MEDTells for scope and a demo."
+  },
+  {
+    "time": 270,
+    "title": "Master Control Room",
+    "status": "Part two • illustrated training",
+    "tiles": [
+      "Staff sign-in",
+      "Role-based dashboard",
+      "Employee instructions"
+    ],
+    "caption": "Use authorized staff sign-in and select the module permitted for your role. Never share credentials."
+  },
+  {
+    "time": 285,
+    "title": "Dashboard orientation",
+    "status": "Illustrated • access required",
+    "tiles": [
+      "Master Controller",
+      "Sales & commerce",
+      "Governance & access"
+    ],
+    "caption": "The staff dashboard lists modules by role. This is a training illustration, not an authenticated screen."
+  },
+  {
+    "time": 300,
+    "title": "Start a product project",
+    "status": "Recommended procedure",
+    "tiles": [
+      "Define the need",
+      "Choose a solution",
+      "Assign an owner"
+    ],
+    "caption": "Document the customer problem, intended use, owner, target audience and desired outcome in an approved project workflow."
+  },
+  {
+    "time": 315,
+    "title": "Add a product record",
+    "status": "Recommended • editor not verified",
+    "tiles": [
+      "Name, SKU & description",
+      "Price, scope & eligibility",
+      "Approval & publish"
+    ],
+    "caption": "Create a product draft with description, pricing and fulfillment requirements. Verify the editor and approval process before publishing."
+  },
+  {
+    "time": 330,
+    "title": "Build out the solution",
+    "status": "Illustrated planning workflow",
+    "tiles": [
+      "Map requirements",
+      "Select approved vendors",
+      "Build & test"
+    ],
+    "caption": "Use project and facility planning to identify tasks, dependencies, providers and test criteria. Keep sensitive data out of browser-local tools."
+  },
+  {
+    "time": 345,
+    "title": "Practice 360 Build Center",
+    "status": "Staging only",
+    "tiles": [
+      "Facility assessment",
+      "Blueprint & proposal",
+      "Implementation gates"
+    ],
+    "caption": "Use fictional facility information, build a proposal and follow approval gates. Live customer and clinical use require clearance."
+  },
+  {
+    "time": 360,
+    "title": "Personnel & vendor agreements",
+    "status": "Illustrated • authorized staff",
+    "tiles": [
+      "Personnel & assignments",
+      "Vendor Management Center",
+      "Agreement & approval"
+    ],
+    "caption": "Assign responsibilities, review vendor evidence and agreement references, and record approvals before delivery."
+  },
+  {
+    "time": 375,
+    "title": "Sell the product",
+    "status": "Illustrated sales workflow",
+    "tiles": [
+      "Review inquiry",
+      "Confirm scope & price",
+      "Authorized order"
+    ],
+    "caption": "Review the inquiry, confirm scope and price, then use the authorized order workflow. Do not promise unapproved features."
+  },
+  {
+    "time": 390,
+    "title": "Customer Management",
+    "status": "Illustrated • access required",
+    "tiles": [
+      "Business account",
+      "Assign manager",
+      "Verify contacts"
+    ],
+    "caption": "Create or review the business account, assign a manager and verify contacts before approving access."
+  },
+  {
+    "time": 405,
+    "title": "Stripe Payments",
+    "status": "Sandbox only • no real charges",
+    "tiles": [
+      "Test checkout",
+      "Signed webhook",
+      "Reconcile order"
+    ],
+    "caption": "Use test mode only. Verify payment through the signed webhook and reconciled order, not the return page."
+  },
+  {
+    "time": 420,
+    "title": "Provision customer access",
+    "status": "Illustrated • access required",
+    "tiles": [
+      "Verify identity",
+      "Approve access",
+      "Record handoff"
+    ],
+    "caption": "Review identity and order evidence, approve appropriate portal access and record delivery. Revoke access when required."
+  },
+  {
+    "time": 435,
+    "title": "PWAmobile & GreenBridge",
+    "status": "Integration • acceptance required",
+    "tiles": [
+      "Consent & identity",
+      "Membership review",
+      "Renew or revoke"
+    ],
+    "caption": "Review handoffs, membership expiration and consent. Do not assume automatic activation or production synchronization."
+  },
+  {
+    "time": 450,
+    "title": "Product fulfillment",
+    "status": "Illustrated • authorized staff",
+    "tiles": [
+      "Select the product",
+      "Follow delivery guide",
+      "Record completion"
+    ],
+    "caption": "Open Product Fulfillment, select the product and follow its delivery procedure. Verify the result and record completion."
+  },
+  {
+    "time": 465,
+    "title": "Support the product",
+    "status": "Recommended support procedure",
+    "tiles": [
+      "Capture the issue",
+      "Assign & troubleshoot",
+      "Confirm resolution"
+    ],
+    "caption": "Record the issue without unnecessary sensitive data, assign an owner, follow instructions and confirm resolution."
+  },
+  {
+    "time": 480,
+    "title": "Communications & finance",
+    "status": "Illustrated • authorized role",
+    "tiles": [
+      "Customer notifications",
+      "Receipts & expenses",
+      "Approved commissions"
+    ],
+    "caption": "Prepare notifications, record reconciled receipts and expenses, and calculate approved compensation."
+  },
+  {
+    "time": 495,
+    "title": "Executive business intelligence",
+    "status": "Illustrated • authorized staff",
+    "tiles": [
+      "Revenue & activity",
+      "Project performance",
+      "Next decisions"
+    ],
+    "caption": "Review recorded commercial activity, financial performance and scenarios. Separate actual receipts from projections."
+  },
+  {
+    "time": 510,
+    "title": "Manage nonprofit support",
+    "status": "Recommended • applications closed",
+    "tiles": [
+      "Charity receives gifts",
+      "Independent eligibility",
+      "Approved family support"
+    ],
+    "caption": "Ladies Turn Global handles gifts. Track approved sponsorship through authorized processes; keep charity and store receipts separate."
+  },
+  {
+    "time": 525,
+    "title": "Governance & access",
+    "status": "Illustrated • authorized staff",
+    "tiles": [
+      "Individual accounts",
+      "Website link management",
+      "Owner-only records"
+    ],
+    "caption": "Assign minimum necessary access, revoke it as appropriate, review links and protect confidential investor records."
+  },
+  {
+    "time": 540,
+    "title": "Launch & improve",
+    "status": "Training complete • controlled demo",
+    "tiles": [
+      "Build & test",
+      "Sell & deliver",
+      "Support & improve"
+    ],
+    "caption": "MEDTells connects development, sales, delivery and support. Release only after access, security, payment and operational acceptance."
+  }
+]
