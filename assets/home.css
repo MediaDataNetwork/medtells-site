@@ -296,5 +296,8 @@ footer { border-top: 1px solid var(--line); background: #f3f7f8; color: var(--mu
 /* Four home destinations, two columns on small phones. */
 .hero-actions.hero-circles{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,49rem)}.hero-circles .mobile-hero-action{background:#dbeff9;color:#103a53;border-color:#fff}.hero-circles .mobile-hero-action:hover{background:#c3f6e5}@media(max-width:35rem){.hero-actions.hero-circles{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,21rem)}.hero-circles .action{width:min(100%,7.5rem)}}
 
-/* Five equal service balloons, responsive on smaller screens. */
-@media(min-width:48rem){.hero-actions.hero-circles{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,58rem)}}
+/* Six equal service balloons; keep a balanced layout at all screen sizes. */
+.hero-circles .fund-hero-action{background:#c3f6e5;color:#10362c;border-color:#fff}
+.hero-circles .fund-hero-action:hover,.hero-circles .fund-hero-action:focus-visible{background:#fff}
+@media(min-width:35.01rem){.hero-actions.hero-circles{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,39rem)}}
+@media(min-width:64rem){.hero-actions.hero-circles{grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,70rem);gap:clamp(.65rem,2vw,1.65rem)}}
