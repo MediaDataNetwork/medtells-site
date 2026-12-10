@@ -19,8 +19,10 @@ jobs:
       - name: Generate actual MEDTells passage
         run: |
           mkdir -p review
-          python -m piper.download_voices en_US-hifi_tts_92-medium
-          printf '%s\n' "Welcome to Coming Soon, a MedTells TV educational special. Imagine being able to visit a new classroom, explore a doctor's office, or practice an everyday activity before doing it in person. That is the idea behind the immersive learning experiences we are developing through Autism three sixty." | python -m piper --model en_US-hifi_tts_92-medium.onnx --output_file review/MEDTells_voice_test.wav
+          MODULE=$(python -c "import importlib.util; print('piper_tts' if importlib.util.find_spec('piper_tts') else 'piper')")
+          python -m "$MODULE".download_voices en_US-hifi_tts_92-medium
+          printf '%s\n' "Welcome to Coming Soon, a MedTells TV educational special. Imagine being able to visit a new classroom, explore a doctor's office, or practice an everyday activity before doing it in person. That is the idea behind the immersive learning experiences we are developing through Autism three sixty."  > passage.txt
+          python -m "$MODULE" -m en_US-hifi_tts_92-medium.onnx -f review/MEDTells_voice_test.wav < passage.txt
           python - <<'PY'
           import wave, array, math
           with wave.open('review/MEDTells_voice_test.wav','rb') as w:
