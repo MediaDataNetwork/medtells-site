@@ -1,0 +1,54 @@
+name: Publish Autism TV studio editions
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/autism-tv/**', '.github/workflows/astv-studio-editions.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: astv-studio-editions
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site
+      - name: Install rendering tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-open-sans python3-scipy python3-pil
+      - name: Render and verify the original cast editions
+        env:
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          mkdir -p kit exports shows
+          cp site/scripts/autism-tv/*.py .
+          cp site/autism-tv/channel-3/index.html channel.html
+          ln -s site/ASTV_S01E*mp4 site/ASTV_S01E*vtt .
+          ln -s site/autism-tv/channel-3/media/Ping_Voice_*.mp4 .
+          ffmpeg -v error -ss 26 -i ASTV_S01E01_REVIEW.mp4 -frames:v 1 host.jpg
+          ffmpeg -v error -ss 4 -i ASTV_S01E01_REVIEW.mp4 -frames:v 1 pilot.jpg
+          /usr/bin/python3 make.py
+          /usr/bin/python3 shows.py
+          /usr/bin/python3 special.py
+          /usr/bin/python3 promo.py
+          test "$(find shows -name 'S01E*.mp4' | wc -l)" -eq 12
+          test "$(find shows -name 'Original_*.mp4' | wc -l)" -eq 10
+          /usr/bin/python3 publish.py
+      - name: Publish completed media and player catalogue
+        working-directory: site
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add autism-tv/channel-3/studio-editions autism-tv/channel-3/index.html
+          git diff --cached --quiet && exit 0
+          git commit -m 'Publish Sarah studio introductions and the family support special'
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Request website rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
