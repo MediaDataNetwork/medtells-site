@@ -1,0 +1,107 @@
+name: Render MEDTells silent training video
+on:
+  push:
+    branches: [training-center-20261210]
+    paths: ['.github/workflows/medtells-training.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: medtells-training-render
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.ref == 'refs/heads/training-center-20261210'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install image and video tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python -m pip install pillow
+      - name: Render 37 illustrated chapters with bottom captions
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import json,subprocess,tempfile,textwrap
+          from PIL import Image,ImageDraw,ImageFont
+          root=Path('training')
+          scenes=json.loads((root/'chapters.json').read_text())
+          assert len(scenes)==37 and all(s['time']==i*15 and len(s['tiles'])==3 for i,s in enumerate(scenes))
+          font='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
+          bold='/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+          def f(n,b=False): return ImageFont.truetype(bold if b else font,n)
+          def lines(d,t,maxwidth,size,b=False):
+              out=[]; line=''
+              for w in t.split():
+                  trial=(line+' '+w).strip()
+                  if d.textlength(trial,font=f(size,b))>maxwidth and line: out.append(line);line=w
+                  else: line=trial
+              if line: out.append(line)
+              return out
+          def write(d,x,y,t,width,size,color,b=False,spacing=5,maxlines=3):
+              ls=lines(d,t,width,size,b)
+              assert len(ls)<=maxlines,(t,ls)
+              for j,l in enumerate(ls): d.text((x,y+j*(size+spacing)),l,font=f(size,b),fill=color)
+          def stamp(t):return f'{t//3600:02d}:{t//60%60:02d}:{t%60:02d}.000'
+          vtt=['WEBVTT','']
+          with tempfile.TemporaryDirectory() as tmp:
+              tmp=Path(tmp); files=[]
+              for i,s in enumerate(scenes):
+                  vtt.extend([f'{stamp(i*15)} --> {stamp((i+1)*15)}',s['caption'],''])
+                  for k in range(3):
+                      im=Image.new('RGB',(1280,720),'#102f42');d=ImageDraw.Draw(im)
+                      d.rectangle((0,0,1280,76),fill='#0a2434')
+                      d.text((42,23),'MEDTells  /  TRAINING CENTER',font=f(24,True),fill='#a1e8ed')
+                      d.text((1238,28),f'{i+1:02d} / 37',font=f(20,True),fill='#e6f7f7',anchor='ra')
+                      d.text((42,100),'PART 1  •  PUBLIC SERVICES' if i<18 else 'PART 2  •  MASTER CONTROL ROOM',font=f(19,True),fill='#91dce2')
+                      write(d,42,143,s['title'],1180,42,'white',True,maxlines=2)
+                      d.text((42,205),s['status'].upper(),font=f(20,True),fill='#a1e8ed')
+                      for j,t in enumerate(s['tiles']):
+                          x=42+j*404; y=272
+                          d.rounded_rectangle((x,y,x+388,y+230),radius=18,fill='#e5f7f8' if j==k else '#21495a',outline='#40b8c4' if j==k else '#47687a',width=3)
+                          d.ellipse((x+22,y+24,x+78,y+80),fill='#087b87' if j==k else '#407081')
+                          d.text((x+50,y+52),str(j+1),font=f(28,True),fill='white',anchor='mm')
+                          write(d,x+22,y+104,t,344,27,'#143b49' if j==k else '#f0f8f9',True,maxlines=3)
+                      d.rectangle((0,530,1280,720),fill='#081d2a')
+                      write(d,50,552,s['caption'],1180,30,'white',False,8,4)
+                      d.text((50,689),'ILLUSTRATED GUIDE  •  NO AUDIO',font=f(15,True),fill='#96c5cc')
+                      d.rectangle((0,714,1280,720),fill='#315566')
+                      d.rectangle((0,714,round(1280*(i*3+k+1)/111),720),fill='#40b8c4')
+                      p=tmp/f'{i:02d}-{k}.png';im.save(p);files.append(p)
+              manifest=tmp/'frames.txt';manifest.write_text(''.join(f"file '{p}'\nduration 5\n" for p in files)+f"file '{files[-1]}'\n")
+              out=root/'medtells-training.mp4'
+              subprocess.run(['ffmpeg','-y','-loglevel','error','-f','concat','-safe','0','-i',str(manifest),'-vf','fps=24,format=yuv420p','-t','555','-an','-c:v','libx264','-preset','veryfast','-crf','24','-movflags','+faststart',str(out)],check=True)
+          (root/'training.vtt').write_text('\n'.join(vtt)+'\n')
+          report=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,width,height:format=duration','-of','json',str(out)]))
+          assert [s['codec_type'] for s in report['streams']]==['video'],report
+          assert abs(float(report['format']['duration'])-555)<0.1,report
+          assert out.stat().st_size<90*1024*1024
+          print(report)
+          PY
+      - name: Validate page and chapter controls
+        run: |
+          node --check training/training.js
+          test -s training/medtells-training.mp4
+          grep -Fq 'href="/training/"' index.html
+          grep -Fq 'medtells-training.mp4' training/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MEDTells-Training-Film
+          path: |
+            training/medtells-training.mp4
+            training/training.vtt
+          retention-days: 14
+      - name: Commit verified media to training branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add training/medtells-training.mp4 training/training.vtt
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Add validated silent 9:15 MEDTells training film"
+          git push origin HEAD:training-center-20261210
