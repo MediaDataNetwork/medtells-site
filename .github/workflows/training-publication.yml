@@ -1,0 +1,56 @@
+name: Publish MEDTells Training Center
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/training-publication.yml','training/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+concurrency:
+  group: medtells-training-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify training release files and request existing Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          test -s training/index.html
+          test -s training/medtells-support-01.mp4
+          test -s training/medtells-support-02.mp4
+          node --check training/training.js
+          grep -Fq 'id="show-1"' training/index.html
+          grep -Fq 'id="show-2"' training/index.html
+          config=$(gh api "repos/$GH_REPO/pages")
+          echo "$config" | jq '{status,build_type,source,cname,html_url}'
+          if ! echo "$config" | jq -e '.build_type == "legacy" and .source.branch == "main" and .source.path == "/" and .cname == "medtells.com"' >/dev/null; then
+            echo 'Unexpected Pages configuration; no settings changed.'
+            exit 1
+          fi
+          gh api --method POST "repos/$GH_REPO/pages/builds" --jq '{status,url}'
+      - name: Verify deployed training page and both media URLs
+        run: |
+          set -eu
+          for attempt in $(seq 1 24); do
+            if curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/training/?release=${GITHUB_SHA}" -o /tmp/training.html &&
+               grep -Fq 'id="show-1"' /tmp/training.html &&
+               grep -Fq 'id="show-2"' /tmp/training.html &&
+               curl -fsSL --max-time 20 --range 0-1023 -o /tmp/one.mp4 'https://medtells.com/training/medtells-support-01.mp4' &&
+               curl -fsSL --max-time 20 --range 0-1023 -o /tmp/two.mp4 'https://medtells.com/training/medtells-support-02.mp4' &&
+               python3 -c "from pathlib import Path; assert all(b'ftyp' in Path('/tmp/'+n+'.mp4').read_bytes()[:64] for n in ['one','two'])"; then
+              echo 'PASS: training page and both MP4 resources available on medtells.com'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo 'Live training route has not passed publication verification.'
+          exit 1
