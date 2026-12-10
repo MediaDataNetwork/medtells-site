@@ -1,0 +1,478 @@
+[
+  {
+    "title": "Explain the product to a facility",
+    "module": "Public product information",
+    "route": "https://medtells.com/workflow/",
+    "role": "Sales / facility lead",
+    "purpose": "A clinic wants to coordinate its operations and evaluate new services. Explain the outcome, scope and limits before discussing price.",
+    "fields": [
+      [
+        "Customer need",
+        "Coordinate clinic operations and staff handoffs"
+      ],
+      [
+        "Product",
+        "MEDTells Enterprise"
+      ],
+      [
+        "Published offer",
+        "$2,500 per month — confirm scope"
+      ],
+      [
+        "Customer explanation",
+        "Assess, plan, integrate approved services, train staff and track delivery. Clinical access requires acceptance."
+      ]
+    ],
+    "action": "Prepare product explanation",
+    "result": "Product brief ready for discussion. No commitment to unverified clinical functionality.",
+    "next": "Review the website and confirm the scope with management.",
+    "note": "Practice worksheet; not a native product pitch form."
+  },
+  {
+    "title": "Add a product description",
+    "module": "Products & services → Create record",
+    "route": "/admin/content/products/",
+    "role": "Owner",
+    "purpose": "Create a draft listing for a new service without making it available for sale.",
+    "fields": [
+      [
+        "Title",
+        "Clinic onboarding workshop — DEMO"
+      ],
+      [
+        "Description / content",
+        "Assess readiness, define scope and train staff."
+      ],
+      [
+        "Existing HTTPS link (optional)",
+        "https://medtells.com/workflow/"
+      ],
+      [
+        "Price in USD (optional)",
+        "500.00"
+      ],
+      [
+        "Status",
+        "draft",
+        [
+          "draft",
+          "published",
+          "archived"
+        ]
+      ]
+    ],
+    "action": "Save record",
+    "result": "Saved records: Clinic onboarding workshop — DEMO · draft.",
+    "next": "Have the owner review the listing. A separate sales-catalog update is required to make new products orderable.",
+    "note": "Native content editor and sales catalog are separate. This exercise does not publish anything."
+  },
+  {
+    "title": "Review a customer inquiry",
+    "module": "Customer Quote Requests",
+    "route": "/secure-controller/quotes/",
+    "role": "Sales",
+    "purpose": "Review the requested product, then verify the organization's needs and contact information.",
+    "fields": [
+      [
+        "Inquiry (read-only)",
+        "North Clinic DEMO · MEDTells Enterprise × 1",
+        null,
+        true
+      ],
+      [
+        "Review status",
+        "Reviewed",
+        [
+          "Reviewed",
+          "Closed"
+        ]
+      ]
+    ],
+    "action": "Save review",
+    "result": "Quote request marked reviewed. No payment or automated email sent.",
+    "next": "Use Create or find verified customer before preparing a draft order."
+  },
+  {
+    "title": "Register the facility",
+    "module": "Customer Management Center → Add customer",
+    "route": "/secure-controller/customers/",
+    "role": "Sales / management",
+    "purpose": "Create a business account so its orders and delivery history can be tracked together.",
+    "fields": [
+      [
+        "Business / account name",
+        "North Clinic DEMO"
+      ],
+      [
+        "Account type",
+        "Clinic",
+        [
+          "Clinic",
+          "Healthcare",
+          "University",
+          "Business",
+          "Organization",
+          "Individual",
+          "Other"
+        ]
+      ],
+      [
+        "Business email (optional)",
+        "training@example.invalid"
+      ],
+      [
+        "Relationship status",
+        "Prospect",
+        [
+          "Prospect",
+          "Active",
+          "Inactive"
+        ]
+      ],
+      [
+        "Account manager",
+        "demo-sales",
+        [
+          "Unassigned",
+          "demo-sales"
+        ]
+      ]
+    ],
+    "action": "Create customer",
+    "result": "Customer directory: North Clinic DEMO · Clinic · Prospect · demo-sales · 0 orders.",
+    "next": "Find the customer record and verify contacts before approving portal access."
+  },
+  {
+    "title": "Sell an approved product",
+    "module": "Sales Command Center → Create sales order / quote",
+    "route": "/secure-controller/sales/",
+    "role": "Sales / management",
+    "purpose": "Choose the registered customer and an existing approved sales catalog product. Build a quote.",
+    "fields": [
+      [
+        "Customer",
+        "North Clinic DEMO",
+        [
+          "North Clinic DEMO"
+        ]
+      ],
+      [
+        "Product",
+        "MEDTells Enterprise",
+        [
+          "MEDTells Enterprise",
+          "MEDTells Green wrAPP",
+          "MEDTells Website Hosting — One Month"
+        ]
+      ],
+      [
+        "Quantity",
+        "1"
+      ],
+      [
+        "Quoted unit price (USD)",
+        "2500.00"
+      ]
+    ],
+    "action": "Create draft order",
+    "result": "Order register: MEDTells Enterprise × 1 · draft · unpaid · quoted total $2,500.00.",
+    "next": "Get the customer's approval and send the agreed quote through an approved channel. No charge is made."
+  },
+  {
+    "title": "Assign an owner and deadline",
+    "module": "Sales Command Center → Order register",
+    "route": "/secure-controller/sales/",
+    "role": "Sales / management",
+    "purpose": "Assign the draft order to an authorized employee and a delivery deadline.",
+    "fields": [
+      [
+        "Order (read-only)",
+        "MEDTells Enterprise × 1 · draft · unpaid",
+        null,
+        true
+      ],
+      [
+        "Employee",
+        "demo-service",
+        [
+          "demo-service"
+        ]
+      ],
+      [
+        "Delivery deadline",
+        "2027-01-15"
+      ]
+    ],
+    "action": "Save assignment",
+    "result": "Order assigned to demo-service · deadline January 15, 2027.",
+    "next": "Set awaiting_payment if appropriate. An assignment is not proof of payment."
+  },
+  {
+    "title": "Verify payment before delivery",
+    "module": "Sales Command Center → Record independently reconciled payment",
+    "route": "/secure-controller/sales/",
+    "role": "Owner / finance",
+    "purpose": "Only authorized finance personnel may reconcile verified external funds. Never use this control to simulate a real payment.",
+    "fields": [
+      [
+        "External payment reference",
+        "DEMO-RECEIPT-001"
+      ],
+      [
+        "Funds independently verified",
+        "Training example only",
+        [
+          "Training example only"
+        ]
+      ]
+    ],
+    "action": "Record manual reconciliation",
+    "result": "SIMULATED ONLY: payment state manually_reconciled. No real funds were processed.",
+    "next": "In production, verify the actual receipt independently before changing the order to in_progress.",
+    "note": "Do not use fictional references in the live order system. Stripe sandbox is separate."
+  },
+  {
+    "title": "Build a facility implementation plan",
+    "module": "Master Controller → Organizations & projects",
+    "route": "/secure-controller/#projects",
+    "role": "Management",
+    "purpose": "Create a non-sensitive planning project for the same clinic.",
+    "fields": [
+      [
+        "Fictional organization / project",
+        "North Clinic DEMO"
+      ],
+      [
+        "Template",
+        "Healthcare facility",
+        [
+          "Healthcare facility",
+          "Phoenix Autism 360 lifecycle",
+          "Autism / community program",
+          "General enterprise"
+        ]
+      ]
+    ],
+    "action": "Create project",
+    "result": "Selected local project: North Clinic DEMO · Healthcare facility.",
+    "next": "Open Project charter & initial estimate and document the scope.",
+    "note": "Project workbench is browser-local; it does not automatically link to D1 orders."
+  },
+  {
+    "title": "Define the integration scope",
+    "module": "Project charter & initial estimate",
+    "route": "/secure-controller/#project-charter",
+    "role": "Management / implementation",
+    "purpose": "Describe what will be delivered, acceptance criteria and dependencies before commissioning development.",
+    "fields": [
+      [
+        "Detailed project explanation",
+        "Assess clinic workflow and staff access; map approved integrations."
+      ],
+      [
+        "Deliverables and success criteria",
+        "Approved workflow map, test plan and staff orientation."
+      ],
+      [
+        "Dependencies, risks and exclusions",
+        "No patient data; approvals and vendor access required."
+      ],
+      [
+        "Estimated duration and milestones",
+        "4 weeks — illustrative"
+      ],
+      [
+        "One-time cost (USD)",
+        "To complete"
+      ],
+      [
+        "Recurring cost (USD/month)",
+        "2500"
+      ]
+    ],
+    "action": "Save project charter & estimate",
+    "result": "Local charter saved. Estimation work package prepared for human review.",
+    "next": "Copy estimate request; submit it through authorized private GitHub if needed. Do not treat it as a binding quote."
+  },
+  {
+    "title": "Integrate and test the product",
+    "module": "Project implementation workflow → Project intake",
+    "route": "/secure-controller/#implementation-workflow",
+    "role": "Management / implementation",
+    "purpose": "Capture the intake and prepare the staged implementation work package.",
+    "fields": [
+      [
+        "Objective / business problem",
+        "Improve handoffs across clinic operations"
+      ],
+      [
+        "Users / organization type",
+        "Clinic management and authorized staff"
+      ],
+      [
+        "In scope",
+        "Readiness assessment, approved access, training and testing"
+      ],
+      [
+        "Out of scope",
+        "Live patient data and unapproved connections"
+      ],
+      [
+        "Success measures",
+        "Documented acceptance checks and staff training"
+      ],
+      [
+        "Dependencies, resource and budget assumptions",
+        "Vendor approval, scoped credentials, reviewed budget"
+      ],
+      [
+        "Team roles and approval authority",
+        "Management and designated facility reviewer"
+      ],
+      [
+        "Approved public sources / evidence needed",
+        "Public service descriptions and synthetic test evidence"
+      ]
+    ],
+    "action": "Save project intake",
+    "result": "Intake saved locally. Select a work package, copy it to approved AI tools, then return the reviewed result.",
+    "next": "Never enter PHI or secrets. Obtain independent approval before any real integration."
+  },
+  {
+    "title": "Track people, time and costs",
+    "module": "Action calendar & responsibility register",
+    "route": "/secure-controller/#action-calendar",
+    "role": "Management",
+    "purpose": "Schedule an implementation action, monitor actual progress and record costs against estimates.",
+    "fields": [
+      [
+        "Action / task",
+        "Workflow mapping — DEMO"
+      ],
+      [
+        "Assigned team alias",
+        "Team member A"
+      ],
+      [
+        "Responsible role",
+        "Implementation lead"
+      ],
+      [
+        "Action status",
+        "In progress",
+        [
+          "Not started",
+          "In progress",
+          "Blocked",
+          "Complete"
+        ]
+      ],
+      [
+        "Target due date",
+        "2027-01-08"
+      ],
+      [
+        "Estimated cost (USD)",
+        "500.00"
+      ],
+      [
+        "Actual cost (USD)",
+        "0.00"
+      ]
+    ],
+    "action": "Save action schedule & costs",
+    "result": "Local action register: Workflow mapping · In progress · due Jan 8 · estimated $500 · actual $0.",
+    "next": "Review the calendar, resolve blockers and export the local project backup. Keep real cost evidence in approved records."
+  },
+  {
+    "title": "Deliver and track the order",
+    "module": "Sales Command Center → Order register",
+    "route": "/secure-controller/sales/",
+    "role": "Authorized delivery staff / management",
+    "purpose": "Once independently reconciled, record actual delivery in the order register. Acceptance requires recorded delivery.",
+    "fields": [
+      [
+        "Order (read-only)",
+        "MEDTells Enterprise × 1 · in_progress · manually_reconciled (DEMO)",
+        null,
+        true
+      ],
+      [
+        "Update stage",
+        "delivered",
+        [
+          "delivered",
+          "on_hold"
+        ]
+      ]
+    ],
+    "action": "Save stage",
+    "result": "DEMO order stage: delivered. Customer acceptance is still required.",
+    "next": "After actual customer acceptance, management records accepted. Use Customer Provisioning Center to track the journey.",
+    "note": "This example assumes documented delivery. The real stage controls enforce payment and delivery gates."
+  },
+  {
+    "title": "Support the product",
+    "module": "Employee Instructions → Customer service",
+    "route": "/secure-controller/instructions/#support",
+    "role": "Service / support",
+    "purpose": "A facility reports an onboarding issue. Use the support procedure; record actual cases in the approved support system.",
+    "fields": [
+      [
+        "Issue (practice only)",
+        "Clinic cannot locate onboarding guide"
+      ],
+      [
+        "Affected service",
+        "MEDTells Enterprise"
+      ],
+      [
+        "Authorization",
+        "Verified fictional business contact",
+        [
+          "Verified fictional business contact"
+        ]
+      ],
+      [
+        "Next action",
+        "Send approved guide and confirm access"
+      ]
+    ],
+    "action": "Complete practice support handoff",
+    "result": "Practice closure: guide sent in simulation; confirm resolution with the customer before actual closure.",
+    "next": "Escalate privacy/security incidents immediately. Do not solicit passwords or medical records.",
+    "note": "Practice worksheet based on the draft support checklist; not a real ticket system."
+  },
+  {
+    "title": "Explain and support the nonprofit",
+    "module": "Donate to Support Autism",
+    "route": "https://medtells.com/autism-family-support/",
+    "role": "All staff / nonprofit liaison",
+    "purpose": "Explain the family sponsorship program and direct donors to the designated charity.",
+    "fields": [
+      [
+        "Proposed family access",
+        "$100 monthly per selected family"
+      ],
+      [
+        "Donation destination",
+        "Ladies Turn Global"
+      ],
+      [
+        "Proposed allocation",
+        "90% family assistance / 10% administration"
+      ],
+      [
+        "Family applications",
+        "Not open yet",
+        [
+          "Not open yet"
+        ]
+      ]
+    ],
+    "action": "Prepare nonprofit explanation",
+    "result": "Donor explanation ready: confirm gift designation and terms with the charity; do not collect donations in the store.",
+    "next": "Do not promise family selection, tax treatment or service availability without charity and program confirmation.",
+    "note": "Practice worksheet only. No donations or enrollments are processed."
+  }
+]
