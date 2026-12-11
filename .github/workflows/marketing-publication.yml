@@ -137,6 +137,16 @@ jobs:
               assert.ok(bounds.x>=0&&bounds.x+bounds.width<=391,'Plan card overflow '+id);
             }
             assert.equal(await p.locator('.wrapp-card').count(),6);
+            assert.equal(await p.locator('#merge-wifi .wifi-card').count(),3);
+            for(const id of ['wifi-home','wifi-business','wifi-crowds']){
+              const card=p.locator('#'+id);
+              assert.equal(await card.count(),1);
+              assert.match(await card.locator('.wifi-actions .primary').getAttribute('href'),/^mailto:scoryell@mediadatanetwork\.com\?subject=/);
+              const bounds=await card.boundingBox();
+              assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=391,'WiFi card overflow '+id);
+            }
+            assert.match(await p.locator('.wifi-disclosure').innerText(),/proposed custom/);
+            console.log('PASS MergeWiFi home, business and venue sections, inquiry links and mobile layout');
             console.log('PASS all three GreenBridge plan prices, provider handoffs and six service categories');
             console.log('PASS MEDTells mobile solution page, homepage entry, four videos, internal destinations and phone layout');
             const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
