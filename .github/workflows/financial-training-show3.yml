@@ -1,0 +1,97 @@
+name: Build and publish MEDTells financial training show
+on:
+  push:
+    branches: [financial-training-show3]
+    paths: ['.github/workflows/financial-training-show3.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: medtells-training-publication
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install render dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          npm install --no-save --ignore-scripts @playwright/test@1.51.1
+      - name: Render and test eight practice lessons
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/finance-server.log 2>&1 &
+          node --check training/financial/practice.js
+          node scripts/render-financial-training.mjs
+          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i /tmp/finance-frames/concat.txt -t 240 -r 24 -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart -an training/financial/financial-solutions-training.mp4
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/finance-frames/0-2.png -vf scale=960:540 -frames:v 1 -q:v 3 training/financial/poster.jpg
+          python3 - <<'PY'
+          import json, subprocess
+          p='training/financial/financial-solutions-training.mp4'
+          r=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration:stream=codec_type,codec_name,width,height','-of','json',p]))
+          assert abs(float(r['format']['duration'])-240)<.2
+          assert len(r['streams'])==1 and r['streams'][0]['codec_type']=='video' and r['streams'][0]['codec_name']=='h264'
+          assert r['streams'][0]['width']==1600 and r['streams'][0]['height']==900
+          print('PASS 4:00 silent HD training video')
+          PY
+      - name: Publish validated training only
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = 'a05c3d4603a9f64f83f00e17c8f48f54dac24265'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add training/financial/financial-solutions-training.mp4 training/financial/poster.jpg
+          git commit -m "Render and validate financial training show"
+          git diff --name-only origin/main HEAD > /tmp/finance-files
+          python3 - <<'PY'
+          paths=set(open('/tmp/finance-files').read().splitlines())
+          assert paths=={'training/index.html','tv/index.html','financial-solutions/index.html','training/financial/index.html','training/financial/finance-training.css','training/financial/lessons.js','training/financial/practice.js','training/financial/financial-solutions-training.mp4','training/financial/poster.jpg','scripts/render-financial-training.mjs','.github/workflows/financial-training-show3.yml'},paths
+          PY
+          git push origin HEAD:financial-training-show3
+          git push origin HEAD:main
+      - name: Request existing Pages publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          gh api "repos/$GH_REPO/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
+          gh api --method POST "repos/$GH_REPO/pages/builds" > /tmp/pages-request.json
+          for i in $(seq 1 40); do
+            q="finance-show3=${GITHUB_RUN_ID}&attempt=$i"
+            if curl -fsSL --max-time 15 "https://medtells.com/training/financial/?$q" -o /tmp/live-finance.html && cmp -s /tmp/live-finance.html training/financial/index.html && curl -fsSL --max-time 15 "https://medtells.com/training/financial/poster.jpg?$q" -o /tmp/live-finance.jpg && cmp -s /tmp/live-finance.jpg training/financial/poster.jpg; then
+              echo 'Financial training page published'
+              exit 0
+            fi
+            sleep 12
+          done
+          exit 1
+      - name: Verify live video, practice and navigation
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from '@playwright/test';
+          import assert from 'node:assert/strict';
+          import {setTimeout as delay} from 'node:timers/promises';
+          const b=await chromium.launch({channel:'chrome',headless:true});
+          try{
+            const p=await b.newPage();
+            await p.goto('https://medtells.com/training/financial/?verify='+Date.now());
+            assert.equal(await p.locator('#lesson-list button').count(),8);
+            await p.locator('#film-play').click();
+            let played=false;
+            for(let i=0;i<30;i++){const s=p.locator('#film-status');if(await s.getAttribute('data-playing')==='true'&&Number(await s.getAttribute('data-seconds'))>1&&Math.abs(Number(await s.getAttribute('data-duration'))-240)<1){played=true;break}await delay(1000)}
+            assert.ok(played,'Live video failed');await p.locator('#film-play').click();
+            for(let i=0;i<8;i++){await p.locator('#lesson-list button').nth(i).click();await p.locator('#fill').click();await p.locator('#review').click();assert.match(await p.locator('#result').innerText(),/SIMULATED RESULT/)}
+            assert.match(await p.locator('#progress').innerText(),/8 \/ 8/);
+            for(const path of ['/training/','/tv/','/financial-solutions/']){await p.goto('https://medtells.com'+path+'?verify='+Date.now());assert.ok(await p.locator('a[href="/training/financial/"]').count()>0,'Missing show link '+path)}
+            console.log('PASS live four-minute video, all eight practice lessons and three navigation paths');
+          }finally{await b.close()}
+          JS
