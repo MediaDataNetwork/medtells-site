@@ -124,7 +124,7 @@ jobs:
             }
             await p.setViewportSize({width:390,height:844});
             await p.reload();
-            const hero=await p.locator('.hero').boundingBox(),plan=await p.locator('.plan').first().boundingBox();
+            const hero=await p.locator('.hero').boundingBox(),plan=await p.locator('.rate-card').first().boundingBox();
             assert.ok(hero.x>=0&&hero.x+hero.width<=391&&plan.x>=0&&plan.x+plan.width<=391,'Mobile layout overflow');
             assert.equal(await p.locator('.rate-card').count(),3);
             const expectedRates=[['wifi-always','7.99','9.99'],['perch-plus','15.99','19.99'],['premium-elite','23.99','29.99']];
