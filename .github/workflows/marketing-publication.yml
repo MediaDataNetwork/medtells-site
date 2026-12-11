@@ -2,7 +2,7 @@ name: Publish and verify MEDTells marketing center
 on:
   push:
     branches: [main]
-    paths: ['marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','index.html','assets/*.css','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
+    paths: ['marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','payroll/**','workflow/**','partners/**','master-admin/**','autism-360/**','index.html','assets/*.css','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -53,6 +53,18 @@ jobs:
             sleep 10
           done
           echo '::error::Public Engagewell listing or product page still unavailable or stale'
+          exit 1
+      - name: Verify public MEDTells payroll module
+        run: |
+          set -eu
+          for i in $(seq 1 20); do
+            if curl -fsSL --max-time 20 "https://medtells.com/payroll/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/payroll.html && grep -Fq 'approved workforce payments vendor' /tmp/payroll.html && grep -Fq 'id="pilot"' /tmp/payroll.html && curl -fsSL --max-time 20 "https://medtells.com/payroll/pilot.js?release=${GITHUB_SHA}" -o /tmp/payroll.js && cmp -s /tmp/payroll.js payroll/pilot.js && curl -fsSL --max-time 20 "https://medtells.com/shop/?release=${GITHUB_SHA}" -o /tmp/payroll-shop.html && grep -Fq 'id="rapid-paycard"' /tmp/payroll-shop.html; then
+              echo 'PASS public payroll product, simulator asset and marketplace listing'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo '::error::Payroll publication not verified'
           exit 1
       - uses: actions/setup-node@v4
         with:
