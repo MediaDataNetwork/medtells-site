@@ -301,3 +301,10 @@ footer { border-top: 1px solid var(--line); background: #f3f7f8; color: var(--mu
 .hero-circles .fund-hero-action:hover,.hero-circles .fund-hero-action:focus-visible{background:#fff}
 @media(min-width:35.01rem){.hero-actions.hero-circles{grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,39rem)}}
 @media(min-width:64rem){.hero-actions.hero-circles{grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,70rem);gap:clamp(.65rem,2vw,1.65rem)}}
+
+/* Seven homepage destinations: keep equal circular buttons in a single desktop row. */
+.hero-circles .about-hero-action{background:#c3f6e5;color:#10362c;border-color:#fff}
+.hero-circles .about-hero-action:hover,.hero-circles .about-hero-action:focus-visible{background:#fff}
+@media(min-width:64rem){.hero-actions.hero-circles{grid-template-columns:repeat(7,minmax(0,1fr));width:min(100%,76rem);gap:clamp(.45rem,1.2vw,1.25rem)}.hero-circles .action{font-size:clamp(.76rem,1.04vw,.98rem)}}
+@media(min-width:35.01rem) and (max-width:63.99rem){.hero-actions.hero-circles{display:flex;justify-content:center;flex-wrap:wrap;width:min(100%,39rem);gap:.75rem}.hero-circles .action{width:calc((100% - 2.25rem)/4);max-width:8.5rem}}
+@media(max-width:35rem){.hero-actions.hero-circles{display:flex;justify-content:center;flex-wrap:wrap;width:min(100%,21rem)}.hero-circles .action{width:calc((100% - .55rem)/2);max-width:7.5rem}}

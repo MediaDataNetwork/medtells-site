@@ -2,7 +2,7 @@ name: Publish and verify MEDTells marketing center
 on:
   push:
     branches: [main]
-    paths: ['marketing/**','.github/workflows/marketing-publication.yml']
+    paths: ['marketing/**','index.html','assets/home.css','.github/workflows/marketing-publication.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
         run: |
           set -eu
           for i in $(seq 1 40); do
-            if curl -fsSL --max-time 20 "https://medtells.com/marketing/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/marketing.html && cmp -s /tmp/marketing.html marketing/index.html; then
+            if curl -fsSL --max-time 20 "https://medtells.com/marketing/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/marketing.html && cmp -s /tmp/marketing.html marketing/index.html && curl -fsSL --max-time 20 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/home.html && grep -Fq 'home.css?v=about-medtells-1' /tmp/home.html && grep -Fq 'about-hero-action' /tmp/home.html; then
               echo 'Marketing page deployed'
               exit 0
             fi
@@ -88,6 +88,22 @@ jobs:
               await p.goto(url+'?verify='+Date.now());
               assert.ok(await p.locator(selector).count()>0,'Missing navigation '+url);
             }
+            await p.setViewportSize({width:1440,height:1000});
+            await p.goto('https://medtells.com/?verify='+Date.now());
+            const circles=p.locator('.hero-actions.hero-circles > a');
+            assert.equal(await circles.count(),7);
+            assert.equal(await circles.first().getAttribute('href'),'/marketing/');
+            assert.match(await circles.first().innerText(),/About MEDTells/);
+            const boxes=await Promise.all(Array.from({length:7},(_,i)=>circles.nth(i).boundingBox()));
+            assert.ok(boxes.every(x=>x&&Math.abs(x.y-boxes[0].y)<3&&Math.abs(x.width-x.height)<3),'Seven circles must align on desktop');
+            await circles.first().click();
+            await p.waitForURL('**/marketing/');
+            assert.equal(await p.locator('video').count(),10);
+            await p.setViewportSize({width:390,height:844});
+            await p.goto('https://medtells.com/?verify='+Date.now());
+            assert.equal(await circles.count(),7);
+            for(let i=0;i<7;i++){const x=await circles.nth(i).boundingBox();assert.ok(x&&x.x>=0&&x.x+x.width<=391,'Mobile circle overflow');}
+            console.log('PASS seven homepage circles, first About MEDTells link, marketing destination and mobile fit');
             const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
             assert.ok(r.ok(),'Enterprise quote route unavailable');
             console.log('PASS navigation and quote route availability; no submissions or charges');
