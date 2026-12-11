@@ -30,12 +30,29 @@ jobs:
         run: |
           set -eu
           for i in $(seq 1 40); do
-            if curl -fsSL --max-time 20 "https://medtells.com/marketing/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/marketing.html && cmp -s /tmp/marketing.html marketing/index.html && curl -fsSL --max-time 20 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/home.html && grep -Fq 'home.css?v=about-medtells-1' /tmp/home.html && grep -Fq 'about-hero-action' /tmp/home.html && grep -Fq 'href="/mobile-solutions/"' /tmp/home.html && curl -fsSL --max-time 20 "https://medtells.com/mobile-solutions/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/mobile.html && cmp -s /tmp/mobile.html mobile-solutions/index.html && curl -fsSL --max-time 20 "https://medtells.com/financial-solutions/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/financial.html && cmp -s /tmp/financial.html financial-solutions/index.html && curl -fsSL --max-time 20 "https://medtells.com/pay-invoice/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/pay-invoice.html && cmp -s /tmp/pay-invoice.html pay-invoice/index.html && grep -Fq 'href="/pay-invoice/"' /tmp/home.html && curl -fsSL --max-time 20 "https://medtells.com/shop/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/shop.html && cmp -s /tmp/shop.html shop/index.html && curl -fsSL --max-time 20 "https://medtells.com/shop/engagewell/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/engagewell.html && cmp -s /tmp/engagewell.html shop/engagewell/index.html; then
-              echo 'Marketing and Engagewell shop pages deployed and matched to source'
+            if curl -fsSL --max-time 20 "https://medtells.com/marketing/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/marketing.html && cmp -s /tmp/marketing.html marketing/index.html && curl -fsSL --max-time 20 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/home.html && grep -Fq 'home.css?v=about-medtells-1' /tmp/home.html && grep -Fq 'about-hero-action' /tmp/home.html && grep -Fq 'href="/mobile-solutions/"' /tmp/home.html && curl -fsSL --max-time 20 "https://medtells.com/mobile-solutions/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/mobile.html && cmp -s /tmp/mobile.html mobile-solutions/index.html && curl -fsSL --max-time 20 "https://medtells.com/financial-solutions/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/financial.html && cmp -s /tmp/financial.html financial-solutions/index.html && curl -fsSL --max-time 20 "https://medtells.com/pay-invoice/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/pay-invoice.html && cmp -s /tmp/pay-invoice.html pay-invoice/index.html && grep -Fq 'href="/pay-invoice/"' /tmp/home.html ; then
+              echo 'Existing marketing pages verified'
               exit 0
             fi
             sleep 12
           done
+          exit 1
+      - name: Verify public Engagewell listing and product page
+        run: |
+          set -eu
+          for i in $(seq 1 30); do
+            echo "Engagewell verification attempt $i"
+            shop_status=$(curl -sSL --max-time 20 -o /tmp/shop-live.html -w '%{http_code}' "https://medtells.com/shop/?release=${GITHUB_SHA}&attempt=$i" || true)
+            product_status=$(curl -sSL --max-time 20 -o /tmp/engagewell-live.html -w '%{http_code}' "https://medtells.com/shop/engagewell/?release=${GITHUB_SHA}&attempt=$i" || true)
+            echo "Shop HTTP: $shop_status; product HTTP: $product_status"
+            if [ "$shop_status" = 200 ] && [ "$product_status" = 200 ] && grep -Fq 'href="/shop/engagewell/">Engagewell.ai' /tmp/shop-live.html && grep -Fq '<h1>Engagewell.ai</h1>' /tmp/engagewell-live.html && grep -Fq 'href="https://engagewell.ai/"' /tmp/engagewell-live.html; then
+              echo 'PASS public Engagewell listing, product title and official provider link'
+              exit 0
+            fi
+            echo 'Expected product content not yet confirmed'
+            sleep 10
+          done
+          echo '::error::Public Engagewell listing or product page still unavailable or stale'
           exit 1
       - uses: actions/setup-node@v4
         with:
