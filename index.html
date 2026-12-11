@@ -17,6 +17,8 @@ layout: null
 <link rel="stylesheet" href="/assets/saas-refinement.css?v=master1">
 <link rel="icon" type="image/png" href="/app/icon-192.png">
   <link rel="stylesheet" href="/assets/header-transparent.css?v=20261211-2">
+  <link rel="stylesheet" href="/assets/medtells-assistant.css?v=1">
+  <script src="/assets/medtells-assistant.js?v=1" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -47,6 +49,7 @@ layout: null
 
 <section class="medtells-saas-hero">
 <div class="mt-shell">
+<div class="mt-assistant-layout"><div class="mt-hero-copy">
 <p class="mt-kicker">ENTERPRISE HEALTHCARE SAAS</p>
 <h2>Connected Healthcare.<br>Intelligent Business.</h2>
 <p class="mt-lead">One connected platform for
@@ -57,6 +60,15 @@ vendors and strategic partners.</p>
 <a href="#mt-sales">Become a Vendor</a>
 <a href="#contact">Request a Demo</a>
 </div>
+</div>
+<aside class="mt-assistant" id="mt-assistant" aria-labelledby="mt-assistant-title">
+<div class="mt-assistant-top"><img class="mt-assistant-portrait" src="/assets/assistant-avatar.svg" alt="MEDTells virtual assistant character" width="100" height="145"><div><p class="mt-assistant-status">MEDTELLS &amp; LISTED VENDORS ONLY</p><h3 id="mt-assistant-title">Ask MEDTells</h3><p class="mt-assistant-intro">Your virtual platform guide. Ask about our services, programs, pricing or getting started.</p></div></div>
+<div class="mt-assistant-topics" aria-label="Quick questions"><button type="button" data-mt-topic="start">Start a Program</button><button type="button" data-mt-topic="healthcare">Healthcare</button><button type="button" data-mt-topic="pricing">How Much?</button><button type="button" data-mt-topic="autism">Autism 360</button><button type="button" data-mt-topic="payroll">Payroll</button><button type="button" data-mt-topic="security">Security</button><button type="button" data-mt-topic="vendors">Vendors</button><button type="button" data-mt-topic="training">Training</button></div>
+<div id="mt-chat-answer" class="mt-assistant-answer" role="status" aria-live="polite" aria-atomic="true"><strong>Welcome!</strong><p>Ask a question or select a service above.</p></div>
+<div class="mt-assistant-inputrow"><input id="mt-chat-input" type="text" maxlength="400" autocomplete="off" spellcheck="false" aria-label="Ask MEDTells a question" placeholder="Ask me about MEDTells…"><button class="mt-send" type="button" id="mt-chat-send">Ask →</button></div>
+<div class="mt-assistant-tools"><button type="button" id="mt-chat-mic" disabled>🎙 Speak</button><button type="button" id="mt-chat-read" disabled>🔊 Read answer</button><button type="button" id="mt-chat-stop" disabled>Stop</button><button type="button" id="mt-chat-clear">Clear</button><span id="mt-chat-voice" class="mt-assistant-voice" role="status">Voice depends on installed local browser capabilities.</span></div>
+<p class="mt-assistant-note">Searches a curated collection of MEDTells and participating vendor information; links to original sources. No general web search or external AI service.</p><p class="mt-assistant-privacy">Public service information only. Do not enter personal, medical, payment or login information.</p><noscript><p>Enable JavaScript for the assistant or <a href="/services/directory/">browse the service directory</a>.</p></noscript>
+</aside></div>
 <div class="mt-grid">
 <a href="#enterprise-workflow">
 <h3>Enterprise SaaS</h3>
