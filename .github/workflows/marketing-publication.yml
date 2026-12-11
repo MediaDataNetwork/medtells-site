@@ -2,7 +2,7 @@ name: Publish and verify MEDTells marketing center
 on:
   push:
     branches: [main]
-    paths: ['marketing/**','index.html','assets/home.css','.github/workflows/marketing-publication.yml']
+    paths: ['marketing/**','mobile-solutions/**','index.html','assets/home.css','.github/workflows/marketing-publication.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
         run: |
           set -eu
           for i in $(seq 1 40); do
-            if curl -fsSL --max-time 20 "https://medtells.com/marketing/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/marketing.html && cmp -s /tmp/marketing.html marketing/index.html && curl -fsSL --max-time 20 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/home.html && grep -Fq 'home.css?v=about-medtells-1' /tmp/home.html && grep -Fq 'about-hero-action' /tmp/home.html; then
+            if curl -fsSL --max-time 20 "https://medtells.com/marketing/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/marketing.html && cmp -s /tmp/marketing.html marketing/index.html && curl -fsSL --max-time 20 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/home.html && grep -Fq 'home.css?v=about-medtells-1' /tmp/home.html && grep -Fq 'about-hero-action' /tmp/home.html && grep -Fq 'href="/mobile-solutions/"' /tmp/home.html && curl -fsSL --max-time 20 "https://medtells.com/mobile-solutions/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/mobile.html && cmp -s /tmp/mobile.html mobile-solutions/index.html; then
               echo 'Marketing page deployed'
               exit 0
             fi
@@ -104,6 +104,29 @@ jobs:
             assert.equal(await circles.count(),7);
             for(let i=0;i<7;i++){const x=await circles.nth(i).boundingBox();assert.ok(x&&x.x>=0&&x.x+x.width<=391,'Mobile circle overflow');}
             console.log('PASS seven homepage circles, first About MEDTells link, marketing destination and mobile fit');
+            await p.setViewportSize({width:1440,height:1000});
+            await p.goto('https://medtells.com/?verify='+Date.now());
+            const mobileCircle=p.locator('.hero-circles a[href="/mobile-solutions/"]');
+            assert.equal(await mobileCircle.count(),1);
+            await mobileCircle.click();
+            await p.waitForURL('**/mobile-solutions/');
+            assert.equal(await p.locator('video').count(),4);
+            for(const id of ['seniors','autism','youth','practices','connectivity','start'])assert.equal(await p.locator('#'+id).count(),1);
+            for(const url of ['/autism-hub/senior/','/autism-hub/','/autism-hub/child/','/autism-hub/teen-tween/','/workflow/','/wireless/','/app/','/assets/family-care.webp']){
+              assert.ok((await p.request.get('https://medtells.com'+url)).ok(),'Unavailable mobile destination '+url);
+            }
+            for(let i=0;i<4;i++){
+              const v=p.locator('video').nth(i);
+              assert.ok((await p.request.get(new URL(await v.getAttribute('poster'),p.url()).href)).ok());
+              const media=await v.locator('source').getAttribute('src');
+              const res=await p.request.get(new URL(media,p.url()).href,{headers:{Range:'bytes=0-1023'}});
+              assert.ok(res.ok(),'Mobile media unavailable '+media);
+            }
+            await p.setViewportSize({width:390,height:844});
+            await p.reload();
+            const hero=await p.locator('.hero').boundingBox(),plan=await p.locator('.plan').first().boundingBox();
+            assert.ok(hero.x>=0&&hero.x+hero.width<=391&&plan.x>=0&&plan.x+plan.width<=391,'Mobile layout overflow');
+            console.log('PASS MEDTells mobile solution page, homepage entry, four videos, internal destinations and phone layout');
             const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
             assert.ok(r.ok(),'Enterprise quote route unavailable');
             console.log('PASS navigation and quote route availability; no submissions or charges');
