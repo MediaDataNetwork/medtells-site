@@ -1,0 +1,63 @@
+name: Import and verify MEDTells marketing media
+on:
+  push:
+    branches: [marketing-investor-center]
+    paths: ['marketing-upload.zip']
+permissions:
+  contents: write
+concurrency:
+  group: medtells-marketing-import
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install media verifier
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Import only the ten expected videos and verify media
+        run: |
+          python3 - <<'PY'
+          import zipfile,pathlib,subprocess,json
+          expected={'overview':450,'corporate':60,'clinic':90,'autism-360':60,'senior-pwa':30,'youth-pwa':30,'autism-pwa':60,'phoenix':60,'family-support':60,'investor':90}
+          target=pathlib.Path('marketing/media')
+          target.mkdir(parents=True,exist_ok=True)
+          with zipfile.ZipFile('marketing-upload.zip') as z:
+              assert len(z.infolist())==10
+              assert set(z.namelist())=={k+'.mp4' for k in expected}
+              for k,d in expected.items():
+                  name=k+'.mp4'
+                  assert 0<z.getinfo(name).file_size<90*1024*1024
+                  p=target/name
+                  p.write_bytes(z.read(name))
+                  r=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','stream=codec_type,codec_name,width,height:format=duration','-of','json',str(p)]))
+                  assert len(r['streams'])==1 and r['streams'][0]['codec_type']=='video' and r['streams'][0]['codec_name']=='h264'
+                  assert abs(float(r['format']['duration'])-d)<0.2
+                  assert r['streams'][0]['width']==1280 and r['streams'][0]['height']==720
+                  print('PASS',name,d)
+          PY
+      - name: Verify presentation navigation
+        run: |
+          grep -Fq 'href="/marketing/"' index.html
+          grep -Fq 'id="business-investors"' tv/index.html
+          grep -Fq 'href="/marketing/#clinic"' workflow/index.html
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scan(HTMLParser):
+              def __init__(self): super().__init__();self.v=[]
+              def handle_starttag(self,t,attrs):
+                  if t=='source':self.v.append(dict(attrs)['src'])
+          s=Scan();s.feed(Path('marketing/index.html').read_text())
+          assert len(set(s.v))==10 and all((Path('marketing')/v).is_file() for v in s.v)
+          print('PASS all ten media references')
+          PY
+      - name: Commit validated media to staging branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add marketing/media
+          git rm marketing-upload.zip
+          git commit -m "Add ten validated MEDTells marketing videos"
+          git push origin HEAD:marketing-investor-center
