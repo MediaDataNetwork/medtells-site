@@ -1,0 +1,12 @@
+/* MEDTells public navigation: reveal the existing globe background. */
+@media screen and (forced-colors: none) {
+  body > header.site-header,
+  body > header.site-header > .header-row,
+  body > header.site-header nav,
+  body > header.nav,
+  body > header > .nav {
+    background: transparent !important;
+    border-bottom: 0 !important;
+    box-shadow: none !important;
+  }
+}
