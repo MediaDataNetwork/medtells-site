@@ -63,3 +63,14 @@ box-sizing:border-box}}
   .medtells-saas-hero .mt-kicker { color: #085d60; }
   .medtells-saas-hero .mt-lead { color: #294755; }
 }
+
+
+/* Balanced commercial pathways: equal-height cards and aligned actions. */
+.medtells-sales-pathways .mt-sales-grid{align-items:stretch}
+.medtells-sales-pathways .mt-sales-grid article{display:flex;flex-direction:column;min-width:0;box-sizing:border-box}
+.medtells-sales-pathways .mt-sales-grid article>ul{padding-inline-start:1.4rem;margin:8px 0 14px}
+.medtells-sales-pathways .mt-sales-grid article>p:not(.mt-kicker){margin:0 0 12px}
+.medtells-sales-pathways .mt-sales-grid article>.mt-actions{margin-top:auto;margin-bottom:0;padding-top:12px;gap:10px;align-items:stretch}
+.medtells-sales-pathways .mt-sales-grid article>.mt-actions a{display:flex;align-items:center;justify-content:center;flex:1 1 160px;text-align:center;box-sizing:border-box}
+@media(min-width:651px){.medtells-sales-pathways .mt-sales-grid article>h3{min-height:2.6em;display:flex;align-items:center;margin:10px 0 16px}}
+@media(max-width:650px){.medtells-sales-pathways .mt-sales-grid article>.mt-actions a{flex:1 1 100%}}
