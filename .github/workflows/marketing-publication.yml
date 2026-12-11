@@ -2,7 +2,7 @@ name: Publish and verify MEDTells marketing center
 on:
   push:
     branches: [main]
-    paths: ['marketing/**','mobile-solutions/**','financial-solutions/**','index.html','assets/home.css','.github/workflows/marketing-publication.yml']
+    paths: ['marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/index.html','index.html','assets/home.css','.github/workflows/marketing-publication.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
         run: |
           set -eu
           for i in $(seq 1 40); do
-            if curl -fsSL --max-time 20 "https://medtells.com/marketing/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/marketing.html && cmp -s /tmp/marketing.html marketing/index.html && curl -fsSL --max-time 20 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/home.html && grep -Fq 'home.css?v=about-medtells-1' /tmp/home.html && grep -Fq 'about-hero-action' /tmp/home.html && grep -Fq 'href="/mobile-solutions/"' /tmp/home.html && curl -fsSL --max-time 20 "https://medtells.com/mobile-solutions/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/mobile.html && cmp -s /tmp/mobile.html mobile-solutions/index.html && curl -fsSL --max-time 20 "https://medtells.com/financial-solutions/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/financial.html && cmp -s /tmp/financial.html financial-solutions/index.html; then
+            if curl -fsSL --max-time 20 "https://medtells.com/marketing/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/marketing.html && cmp -s /tmp/marketing.html marketing/index.html && curl -fsSL --max-time 20 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/home.html && grep -Fq 'home.css?v=about-medtells-1' /tmp/home.html && grep -Fq 'about-hero-action' /tmp/home.html && grep -Fq 'href="/mobile-solutions/"' /tmp/home.html && curl -fsSL --max-time 20 "https://medtells.com/mobile-solutions/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/mobile.html && cmp -s /tmp/mobile.html mobile-solutions/index.html && curl -fsSL --max-time 20 "https://medtells.com/financial-solutions/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/financial.html && cmp -s /tmp/financial.html financial-solutions/index.html && curl -fsSL --max-time 20 "https://medtells.com/pay-invoice/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/pay-invoice.html && cmp -s /tmp/pay-invoice.html pay-invoice/index.html && grep -Fq 'href="/pay-invoice/"' /tmp/home.html; then
               echo 'Marketing page deployed'
               exit 0
             fi
@@ -165,6 +165,21 @@ jobs:
             for(let i=0;i<8;i++){const card=p.locator('.program').nth(i),x=await card.boundingBox();assert.ok(x&&x.x>=0&&x.x+x.width<=391);assert.match(await card.locator('a').getAttribute('href'),/^mailto:/);}
             for(const path of ['/','/services/directory/','/workflow/','/partners/','/app/']){await p.goto('https://medtells.com'+path+'?verify='+Date.now());assert.ok(await p.locator('a[href="/financial-solutions/"]').count()>0,'Missing finance link '+path);}
             console.log('PASS financial program page, eight proposed use cases and five MEDTells navigation entries');
+            await p.goto('https://medtells.com/?verify='+Date.now());
+            const payNav=p.locator('nav[aria-label="Main navigation"] a[href="/pay-invoice/"]');
+            assert.equal(await payNav.innerText(),'Pay Your Invoice');
+            await payNav.click();
+            await p.waitForURL('**/pay-invoice/');
+            const field=p.locator('#invoice-link');
+            for(const bad of ['https://evil.example/i/test','https://invoice.stripe.com.evil.example/i/test','https://invoice.stripe.com@evil.example/i/test','http://invoice.stripe.com/i/test','https://invoice.stripe.com/not-an-invoice','javascript:alert(1)']){
+              await field.fill(bad);await p.locator('#open-invoice').click();assert.match(await p.locator('#link-status').innerText(),/complete secure Stripe invoice link/);assert.ok(p.url().startsWith('https://medtells.com/pay-invoice/'));
+            }
+            const fieldBox=await field.boundingBox();assert.ok(fieldBox&&fieldBox.x>=0&&fieldBox.x+fieldBox.width<=391,'Payment form overflow');
+            // Intercept the synthetic test destination locally; never open a real invoice.
+            await p.route('https://invoice.stripe.com/i/test_link',r=>r.fulfill({status:200,contentType:'text/plain',body:'Intercepted test only'}));
+            await field.fill('https://invoice.stripe.com/i/test_link');
+            await Promise.all([p.waitForURL('https://invoice.stripe.com/i/test_link'),p.locator('#open-invoice').click()]);
+            console.log('PASS payment navigation, private link checker, unsafe URL rejection and intercepted provider handoff');
             const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
             assert.ok(r.ok(),'Enterprise quote route unavailable');
             console.log('PASS navigation and quote route availability; no submissions or charges');
