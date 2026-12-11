@@ -127,11 +127,15 @@ jobs:
             const hero=await p.locator('.hero').boundingBox(),plan=await p.locator('.rate-card').first().boundingBox();
             assert.ok(hero.x>=0&&hero.x+hero.width<=391&&plan.x>=0&&plan.x+plan.width<=391,'Mobile layout overflow');
             assert.equal(await p.locator('.rate-card').count(),3);
-            const expectedRates=[['wifi-always','7.99','9.99'],['perch-plus','15.99','19.99'],['premium-elite','23.99','29.99']];
-            for(const [id,annual,monthly] of expectedRates){
+            assert.equal(await p.locator('.rate-card').first().getAttribute('id'),'premium-elite');
+            const expectedRates=[['wifi-always','7.99','9.99','95.90','23.98','1GB'],['perch-plus','15.99','19.99','191.90','47.98','5GB'],['premium-elite','23.99','29.99','287.90','71.98','Unlimited high-speed']];
+            for(const [id,annual,monthly,total,savings,allowance] of expectedRates){
               const card=p.locator('#'+id);
               assert.ok((await card.locator('.rate-price').innerText()).includes('$'+annual));
               assert.ok((await card.locator('.monthly-rate').innerText()).includes('$'+monthly));
+              assert.ok((await card.locator('.rate-billing').innerText()).includes('$'+total));
+              assert.ok((await card.locator('.rate-savings').innerText()).includes('$'+savings));
+              assert.ok((await card.locator('.rate-features').innerText()).includes(allowance));
               assert.equal(await card.locator('a').getAttribute('href'),'https://greenbridgemobile.com/');
               const bounds=await card.boundingBox();
               assert.ok(bounds.x>=0&&bounds.x+bounds.width<=391,'Plan card overflow '+id);
