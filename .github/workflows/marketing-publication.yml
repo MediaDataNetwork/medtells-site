@@ -49,25 +49,41 @@ jobs:
           import {setTimeout as delay} from 'node:timers/promises';
           const b=await chromium.launch({channel:'chrome',headless:true});
           try {
-            const p=await b.newPage();
+            const p=await b.newPage({viewport:{width:1440,height:1000}});
             await p.goto('https://medtells.com/marketing/?verify='+Date.now());
+            assert.equal(await p.locator('.hero .featured').count(),1);
+            const shells=p.locator('.preview-shell');
+            assert.equal(await shells.count(),10);
+            for(let i=0;i<10;i++){
+              const sh=shells.nth(i),poster=await sh.locator('video').getAttribute('poster');
+              assert.ok((await p.request.get(new URL(poster,p.url()).href)).ok(),'Missing poster '+i);
+              const box=await sh.boundingBox();
+              assert.ok(Math.abs(box.width/box.height-(i===0?16/9:4/3))<0.03);
+            }
+            const row=await Promise.all([1,2,3].map(i=>shells.nth(i).boundingBox()));
+            assert.ok(row.every(x=>Math.abs(x.y-row[0].y)<2),'Misaligned previews');
             const videos=p.locator('video');
             assert.equal(await videos.count(),10);
             const durations=[450,60,90,60,30,30,60,60,60,90];
             for(let i=0;i<10;i++){
               const v=videos.nth(i);
               await v.scrollIntoViewIfNeeded();
-              await v.evaluate(v=>{v.muted=true;return v.play()});
+              await shells.nth(i).locator('button').click();
               let passed=false;
               for(let j=0;j<30;j++){
-                const r=await v.evaluate(v=>({time:v.currentTime,duration:v.duration,error:!!v.error,paused:v.paused}));
-                if(r.time>1&&!r.error&&!r.paused&&Math.abs(r.duration-durations[i])<1){passed=true;break;}
+                const status=shells.nth(i).locator('.preview-status');
+                const [playing,seconds,duration]=await Promise.all(['data-playing','data-seconds','data-duration'].map(a=>status.getAttribute(a)));
+                if(playing==='true'&&Number(seconds)>1&&Math.abs(Number(duration)-durations[i])<1){passed=true;break;}
                 await delay(1000);
               }
               assert.ok(passed,'Playback failed for video '+i);
-              await v.evaluate(v=>v.pause());
               console.log('PASS video '+(i+1)+' '+durations[i]+' seconds');
             }
+            await p.setViewportSize({width:390,height:844});
+            await p.reload();
+            const mobile=await shells.nth(1).boundingBox();
+            assert.ok(mobile.x>=0&&mobile.x+mobile.width<=390);
+            console.log('PASS all posters, desktop alignment and mobile layout');
             for(const [url,selector] of [['https://medtells.com/','a[href="/marketing/"]'],['https://medtells.com/tv/','#business-investors'],['https://medtells.com/workflow/','a[href="/marketing/#clinic"]']]){
               await p.goto(url+'?verify='+Date.now());
               assert.ok(await p.locator(selector).count()>0,'Missing navigation '+url);
