@@ -130,20 +130,8 @@ jobs:
             const expectedRates=[['wifi-always','7.99','9.99'],['perch-plus','15.99','19.99'],['premium-elite','23.99','29.99']];
             for(const [id,annual,monthly] of expectedRates){
               const card=p.locator('#'+id);
-              assert.ok((await card.locator('.rate-price').innerText()).includes('
-            const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
-            assert.ok(r.ok(),'Enterprise quote route unavailable');
-            console.log('PASS navigation and quote route availability; no submissions or charges');
-          }finally{await b.close()}
-          JS
-+annual));
-              assert.ok((await card.locator('.monthly-rate').innerText()).includes('
-            const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
-            assert.ok(r.ok(),'Enterprise quote route unavailable');
-            console.log('PASS navigation and quote route availability; no submissions or charges');
-          }finally{await b.close()}
-          JS
-+monthly));
+              assert.ok((await card.locator('.rate-price').innerText()).includes('$'+annual));
+              assert.ok((await card.locator('.monthly-rate').innerText()).includes('$'+monthly));
               assert.equal(await card.locator('a').getAttribute('href'),'https://greenbridgemobile.com/');
               const bounds=await card.boundingBox();
               assert.ok(bounds.x>=0&&bounds.x+bounds.width<=391,'Plan card overflow '+id);
