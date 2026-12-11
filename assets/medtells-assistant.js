@@ -25,8 +25,45 @@ function stopVoice(){speechSequence++;if(welcomeAudio){welcomeAudio.pause();welc
 function speakText(text){const v=localVoice();if(!v||!text)return;stopVoice();const id=++speechSequence;const utterance=new SpeechSynthesisUtterance(text);utterance.voice=v;utterance.lang=v.lang;utterance.rate=.95;utterance.onstart=()=>{if(id===speechSequence)markSpeaking(true)};utterance.onend=utterance.onerror=()=>{if(id===speechSequence)markSpeaking(false)};markSpeaking(true);window.speechSynthesis.speak(utterance)}
 if(window.speechSynthesis&&window.SpeechSynthesisUtterance){window.speechSynthesis.addEventListener('voiceschanged',refreshVoice);refreshVoice();read.addEventListener('click',()=>speakText(lastText))}
 stop.addEventListener('click',stopVoice);
-if(welcome&&welcomeAudio){welcome.disabled=false;welcome.title='Play the prerecorded MEDTells greeting';welcomeAudio.addEventListener('ended',()=>markSpeaking(false));welcome.addEventListener('click',async()=>{if(root.dataset.speaking==='true'){stopVoice();return}stopVoice();const id=++speechSequence;render('Welcome to MEDTells','Your one-stop platform for your healthcare facility.');try{welcomeAudio.currentTime=0;await welcomeAudio.play();if(id===speechSequence)markSpeaking(true);else welcomeAudio.pause()}catch{if(id===speechSequence){markSpeaking(false);voice.textContent='The recorded welcome is temporarily unavailable. You can read the greeting above.'}}})}
+// First-visit welcome: remember successful playback on this browser only.
+const welcomeKey='medtells-welcome-played-v1';
+let welcomed=false,welcomePending=false,autoWelcomeBlocked=false;
+try{welcomed=localStorage.getItem(welcomeKey)==='1'}catch{}
+function rememberWelcome(){welcomed=true;autoWelcomeBlocked=false;try{localStorage.setItem(welcomeKey,'1')}catch{}}
+async function playWelcome(automatic=false){
+  if(!welcomeAudio||welcomePending||(automatic&&(welcomed||root.dataset.speaking==='true')))return;
+  stopVoice();const id=++speechSequence;welcomePending=true;
+  if(!automatic)render('Welcome to MEDTells','Your one-stop platform for your healthcare facility.');
+  try{
+    welcomeAudio.currentTime=0;
+    await welcomeAudio.play();
+    if(id!==speechSequence){welcomeAudio.pause();return}
+    rememberWelcome();markSpeaking(true);
+  }catch(error){
+    if(id===speechSequence){
+      markSpeaking(false);
+      if(automatic&&error?.name==='NotAllowedError'){
+        autoWelcomeBlocked=true;
+        welcome.title='Your browser blocked automatic audio. Click to hear my welcome.';
+      }else if(!automatic){voice.textContent='The recorded welcome is temporarily unavailable. You can read the greeting above.'}
+    }
+  }finally{welcomePending=false}
+}
+if(welcome&&welcomeAudio){
+  welcome.disabled=false;welcome.title='Play the prerecorded MEDTells greeting';
+  welcomeAudio.addEventListener('ended',()=>markSpeaking(false));
+  welcome.addEventListener('click',()=>{if(root.dataset.speaking==='true'){stopVoice();return}playWelcome(false)});
+  // A normal click on the page can unlock audio; never interrupt links, forms,
+  // chatbot controls, or keyboard input. The explicit welcome button always works.
+  document.addEventListener('click',event=>{
+    if(!autoWelcomeBlocked||welcomed||welcomePending||!event.isTrusted||event.defaultPrevented)return;
+    if(event.target instanceof Element&&event.target.closest('a,button,input,textarea,select,label,[role="button"],[contenteditable],#mt-assistant'))return;
+    playWelcome(true);
+  });
+}
+
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR&&'processLocally' in SR.prototype&&typeof SR.available==='function'){mic.disabled=false;mic.addEventListener('click',async()=>{try{const availability=await SR.available({langs:['en-US'],processLocally:true});if(availability!=='available'){voice.textContent='On-device recognition is not installed. Please type instead.';return}recognizer=new SR();recognizer.processLocally=true;recognizer.lang='en-US';recognizer.interimResults=false;recognizer.maxAlternatives=1;recognizer.onresult=e=>{input.value=e.results[0][0].transcript;voice.textContent='Review your transcription, then send.'};recognizer.onerror=()=>{voice.textContent='Local microphone unavailable. Please type.'};recognizer.onend=()=>{mic.disabled=false};mic.disabled=true;recognizer.start();voice.textContent='Listening on this device…'}catch{mic.disabled=false;voice.textContent='Local recognition unavailable. Please type.'}})}else{mic.title='Requires browser-supported on-device speech recognition';}
 render('Welcome!','Ask me about MEDTells services, pricing, vendors or starting a program.');root.dataset.ready='true';
+if(welcome&&welcomeAudio&&!welcomed){if(document.visibilityState==='visible')playWelcome(true);else document.addEventListener('visibilitychange',function visibleWelcome(){if(document.visibilityState==='visible'){document.removeEventListener('visibilitychange',visibleWelcome);playWelcome(true)} });}
 })();
