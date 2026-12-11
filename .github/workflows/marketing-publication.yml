@@ -256,8 +256,13 @@ jobs:
             assert.equal(await assistant.locator('[data-mt-topic]').count(),8);
             const headline=await p.locator('.mt-hero-copy').boundingBox(), chat=await assistant.boundingBox();
             assert.ok(chat&&headline&&chat.x>=headline.x+headline.width-2,'Assistant must sit right of headline on desktop');
-            const portrait=assistant.locator('img');
+            assert.equal(await p.locator('#mt-assistant-title').innerText(),'Let’s Get Started');
+            const portrait=p.locator('.mt-guide-portrait .mt-assistant-portrait');
             assert.ok(await portrait.evaluate(img=>img.complete&&img.naturalWidth>0),'Missing assistant portrait');
+            const guide=await portrait.boundingBox();
+            assert.ok(guide&&guide.x+guide.width<=headline.x+2&&guide.width>=180,'Guide must appear large and left of desktop headline');
+            const titleSize=await p.locator('#mt-assistant-title').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+            assert.ok(titleSize>=48,'Welcome heading must be prominent');
             const requests=[];
             const track=req=>requests.push(req.url());
             p.on('request',track);
