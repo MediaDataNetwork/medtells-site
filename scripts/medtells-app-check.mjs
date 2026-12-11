@@ -32,8 +32,14 @@ for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,de
   assert.equal(await page.locator('html').evaluate(x=>x.classList.contains('large')),true);
   await page.locator('#offline-status').getByText('Offline shell ready').waitFor({timeout:20000});
   await page.reload();
-  await page.evaluate(()=>navigator.serviceWorker.ready);
+  // A ready registration is not sufficient: the current page must be controlled.
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),{},{timeout:20000});
+  assert.ok(await page.evaluate(async()=>{
+   const registration=await navigator.serviceWorker.ready;
+   return registration.active?.state==='activated' && Boolean(await caches.match('/app/'));
+  }),'Offline app shell must be cached before network loss');
   await context.setOffline(true);
+  await page.waitForFunction(()=>navigator.onLine===false,{},{timeout:10000});
   await page.reload();
   await page.getByRole('heading',{name:'Healthcare for the whole family.'}).waitFor();
   await page.locator('#tasks').getByText('Read a book',{exact:true}).waitFor();
