@@ -136,7 +136,7 @@ jobs:
               assert.ok((await card.locator('.rate-billing').innerText()).includes('$'+total));
               assert.ok((await card.locator('.rate-savings').innerText()).includes('$'+savings));
               assert.ok((await card.locator('.rate-features').innerText()).includes(allowance));
-              assert.equal(await card.locator('a').getAttribute('href'),'https://greenbridgemobile.com/');
+              assert.equal(await card.locator('a').getAttribute('href'),'https://greenbridgemobile.com/forward/');
               const bounds=await card.boundingBox();
               assert.ok(bounds.x>=0&&bounds.x+bounds.width<=391,'Plan card overflow '+id);
             }
@@ -151,7 +151,12 @@ jobs:
             }
             assert.match(await p.locator('.wifi-disclosure').innerText(),/proposed custom/);
             console.log('PASS MergeWiFi home, business and venue sections, inquiry links and mobile layout');
-            console.log('PASS all three GreenBridge plan prices, provider handoffs and six service categories');
+            assert.equal(await p.locator('#connectivity a[href="https://greenbridgemobile.com/forward/"]').count(),4);
+            for(const path of ['/wireless/','/app/']){
+              await p.goto('https://medtells.com'+path+'?verify='+Date.now());
+              assert.ok(await p.locator('a[href="https://greenbridgemobile.com/forward/"]').count()>0,'Missing purchase handoff '+path);
+            }
+            console.log('PASS all three GreenBridge plan prices, exact Quick Start handoffs and six service categories');
             console.log('PASS MEDTells mobile solution page, homepage entry, four videos, internal destinations and phone layout');
             const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
             assert.ok(r.ok(),'Enterprise quote route unavailable');
