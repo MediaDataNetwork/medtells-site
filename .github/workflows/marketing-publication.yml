@@ -1,0 +1,79 @@
+name: Publish and verify MEDTells marketing center
+on:
+  push:
+    branches: [main]
+    paths: ['marketing/**','.github/workflows/marketing-publication.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+concurrency:
+  group: medtells-training-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm Pages source and request publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          gh api "repos/$GH_REPO/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
+          gh api --method POST "repos/$GH_REPO/pages/builds" > /tmp/pages-request.json
+      - name: Verify deployed files
+        run: |
+          set -eu
+          for i in $(seq 1 40); do
+            if curl -fsSL --max-time 20 "https://medtells.com/marketing/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/marketing.html && cmp -s /tmp/marketing.html marketing/index.html; then
+              echo 'Marketing page deployed'
+              exit 0
+            fi
+            sleep 12
+          done
+          exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test all ten video players and sales navigation
+        run: |
+          npm install --no-save --ignore-scripts @playwright/test@1.51.1
+          node --input-type=module <<'JS'
+          import {chromium} from '@playwright/test';
+          import assert from 'node:assert/strict';
+          import {setTimeout as delay} from 'node:timers/promises';
+          const b=await chromium.launch({channel:'chrome',headless:true});
+          try {
+            const p=await b.newPage();
+            await p.goto('https://medtells.com/marketing/?verify='+Date.now());
+            const videos=p.locator('video');
+            assert.equal(await videos.count(),10);
+            const durations=[450,60,90,60,30,30,60,60,60,90];
+            for(let i=0;i<10;i++){
+              const v=videos.nth(i);
+              await v.scrollIntoViewIfNeeded();
+              await v.evaluate(v=>{v.muted=true;return v.play()});
+              let passed=false;
+              for(let j=0;j<30;j++){
+                const r=await v.evaluate(v=>({time:v.currentTime,duration:v.duration,error:!!v.error,paused:v.paused}));
+                if(r.time>1&&!r.error&&!r.paused&&Math.abs(r.duration-durations[i])<1){passed=true;break;}
+                await delay(1000);
+              }
+              assert.ok(passed,'Playback failed for video '+i);
+              await v.evaluate(v=>v.pause());
+              console.log('PASS video '+(i+1)+' '+durations[i]+' seconds');
+            }
+            for(const [url,selector] of [['https://medtells.com/','a[href="/marketing/"]'],['https://medtells.com/tv/','#business-investors'],['https://medtells.com/workflow/','a[href="/marketing/#clinic"]']]){
+              await p.goto(url+'?verify='+Date.now());
+              assert.ok(await p.locator(selector).count()>0,'Missing navigation '+url);
+            }
+            const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
+            assert.ok(r.ok(),'Enterprise quote route unavailable');
+            console.log('PASS navigation and quote route availability; no submissions or charges');
+          }finally{await b.close()}
+          JS
