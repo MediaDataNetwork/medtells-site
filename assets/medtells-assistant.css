@@ -36,3 +36,6 @@
 .mt-guide-portrait[data-speaking="true"] .mt-assistant-portrait{animation:mt-guide-talk 1.9s ease-in-out infinite;filter:drop-shadow(0 0 12px #0ca99c66)}
 @keyframes mt-guide-talk{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-2px) rotate(-.6deg)}65%{transform:translateY(-1px) rotate(.7deg)}}
 @media(prefers-reduced-motion:reduce){.mt-guide-portrait[data-speaking="true"] .mt-assistant-portrait{animation:none}}
+
+/* The actual subject silhouette is transparent, not a faded rectangle. */
+.mt-guide-portrait .mt-assistant-portrait{mask-image:none;-webkit-mask-image:none;background:transparent!important;border:0!important;box-shadow:none!important;object-fit:contain;aspect-ratio:170/236}
