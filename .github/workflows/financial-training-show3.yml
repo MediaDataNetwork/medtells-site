@@ -30,13 +30,29 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/finance-server.log 2>&1 &
           node --check training/financial/practice.js
           node scripts/render-financial-training.mjs
-          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i /tmp/finance-frames/concat.txt -t 240 -vf scale=1600:900 -r 24 -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart -an training/financial/financial-solutions-training.mp4
+          # Encode each captured phase with an exact frame count; avoid inferred still-image timestamps.
+          python3 - <<'PY'
+          import pathlib, subprocess
+          work=pathlib.Path('/tmp/finance-frames')
+          manifest=[]
+          for i in range(8):
+              for phase,seconds in enumerate((8,10,12)):
+                  frame=work/f'{i}-{phase}.png'
+                  clip=work/f'clip-{i}-{phase}.mp4'
+                  subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-loop','1','-framerate','24','-i',str(frame),'-vf','scale=1600:900,setsar=1','-frames:v',str(seconds*24),'-c:v','libx264','-preset','veryfast','-threads','2','-bf','0','-pix_fmt','yuv420p','-crf','23','-video_track_timescale','24000','-an',str(clip)],check=True)
+                  manifest.append("file '"+str(clip)+"'")
+          listing=work/'encoded-clips.txt'
+          listing.write_text('\n'.join(manifest)+'\n')
+          subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',str(listing),'-c','copy','-movflags','+faststart','training/financial/financial-solutions-training.mp4'],check=True)
+          PY
           ffmpeg -hide_banner -loglevel error -y -i /tmp/finance-frames/0-2.png -vf scale=960:540 -frames:v 1 -q:v 3 training/financial/poster.jpg
           python3 - <<'PY'
           import json, subprocess
           p='training/financial/financial-solutions-training.mp4'
-          r=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration:stream=codec_type,codec_name,width,height','-of','json',p]))
-          assert abs(float(r['format']['duration'])-240)<.2
+          r=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration:stream=codec_type,codec_name,width,height,nb_frames,avg_frame_rate','-of','json',p]))
+          print(json.dumps(r, indent=2), flush=True)
+          assert abs(float(r['format']['duration'])-240)<.05, r
+          assert int(r['streams'][0]['nb_frames'])==5760, r
           assert len(r['streams'])==1 and r['streams'][0]['codec_type']=='video' and r['streams'][0]['codec_name']=='h264'
           assert r['streams'][0]['width']==1600 and r['streams'][0]['height']==900
           print('PASS 4:00 silent HD training video')
