@@ -28,7 +28,7 @@ a:focus-visible { outline: 3px solid #b65710; outline-offset: 4px; }
 }
 .skip:focus { transform: translateY(0); }
 
-.site-header { background: white; border-bottom: 1px solid var(--line); }
+.site-header { background: transparent; border-bottom: 0; }
 .header-row, .footer-row {
   display: flex;
   flex-wrap: wrap;
