@@ -12,7 +12,7 @@ layout: null
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://securevault.host; media-src 'self' https://mediadatanetwork.com; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
   <link rel="stylesheet" href="{{ site.baseurl }}/assets/home.css?v=about-medtells-1&amp;header=20261211-2">
   <link rel="stylesheet" href="/assets/workflow-home.css?v=20261205b">
-  <script src="{{ site.baseurl }}/assets/family-hero.js?v=15s" defer></script>
+  <script src="{{ site.baseurl }}/assets/family-hero.js?v=20261211-video-fix" defer></script>
 
 <link rel="stylesheet" href="/assets/saas-refinement.css?v=master1">
 <link rel="icon" type="image/png" href="/app/icon-192.png">
@@ -134,7 +134,7 @@ healthcare organizations.</p>
 </section>
 <section class="hero" aria-labelledby="page-title">
       <img class="hero-art" src="{{ site.baseurl }}/assets/family-care.webp" width="1536" height="1024" alt="A clinician fist-bumps a child as several generations of the family gather at the clinic." fetchpriority="high">
-      <video class="hero-art hero-motion" id="family-hero-video" muted loop playsinline preload="none" aria-hidden="true" data-src="{{ site.baseurl }}/assets/family-hero-loop.mp4?v=c56738e6" data-fallback="{{ site.baseurl }}/assets/family-hero-loop%20%281%29.mp4"></video>
+      <video class="hero-art hero-motion" id="family-hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" src="{{ site.baseurl }}/assets/family-hero-loop.mp4?v=c56738e6" data-src="{{ site.baseurl }}/assets/family-hero-loop.mp4?v=c56738e6"></video>
       <button type="button" id="family-hero-toggle" class="hero-motion-toggle" hidden>Play background video</button>
       <div class="shell hero-inner">
         <div class="hero-copy">
