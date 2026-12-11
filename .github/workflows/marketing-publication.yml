@@ -2,7 +2,7 @@ name: Publish and verify MEDTells marketing center
 on:
   push:
     branches: [main]
-    paths: ['marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','payroll/**','security/**','healthcare/**','workflow/**','partners/**','master-admin/**','autism-360/**','index.html','assets/*.css','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
+    paths: ['marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','payroll/**','security/**','healthcare/**','workflow/**','partners/**','master-admin/**','autism-360/**','index.html','assets/*.css','assets/medtells-assistant.js','assets/assistant-avatar.svg','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -77,6 +77,18 @@ jobs:
             sleep 10
           done
           echo '::error::CorePLUS publication not verified'
+          exit 1
+      - name: Verify public MEDTells assistant
+        run: |
+          set -eu
+          for i in $(seq 1 20); do
+            if curl -fsSL --max-time 20 "https://medtells.com/?assistant=${GITHUB_SHA}&attempt=$i" -o /tmp/assistant-home.html && grep -Fq 'id="mt-assistant"' /tmp/assistant-home.html && curl -fsSL --max-time 20 "https://medtells.com/assets/medtells-assistant.js?v=1" -o /tmp/assistant.js && cmp -s /tmp/assistant.js assets/medtells-assistant.js && curl -fsSL --max-time 20 "https://medtells.com/assets/assistant-avatar.svg" -o /tmp/assistant-avatar.svg && cmp -s /tmp/assistant-avatar.svg assets/assistant-avatar.svg; then
+              echo 'PASS public MEDTells homepage assistant and character'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo '::error::Assistant publication not verified'
           exit 1
       - uses: actions/setup-node@v4
         with:
@@ -237,6 +249,38 @@ jobs:
             assert.equal(await p.locator('#score').innerText(),'0 of 4');
             assert.equal(await p.locator('#review').isDisabled(),true);
             console.log('PASS CorePLUS synthetic readiness checklist, review gating and reset');
+            await p.setViewportSize({width:1440,height:1000});
+            await p.goto('https://medtells.com/?verify='+Date.now());
+            const assistant=p.locator('#mt-assistant');
+            await p.locator('#mt-assistant[data-ready="true"]').waitFor();
+            assert.equal(await assistant.locator('[data-mt-topic]').count(),8);
+            const headline=await p.locator('.mt-hero-copy').boundingBox(), chat=await assistant.boundingBox();
+            assert.ok(chat&&headline&&chat.x>=headline.x+headline.width-2,'Assistant must sit right of headline on desktop');
+            const portrait=assistant.locator('img');
+            assert.ok(await portrait.evaluate(img=>img.complete&&img.naturalWidth>0),'Missing assistant portrait');
+            const requests=[];
+            const track=req=>requests.push(req.url());
+            p.on('request',track);
+            const ask=async q=>{await p.locator('#mt-chat-input').fill(q);await p.locator('#mt-chat-send').click()};
+            await ask('What is rapid PayCard?');
+            assert.match(await p.locator('#mt-chat-answer').innerText(),/workforce payments vendor/);
+            await ask('How much does CorePlus security cost?');
+            assert.match(await p.locator('#mt-chat-answer').innerText(),/Custom quote/i);
+            await ask('What is the capital of France?');
+            assert.match(await p.locator('#mt-chat-answer').innerText(),/could not find/);
+            await ask('Search Google for https://example.com');
+            assert.match(await p.locator('#mt-chat-answer').innerText(),/Restricted to MEDTells/);
+            await assistant.locator('[data-mt-topic="start"]').click();
+            await assistant.locator('select').first().selectOption('Dental office');
+            await assistant.getByRole('button',{name:'Prepare my program request'}).click();
+            assert.match(await p.locator('#mt-chat-answer').innerText(),/Dental office/);
+            assert.match(await p.locator('#mt-chat-answer').innerText(),/not been submitted/);
+            p.off('request',track);
+            assert.deepEqual(requests.filter(url=>!url.startsWith('https://medtells.com/')),[],'Assistant must not initiate outside requests');
+            await p.setViewportSize({width:390,height:844});
+            const mobileChat=await assistant.boundingBox();
+            assert.ok(mobileChat&&mobileChat.x>=0&&mobileChat.x+mobileChat.width<=391,'Assistant overflow on phone');
+            console.log('PASS assistant desktop placement, mobile fit, source-restricted answers and local program request');
             await p.goto('https://medtells.com/?verify='+Date.now());
             const payNav=p.locator('nav[aria-label="Main navigation"] a[href="/pay-invoice/"]');
             assert.equal(await payNav.innerText(),'Pay Your Invoice');
