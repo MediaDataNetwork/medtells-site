@@ -2,7 +2,7 @@ name: Publish and verify MEDTells marketing center
 on:
   push:
     branches: [main]
-    paths: ['marketing/**','mobile-solutions/**','index.html','assets/home.css','.github/workflows/marketing-publication.yml']
+    paths: ['marketing/**','mobile-solutions/**','financial-solutions/**','index.html','assets/home.css','.github/workflows/marketing-publication.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,7 +30,7 @@ jobs:
         run: |
           set -eu
           for i in $(seq 1 40); do
-            if curl -fsSL --max-time 20 "https://medtells.com/marketing/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/marketing.html && cmp -s /tmp/marketing.html marketing/index.html && curl -fsSL --max-time 20 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/home.html && grep -Fq 'home.css?v=about-medtells-1' /tmp/home.html && grep -Fq 'about-hero-action' /tmp/home.html && grep -Fq 'href="/mobile-solutions/"' /tmp/home.html && curl -fsSL --max-time 20 "https://medtells.com/mobile-solutions/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/mobile.html && cmp -s /tmp/mobile.html mobile-solutions/index.html; then
+            if curl -fsSL --max-time 20 "https://medtells.com/marketing/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/marketing.html && cmp -s /tmp/marketing.html marketing/index.html && curl -fsSL --max-time 20 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/home.html && grep -Fq 'home.css?v=about-medtells-1' /tmp/home.html && grep -Fq 'about-hero-action' /tmp/home.html && grep -Fq 'href="/mobile-solutions/"' /tmp/home.html && curl -fsSL --max-time 20 "https://medtells.com/mobile-solutions/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/mobile.html && cmp -s /tmp/mobile.html mobile-solutions/index.html && curl -fsSL --max-time 20 "https://medtells.com/financial-solutions/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/financial.html && cmp -s /tmp/financial.html financial-solutions/index.html; then
               echo 'Marketing page deployed'
               exit 0
             fi
@@ -158,6 +158,13 @@ jobs:
             }
             console.log('PASS all three GreenBridge plan prices, exact Quick Start handoffs and six service categories');
             console.log('PASS MEDTells mobile solution page, homepage entry, four videos, internal destinations and phone layout');
+            await p.goto('https://medtells.com/financial-solutions/?verify='+Date.now());
+            assert.equal(await p.locator('.program').count(),8);
+            assert.equal(await p.locator('#provider').count(),1);
+            assert.match(await p.locator('.hero').innerText(),/No card issuance/);
+            for(let i=0;i<8;i++){const card=p.locator('.program').nth(i),x=await card.boundingBox();assert.ok(x&&x.x>=0&&x.x+x.width<=391);assert.match(await card.locator('a').getAttribute('href'),/^mailto:/);}
+            for(const path of ['/','/services/directory/','/workflow/','/partners/','/app/']){await p.goto('https://medtells.com'+path+'?verify='+Date.now());assert.ok(await p.locator('a[href="/financial-solutions/"]').count()>0,'Missing finance link '+path);}
+            console.log('PASS financial program page, eight proposed use cases and five MEDTells navigation entries');
             const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
             assert.ok(r.ok(),'Enterprise quote route unavailable');
             console.log('PASS navigation and quote route availability; no submissions or charges');
