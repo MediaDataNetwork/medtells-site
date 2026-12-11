@@ -1,0 +1,72 @@
+name: Generate MEDTells prerecorded welcome
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/build-welcome-audio.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: medtells-welcome-audio
+  cancel-in-progress: false
+jobs:
+  welcome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install open-weight local speech renderer
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq espeak-ng ffmpeg libsndfile1
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install 'kokoro==0.9.4' soundfile
+      - name: Synthesize fixed public greeting without sending visitor data
+        run: |
+          set -eu
+          python - <<'PY'
+          from kokoro import KPipeline
+          import numpy as np
+          import soundfile as sf
+          pipeline = KPipeline(lang_code='a')
+          # Brand name is pronounced as two words, Med Tells.
+          audio = [part.audio.detach().cpu().numpy() for part in pipeline('Welcome to Med Tells, your one-stop platform for your healthcare facility.', voice='am_michael', speed=0.95) if part.audio is not None]
+          assert audio, 'No generated speech'
+          samples = np.concatenate(audio)
+          assert np.isfinite(samples).all() and 3 < len(samples)/24000 < 15
+          sf.write('/tmp/welcome.wav', samples, 24000)
+          PY
+          ffmpeg -hide_banner -loglevel error -y -i /tmp/welcome.wav -codec:a libmp3lame -b:a 96k assets/medtells-welcome.mp3
+          ffprobe -v error -show_entries format=duration,size -of json assets/medtells-welcome.mp3
+      - name: Commit only the generated audio and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/medtells-welcome.mp3
+          if ! git diff --cached --quiet; then
+            git commit -m "Add prerecorded MEDTells welcome audio"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+          gh api "repos/$GH_REPO/pages" | jq -e '.source.branch=="main" and .cname=="medtells.com"'
+          gh api --method POST "repos/$GH_REPO/pages/builds" >/tmp/welcome-pages.json
+      - name: Verify live audio matches generated recording
+        run: |
+          set -eu
+          for i in $(seq 1 30); do
+            if curl -fsSL --max-time 20 "https://medtells.com/assets/medtells-welcome.mp3?verify=${GITHUB_SHA}&attempt=$i" -o /tmp/live-welcome.mp3 && cmp -s /tmp/live-welcome.mp3 assets/medtells-welcome.mp3; then
+              echo 'PASS prerecorded greeting published'
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
