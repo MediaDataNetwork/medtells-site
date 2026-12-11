@@ -1,0 +1,134 @@
+name: Build and release square marketing gallery
+on:
+  push:
+    branches: [marketing-square-gallery]
+    paths: ['.github/workflows/marketing-square-gallery.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: medtells-training-publication
+  cancel-in-progress: false
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Extract actual frames from all ten existing videos
+        run: |
+          set -eu
+          mkdir -p marketing/media/posters
+          for id in overview corporate clinic autism-360 senior-pwa youth-pwa autism-pwa phoenix family-support investor; do
+            if [ "$id" = overview ]; then dims='scale=960:540'; else dims='scale=640:360,pad=640:480:0:60:color=0x103747'; fi
+            ffmpeg -hide_banner -loglevel error -y -ss 4 -i "marketing/media/$id.mp4" -frames:v 1 -vf "$dims" -q:v 3 "marketing/media/posters/$id.jpg"
+            test -s "marketing/media/posters/$id.jpg"
+          done
+          node --check marketing/marketing-gallery.js
+          test "$(find marketing/media/posters -name '*.jpg' | wc -l)" = 10
+      - name: Install browser verification
+        run: npm install --no-save --ignore-scripts @playwright/test@1.51.1
+      - name: Check all posters, alignment, mobile layout and playback locally
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/marketing-server.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium} from '@playwright/test';
+          import assert from 'node:assert/strict';
+          import {setTimeout as delay} from 'node:timers/promises';
+          const b=await chromium.launch({channel:'chrome',headless:true});
+          try{
+            const p=await b.newPage({viewport:{width:1440,height:1000}});
+            await p.goto('http://127.0.0.1:8765/marketing/');
+            const shells=p.locator('.preview-shell');
+            assert.equal(await shells.count(),10);
+            const durations=[450,60,90,60,30,30,60,60,60,90];
+            for(let i=0;i<10;i++){
+              const shell=shells.nth(i),v=shell.locator('video'),btn=shell.locator('button'),status=shell.locator('.preview-status');
+              const poster=await v.getAttribute('poster');assert.ok(poster);
+              assert.ok((await p.request.get(new URL(poster,p.url()).href)).ok());
+              const box=await shell.boundingBox();
+              assert.ok(Math.abs(box.width/box.height-(i===0?16/9:4/3))<0.03);
+              await btn.click();
+              let passed=false;
+              for(let j=0;j<30;j++){
+                const [playing,seconds,duration]=await Promise.all(['data-playing','data-seconds','data-duration'].map(a=>status.getAttribute(a)));
+                if(playing==='true'&&Number(seconds)>1&&Math.abs(Number(duration)-durations[i])<1){passed=true;break;}
+                await delay(1000);
+              }
+              assert.ok(passed,'Playback failed '+i);
+              console.log('PASS poster and playback '+(i+1));
+            }
+            const row=await Promise.all([1,2,3].map(i=>shells.nth(i).boundingBox()));
+            assert.ok(row.every(x=>Math.abs(x.y-row[0].y)<2),'Desktop previews not aligned');
+            await p.setViewportSize({width:390,height:844});
+            await p.reload();
+            const mobile=await shells.nth(1).boundingBox();
+            assert.ok(mobile.x>=0&&mobile.x+mobile.width<=390);
+            console.log('PASS desktop alignment and mobile width');
+          }finally{await b.close()}
+          JS
+      - name: Publish only validated gallery files with fast-forward protection
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = '802391ec316e1f97b6b0b26a6f7ab34a09a6f5af'
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add marketing/media/posters
+          git commit -m "Add real preview images for ten marketing videos"
+          git diff --name-only origin/main HEAD > /tmp/gallery-files
+          python3 - <<'PY'
+          paths=set(open('/tmp/gallery-files').read().splitlines())
+          expected={'marketing/index.html','marketing/marketing.css','marketing/marketing-gallery.js','.github/workflows/marketing-square-gallery.yml'}|{'marketing/media/posters/'+x+'.jpg' for x in ['overview','corporate','clinic','autism-360','senior-pwa','youth-pwa','autism-pwa','phoenix','family-support','investor']}
+          assert paths==expected, paths
+          PY
+          git push origin HEAD:marketing-square-gallery
+          git push origin HEAD:main
+      - name: Request existing GitHub Pages publication and check live assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          gh api "repos/$GH_REPO/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
+          gh api --method POST "repos/$GH_REPO/pages/builds" > /tmp/pages-request.json
+          for i in $(seq 1 40); do
+            q="gallery2=${GITHUB_RUN_ID}&attempt=$i"
+            if curl -fsSL --max-time 15 "https://medtells.com/marketing/?$q" -o /tmp/live-gallery.html && cmp -s /tmp/live-gallery.html marketing/index.html && curl -fsSL --max-time 15 "https://medtells.com/marketing/media/posters/clinic.jpg?$q" -o /tmp/live-poster.jpg && cmp -s /tmp/live-poster.jpg marketing/media/posters/clinic.jpg; then
+              echo 'Updated gallery published'
+              exit 0
+            fi
+            sleep 12
+          done
+          exit 1
+      - name: Check live poster visibility, alignment and actual video playback
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium} from '@playwright/test';
+          import assert from 'node:assert/strict';
+          import {setTimeout as delay} from 'node:timers/promises';
+          const b=await chromium.launch({channel:'chrome',headless:true});
+          try{
+            const p=await b.newPage({viewport:{width:1440,height:1000}});
+            await p.goto('https://medtells.com/marketing/?gallery2='+Date.now());
+            const shells=p.locator('.preview-shell');assert.equal(await shells.count(),10);
+            for(let i=0;i<10;i++){
+              const shell=shells.nth(i),poster=await shell.locator('video').getAttribute('poster');
+              assert.ok((await p.request.get(new URL(poster,p.url()).href)).ok());
+              assert.ok(await shell.locator('button').isVisible());
+              const box=await shell.boundingBox();assert.ok(Math.abs(box.width/box.height-(i===0?16/9:4/3))<0.03);
+            }
+            const row=await Promise.all([1,2,3].map(i=>shells.nth(i).boundingBox()));
+            assert.ok(row.every(x=>Math.abs(x.y-row[0].y)<2));
+            const clinic=shells.nth(2);await clinic.locator('button').click();
+            let passed=false;
+            for(let i=0;i<30;i++){const s=clinic.locator('.preview-status');if(await s.getAttribute('data-playing')==='true'&&Number(await s.getAttribute('data-seconds'))>1){passed=true;break;}await delay(1000);}
+            assert.ok(passed);
+            console.log('PASS ten live posters, aligned 4:3 gallery and actual clinic video playback');
+          }finally{await b.close()}
+          JS
