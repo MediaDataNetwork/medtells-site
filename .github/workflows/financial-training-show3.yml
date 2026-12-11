@@ -25,12 +25,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           npm install --no-save --ignore-scripts @playwright/test@1.51.1
-      - name: Render and test eight practice lessons
+      - name: Render and test eight practice lessons in expanded capture layout
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/finance-server.log 2>&1 &
           node --check training/financial/practice.js
           node scripts/render-financial-training.mjs
-          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i /tmp/finance-frames/concat.txt -t 240 -r 24 -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart -an training/financial/financial-solutions-training.mp4
+          ffmpeg -hide_banner -loglevel error -y -f concat -safe 0 -i /tmp/finance-frames/concat.txt -t 240 -vf scale=1600:900 -r 24 -c:v libx264 -pix_fmt yuv420p -crf 23 -movflags +faststart -an training/financial/financial-solutions-training.mp4
           ffmpeg -hide_banner -loglevel error -y -i /tmp/finance-frames/0-2.png -vf scale=960:540 -frames:v 1 -q:v 3 training/financial/poster.jpg
           python3 - <<'PY'
           import json, subprocess
