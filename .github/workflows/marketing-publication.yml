@@ -191,9 +191,28 @@ jobs:
             assert.equal(await p.locator('.program').count(),8);
             assert.equal(await p.locator('#provider').count(),1);
             assert.match(await p.locator('.hero').innerText(),/No card issuance/);
-            for(let i=0;i<8;i++){const card=p.locator('.program').nth(i),x=await card.boundingBox();assert.ok(x&&x.x>=0&&x.x+x.width<=391);assert.match(await card.locator('a').getAttribute('href'),/^mailto:/);}
+            for(let i=0;i<8;i++){const card=p.locator('.program').nth(i),x=await card.boundingBox();assert.ok(x&&x.x>=0&&x.x+x.width<=391);assert.match(await card.locator('a[href^="mailto:"]').getAttribute('href'),/^mailto:/);}
             for(const path of ['/','/services/directory/','/workflow/','/partners/','/app/']){await p.goto('https://medtells.com'+path+'?verify='+Date.now());assert.ok(await p.locator('a[href="/financial-solutions/"]').count()>0,'Missing finance link '+path);}
             console.log('PASS financial program page, eight proposed use cases and five MEDTells navigation entries');
+            await p.goto('https://medtells.com/financial-solutions/?verify='+Date.now());
+            assert.equal(await p.locator('#payroll a[href="/payroll/"]').count(),1);
+            await p.locator('#payroll a[href="/payroll/"]').click();
+            await p.waitForURL('**/payroll/');
+            await p.locator('#demo').waitFor();
+            assert.equal(await p.locator('#submit').isDisabled(),true);
+            await p.locator('#consent').check();
+            await p.locator('#approve').click();
+            await p.locator('#submit').click();
+            await p.locator('#reconcile').click();
+            assert.match(await p.locator('#status').innerText(),/matched/);
+            await p.locator('#outcome').selectOption('exception');
+            assert.equal(await p.locator('#submit').isDisabled(),true);
+            await p.locator('#consent').check();
+            await p.locator('#approve').click();
+            await p.locator('#submit').click();
+            await p.locator('#reconcile').click();
+            assert.match(await p.locator('#status').innerText(),/exception/);
+            console.log('PASS payroll link, consent gating, simulated matched and exception outcomes');
             await p.goto('https://medtells.com/?verify='+Date.now());
             const payNav=p.locator('nav[aria-label="Main navigation"] a[href="/pay-invoice/"]');
             assert.equal(await payNav.innerText(),'Pay Your Invoice');
