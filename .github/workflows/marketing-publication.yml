@@ -126,6 +126,30 @@ jobs:
             await p.reload();
             const hero=await p.locator('.hero').boundingBox(),plan=await p.locator('.plan').first().boundingBox();
             assert.ok(hero.x>=0&&hero.x+hero.width<=391&&plan.x>=0&&plan.x+plan.width<=391,'Mobile layout overflow');
+            assert.equal(await p.locator('.rate-card').count(),3);
+            const expectedRates=[['wifi-always','7.99','9.99'],['perch-plus','15.99','19.99'],['premium-elite','23.99','29.99']];
+            for(const [id,annual,monthly] of expectedRates){
+              const card=p.locator('#'+id);
+              assert.ok((await card.locator('.rate-price').innerText()).includes('
+            const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
+            assert.ok(r.ok(),'Enterprise quote route unavailable');
+            console.log('PASS navigation and quote route availability; no submissions or charges');
+          }finally{await b.close()}
+          JS
++annual));
+              assert.ok((await card.locator('.monthly-rate').innerText()).includes('
+            const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
+            assert.ok(r.ok(),'Enterprise quote route unavailable');
+            console.log('PASS navigation and quote route availability; no submissions or charges');
+          }finally{await b.close()}
+          JS
++monthly));
+              assert.equal(await card.locator('a').getAttribute('href'),'https://greenbridgemobile.com/');
+              const bounds=await card.boundingBox();
+              assert.ok(bounds.x>=0&&bounds.x+bounds.width<=391,'Plan card overflow '+id);
+            }
+            assert.equal(await p.locator('.wrapp-card').count(),6);
+            console.log('PASS all three GreenBridge plan prices, provider handoffs and six service categories');
             console.log('PASS MEDTells mobile solution page, homepage entry, four videos, internal destinations and phone layout');
             const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
             assert.ok(r.ok(),'Enterprise quote route unavailable');
