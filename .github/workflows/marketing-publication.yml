@@ -2,7 +2,7 @@ name: Publish and verify MEDTells marketing center
 on:
   push:
     branches: [main]
-    paths: ['marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','index.html','assets/home.css','.github/workflows/marketing-publication.yml']
+    paths: ['marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','index.html','assets/*.css','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
   workflow_dispatch:
 permissions:
   contents: read
