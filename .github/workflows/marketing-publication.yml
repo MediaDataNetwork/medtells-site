@@ -171,14 +171,14 @@ jobs:
             await payNav.click();
             await p.waitForURL('**/pay-invoice/');
             const field=p.locator('#invoice-link');
-            for(const bad of ['https://evil.example/i/test','https://invoice.stripe.com.evil.example/i/test','https://invoice.stripe.com@evil.example/i/test','http://invoice.stripe.com/i/test','https://invoice.stripe.com/not-an-invoice','javascript:alert(1)']){
+            for(const bad of ['https://evil.example/i/test','https://invoice.stripe.com.evil.example/i/test','https://invoice.stripe.com@evil.example/i/test','http://invoice.stripe.com/i/test','https://invoice.stripe.com/not-an-invoice','https://invoice.stripe.com/i/acct_example/extra/path','javascript:alert(1)']){
               await field.fill(bad);await p.locator('#open-invoice').click();assert.match(await p.locator('#link-status').innerText(),/complete secure Stripe invoice link/);assert.ok(p.url().startsWith('https://medtells.com/pay-invoice/'));
             }
             const fieldBox=await field.boundingBox();assert.ok(fieldBox&&fieldBox.x>=0&&fieldBox.x+fieldBox.width<=391,'Payment form overflow');
             // Intercept the synthetic test destination locally; never open a real invoice.
-            await p.route('https://invoice.stripe.com/i/test_link',r=>r.fulfill({status:200,contentType:'text/plain',body:'Intercepted test only'}));
-            await field.fill('https://invoice.stripe.com/i/test_link');
-            await Promise.all([p.waitForURL('https://invoice.stripe.com/i/test_link'),p.locator('#open-invoice').click()]);
+            await p.route('https://invoice.stripe.com/i/acct_example/test_link?example=1',r=>r.fulfill({status:200,contentType:'text/plain',body:'Intercepted test only'}));
+            await field.fill('https://invoice.stripe.com/i/acct_example/test_link?example=1');
+            await Promise.all([p.waitForURL('https://invoice.stripe.com/i/acct_example/test_link?example=1'),p.locator('#open-invoice').click()]);
             console.log('PASS payment navigation, private link checker, unsafe URL rejection and intercepted provider handoff');
             const r=await p.request.get('https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
             assert.ok(r.ok(),'Enterprise quote route unavailable');
