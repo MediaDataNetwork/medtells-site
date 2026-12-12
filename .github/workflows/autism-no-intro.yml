@@ -1,0 +1,66 @@
+name: Publish Autism TV films without presenter intros
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/remove_family_special_intro.py','.github/workflows/autism-no-intro.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: autism-no-intro
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify ten original films and catalogue
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          root=pathlib.Path('autism-tv/channel-3')
+          html=(root/'index.html').read_text()
+          cat=json.JSONDecoder().raw_decode(html.split('const data=',1)[1])[0]
+          films=[p for p in cat['programs'] if p['id'].startswith('mdn-ping-voice-')]
+          assert len(films)==10
+          for p in films:
+              assert p['media_url'].startswith('media/Ping_Voice_') and (root/p['media_url']).is_file()
+              assert p['burned_captions'] and 'captions_url' not in p
+              print('PASS',p['title'],p['media_url'])
+          PY
+      - name: Install video tools
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Remove family special opening and verify timing
+        run: python3 scripts/remove_family_special_intro.py
+      - name: Commit family special and catalogue
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add autism-tv/channel-3/index.html autism-tv/channel-3/studio-editions/special_no_intro.mp4 autism-tv/channel-3/studio-editions/special_no_intro.vtt
+          if ! git diff --cached --quiet; then
+            git commit -m 'Remove family support special presenter opening'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Verify public film catalogue and all eleven media files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          for i in $(seq 1 30); do
+            if curl -fsSL --max-time 15 "https://medtells.com/autism-tv/channel-3/?release=no-intro&attempt=$i" -o /tmp/no-intro.html && cmp -s /tmp/no-intro.html autism-tv/channel-3/index.html; then
+              break
+            fi
+            sleep 8
+          done
+          cmp /tmp/no-intro.html autism-tv/channel-3/index.html
+          for file in autism-tv/channel-3/media/Ping_Voice_*.mp4 autism-tv/channel-3/studio-editions/special_no_intro.mp4; do
+            curl -fsSL --max-time 100 "https://medtells.com/$file?release=no-intro" -o /tmp/no-intro-video.mp4
+            cmp "$file" /tmp/no-intro-video.mp4
+            echo "PASS public $file"
+          done
