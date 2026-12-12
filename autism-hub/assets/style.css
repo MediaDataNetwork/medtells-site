@@ -54,3 +54,6 @@
 @media(max-width:740px){.autism-choice-grid,.autism-routine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.autism-choice-grid,.autism-routine-grid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.autism-choice-grid *, .autism-resource-grid *{transition:none!important;animation:none!important}}
+
+/* Resource directory: category and keyword filters, source labels and rights notice. */
+.autism-resource-filters{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin:16px 0}.autism-resource-filters>div{min-width:0}.autism-resource-filters label{display:block;font-weight:700}.autism-resource-filters select{display:block;width:100%;min-height:48px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:#fff;color:var(--text)}.resource-category,.resource-provider{font-size:12px;color:var(--shade);overflow-wrap:anywhere}.autism-resource-grid .service-card{min-width:0;overflow-wrap:anywhere}.autism-resource-grid .pill{margin-top:auto}.autism-resource-notice p{line-height:1.6}@media(max-width:600px){.autism-resource-filters{grid-template-columns:minmax(0,1fr)}}
