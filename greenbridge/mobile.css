@@ -125,6 +125,8 @@ footer .actions{margin-top:12px}.brand{font-size:21px}.small{font-size:14px;gap:
 
 /* Hero commercial replaces the former mascot. */
 .hero .split{gap:clamp(20px,4vw,52px)}
+/* Increase the desktop video column by 15% while retaining the existing total grid width. */
+@media(min-width:781px){.hero .split{grid-template-columns:minmax(0,.838fr) minmax(0,1.242fr)}}
 .hero-promo{min-width:0;width:100%;margin:0}
 .hero-promo video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#092e41;border-radius:20px;box-shadow:0 14px 40px #092e4126}
 .hero-promo figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:14px}
