@@ -233,7 +233,7 @@
   },
   {
     "title": "Build a facility implementation plan",
-    "module": "Master Controller → Organizations & projects",
+    "module": "MEDTells Orchestrator → Organizations & projects",
     "route": "/secure-controller/#projects",
     "role": "Management",
     "purpose": "Create a non-sensitive planning project for the same clinic.",

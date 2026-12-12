@@ -199,7 +199,7 @@
   },
   {
     "time": 270,
-    "title": "Master Control Room",
+    "title": "MEDTells Orchestrator",
     "status": "Part two • illustrated training",
     "tiles": [
       "Staff sign-in",
@@ -213,7 +213,7 @@
     "title": "Dashboard orientation",
     "status": "Illustrated • access required",
     "tiles": [
-      "Master Controller",
+      "MEDTells Orchestrator",
       "Sales & commerce",
       "Governance & access"
     ],
