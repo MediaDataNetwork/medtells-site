@@ -11,7 +11,7 @@ for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,de
   await page.getByRole('link',{name:'Clinic assessment',exact:true}).click();
   await page.getByRole('heading',{name:'Workflow Readiness Assessment'}).waitFor();
   const inquiry = page.getByRole('link',{name:'Email about the assessment'});
-  assert.match(await inquiry.getAttribute('href'), /^mailto:scoryell@mediadatanetwork\.com\?subject=/);
+  assert.match(await inquiry.getAttribute('href'), /^mailto:contact@medtells\.com\?subject=/);
   await page.locator('#service-search').fill('readiness assessment');
   await page.locator('.service:visible').getByRole('heading',{name:'Clinic workflow assessment'}).waitFor();
   await page.locator('#service-search').fill('GreenBridge');

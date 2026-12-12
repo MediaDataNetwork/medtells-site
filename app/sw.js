@@ -1,4 +1,4 @@
-const VERSION = "medtells-main-app-v1.1.2";
+const VERSION = "medtells-main-app-v1.1.3";
 const SHELL = ["/assets/public-contact.css","/app/","/app/app.css","/app/app.js","/app/manifest.webmanifest","/app/icon-192.png","/app/icon-512.png","/assets/family-care.webp"];
 
 self.addEventListener("install", event => {
