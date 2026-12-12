@@ -40,7 +40,11 @@ for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,de
   }),'Offline app shell must be cached before network loss');
   await context.setOffline(true);
   await page.waitForFunction(()=>navigator.onLine===false,{},{timeout:10000});
-  await page.reload();
+  // WebKit's forced reload can bypass the service worker in offline emulation.
+  // Navigate to a fresh URL so the HTTP cache cannot satisfy this offline test.
+  const offline = await page.goto('http://127.0.0.1:8765/app/?offline-check='+Date.now());
+  assert.equal(offline.status(),200);
+  assert.equal(offline.fromServiceWorker(),true);
   await page.getByRole('heading',{name:'Healthcare for the whole family.'}).waitFor();
   await page.locator('#tasks').getByText('Read a book',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);
