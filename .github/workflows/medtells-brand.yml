@@ -43,11 +43,11 @@ jobs:
           for i in $(seq 1 30); do
             ok=1
             for path in "" healthcare/ greenbridge/ autism-family-support/ autism-family-support/donate/ master-admin/ app/ autism-hub/ mobile-apps/ practice360/; do
-              if ! curl -fsSL --max-time 15 "https://medtells.com/${path}?brand=v2&attempt=$i" -o /tmp/brand-page || ! grep -Fq '/assets/medtells-favicon-v2.png' /tmp/brand-page; then ok=0; break; fi
+              if ! curl -fsSL --max-time 15 "https://medtells.com/${path}?brand=v3&attempt=$i" -o /tmp/brand-page || ! grep -Fq '/assets/medtells-favicon-v3.png' /tmp/brand-page; then ok=0; break; fi
             done
             if [ "$ok" = 1 ]; then
-              for path in assets/medtells-approved-logo.webp assets/medtells-header-v2.png assets/medtells-favicon-v2.png favicon.ico app/manifest.webmanifest autism-hub/manifest.webmanifest mobile-apps/manifest.webmanifest practice360/manifest.webmanifest app/icon-brand-v2-192.png app/icon-brand-v2-512.png autism-hub/icon-brand-v2-192.png mobile-apps/icon-brand-v2-192.png practice360/icon-brand-v2-192.png; do
-                if ! curl -fsSL --max-time 15 "https://medtells.com/$path?brand=v2&attempt=$i" -o /tmp/brand-asset || ! cmp -s /tmp/brand-asset "$path"; then ok=0; break; fi
+              for path in assets/medtells-approved-logo.webp assets/medtells-logo-transparent-v3.png assets/medtells-header-v3.png assets/medtells-favicon-v3.png favicon.ico app/manifest.webmanifest autism-hub/manifest.webmanifest mobile-apps/manifest.webmanifest practice360/manifest.webmanifest app/icon-brand-v3-192.png app/icon-brand-v3-512.png autism-hub/icon-brand-v3-192.png mobile-apps/icon-brand-v3-192.png practice360/icon-brand-v3-192.png; do
+                if ! curl -fsSL --max-time 15 "https://medtells.com/$path?brand=v3&attempt=$i" -o /tmp/brand-asset || ! cmp -s /tmp/brand-asset "$path"; then ok=0; break; fi
               done
             fi
             if [ "$ok" = 1 ]; then echo 'PASS live branding pages, exact approved artwork, favicon and PWA icons'; exit 0; fi
@@ -66,10 +66,10 @@ jobs:
             for(const width of [1440,390]){
               const p=await b.newPage({viewport:{width,height:900}});
               for(const route of ['/','/app/','/autism-hub/','/mobile-apps/','/practice360/','/autism-family-support/donate/']){
-                await p.goto('https://medtells.com'+route+'?brand=v2');
+                await p.goto('https://medtells.com'+route+'?brand=v3');
                 const img=p.locator('.mt-brand-logo,.mt-brand-symbol').first();
                 await img.waitFor({state:'visible'});
-                assert.ok(await img.evaluate(x=>x.complete&&x.naturalWidth>0&&x.getBoundingClientRect().right<=innerWidth+1),route);
+                assert.ok(await img.evaluate(x=>x.complete&&x.naturalWidth>0&&x.getBoundingClientRect().right<=innerWidth+1&&getComputedStyle(x).backgroundColor==='rgba(0, 0, 0, 0)'),route);
               }
               await p.close();
             }
