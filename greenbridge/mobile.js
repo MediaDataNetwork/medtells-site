@@ -1,6 +1,6 @@
 const plans = Array.from(document.querySelectorAll('.plan'));
 const modeButtons = document.querySelectorAll('[data-mode]');
-const dialog = document.querySelector('dialog');
+const dialog = document.querySelector('dialog[aria-labelledby="choice"]');
 let annual = true;
 function setBilling(mode) {
   annual = mode === 'year';
@@ -31,3 +31,22 @@ document.querySelectorAll('.answers a').forEach((answer,index) => {
     plans[index].querySelector('.select').focus({preventScroll:true});
   });
 });
+const film = document.getElementById('film');
+const movie = film.querySelector('video');
+const watch = document.getElementById('watch');
+if (typeof film.showModal === 'function') {
+  watch.setAttribute('aria-haspopup','dialog');
+  watch.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    film.showModal();
+    if (movie.ended) movie.currentTime = 0;
+    movie.play().catch(() => {
+      // Native controls remain available if the browser requires another tap.
+      if (film.open) movie.focus();
+    });
+  });
+  film.querySelector('button').onclick = () => film.close();
+  film.addEventListener('close', () => movie.pause());
+  window.addEventListener('pagehide', () => movie.pause());
+}

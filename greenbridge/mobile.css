@@ -122,3 +122,17 @@ footer .actions{margin-top:12px}.brand{font-size:21px}.small{font-size:14px;gap:
 .switch button{padding:10px 14px;font-size:14px}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.watch{display:inline-flex;align-items:center;gap:11px;margin-top:17px;min-height:46px;text-decoration:none;color:var(--navy);font-size:16px}
+.play{display:grid;place-items:center;width:43px;height:43px;padding-left:3px;border-radius:50%;background:var(--lime);color:var(--navy);box-shadow:0 3px 9px #08473420}
+.watch:hover .play{background:var(--teal);color:white}
+.watch small{color:#345864;font-variant-numeric:tabular-nums}
+#film{width:min(900px,95vw);padding:0;background:var(--navy);color:white;border-radius:20px}
+#film::backdrop{background:#021820e6}
+.film-head,.film-bottom{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;gap:12px}
+.film-head h2{font-size:22px;letter-spacing:-.03em}
+.film-head .close{position:static;flex-shrink:0;background:#ffffff15;border-radius:50%}
+#film video{width:100%;height:auto;max-height:63vh;display:block;background:black}
+.film-bottom{flex-wrap:wrap}
+.film-bottom .btn{background:var(--lime);color:var(--navy)}
+.film-link{display:inline-block;color:#b7eade;font-size:13px;margin:0 22px 16px}
+@media(max-width:450px){.watch{font-size:15px;gap:8px}.film-bottom .btn{width:100%}}
