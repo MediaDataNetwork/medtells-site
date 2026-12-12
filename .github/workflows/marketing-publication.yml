@@ -2,7 +2,7 @@ name: Publish and verify MEDTells marketing center
 on:
   push:
     branches: [main]
-    paths: ['healthcare-websites/**','practice360/**','autism-hub/**','autism/**','mobile-apps/**','greenbridge/**','marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','payroll/**','security/**','healthcare/**','workflow/**','partners/**','master-admin/**','autism-360/**','index.html','assets/*.css','assets/medtells-assistant.js','assets/assistant-avatar.svg','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
+    paths: ['healthcare-websites/**','practice360/**','autism-hub/**','autism/**','autism-tv/**','autism-family-support/**','mobile-apps/**','greenbridge/**','marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','payroll/**','security/**','healthcare/**','workflow/**','partners/**','master-admin/**','autism-360/**','index.html','assets/*.css','assets/medtells-assistant.js','assets/assistant-avatar.svg','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,6 +45,19 @@ jobs:
               echo 'PASS public Practice360 setup and demonstration source'
               exit 0
             fi
+            sleep 8
+          done
+          exit 1
+      - name: Verify Autism PWA entry points
+        run: |
+          set -eu
+          for i in $(seq 1 25); do
+            good=1
+            if ! curl -fsSL --max-time 15 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/autism-nav.html || ! grep -Fq 'id="autism-pwa-nav"' /tmp/autism-nav.html || ! grep -Fq '<span class="circle-label">Autism PWA</span>' /tmp/autism-nav.html; then good=0; fi
+            for path in autism/ autism-360/ autism-family-support/ autism/immersive-learning/ autism-tv/ autism-tv/channel-3/ autism-tv/coming-soon/ autism-tv/news/ autism-tv/special/; do
+              if ! curl -fsSL --max-time 15 "https://medtells.com/${path}?release=${GITHUB_SHA}&attempt=$i" -o /tmp/autism-entry.html || ! grep -Fq 'class="mt-autism-access"' /tmp/autism-entry.html || ! grep -Fq 'href="/autism-hub/#installPwa"' /tmp/autism-entry.html; then good=0; break; fi
+            done
+            if [ "$good" = 1 ]; then echo 'PASS homepage menu, hero circle and nine Autism PWA access panels'; exit 0; fi
             sleep 8
           done
           exit 1
