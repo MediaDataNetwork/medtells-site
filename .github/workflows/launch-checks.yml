@@ -8,6 +8,7 @@ on:
       - 'assets/**'
       - 'autism-hub/**'
       - 'mobile-apps/**'
+      - 'practice360/**'
       - 'app/**'
       - 'scripts/**'
       - '.github/workflows/launch-checks.yml'
@@ -31,7 +32,7 @@ jobs:
           node --check assets/family-hero.js
           node --check app/app.js
           node --check app/sw.js
-          for script in autism-hub/assets/*.js autism-hub/sw.js mobile-apps/assets/*.js mobile-apps/sw.js; do node --check "$script" || exit 1; done
+          for script in autism-hub/assets/*.js autism-hub/sw.js mobile-apps/assets/*.js mobile-apps/sw.js practice360/app.js practice360/sw.js; do node --check "$script" || exit 1; done
       - name: Verify manifest and local safeguards
         run: |
           node --input-type=module <<'JS'
@@ -69,3 +70,4 @@ jobs:
         run: |
           node scripts/launch-browser-check.mjs
           node scripts/medtells-app-check.mjs
+          node scripts/practice360-check.mjs
