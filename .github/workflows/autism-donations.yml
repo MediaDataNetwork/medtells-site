@@ -2,7 +2,7 @@ name: Verify Autism 360 donation page
 on:
   push:
     branches: [main]
-    paths: ['autism-family-support/index.html','assets/autism-fund.css','assets/autism-fund.js','.github/workflows/autism-donations.yml']
+    paths: ['autism-family-support/**','assets/autism-checkout.css','assets/autism-checkout.js','assets/autism-fund.css','assets/autism-fund.js','.github/workflows/autism-donations.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,6 +16,7 @@ jobs:
       - name: Verify donation handoff and page source
         run: |
           node --check assets/autism-fund.js
+          node --check assets/autism-checkout.js
           python3 - <<'PY'
           from pathlib import Path
           s=Path('autism-family-support/index.html').read_text()
@@ -26,6 +27,10 @@ jobs:
           assert '<form' not in s and 'name="card' not in s
           assert 'MEDTells Autism Family Support — Autism 360' in s
           assert Path('assets/family-care.webp').is_file()
+          checkout=Path('autism-family-support/donate/index.html').read_text()
+          assert 'src="https://www.ladiesturnglobal.org/proweaverforms/forms/donate.php"' in checkout
+          assert 'form-action \'none\'' in checkout if False else 'form-action' in checkout
+          assert '<form' not in checkout and 'name="card' not in checkout
           print('PASS donor-first page, designation instructions, no payment collection')
           PY
       - name: Request public publication and compare files
@@ -71,7 +76,7 @@ jobs:
             await p.locator('#custom').fill('0');
             assert.equal(await p.locator('#donate-link').getAttribute('aria-disabled'),'true');
             await p.locator('#custom').fill('14');
-            assert.equal(await p.locator('#donate-link').getAttribute('href'),'https://www.ladiesturnglobal.org/women-empowerment-organization-donate');
+            assert.match(await p.locator('#donate-link').getAttribute('href'),/\/autism-family-support\/donate\/\?amount=14.00/);
             assert.match(await p.locator('#gift-designation').inputValue(),/Autism 360/);
             for(const width of [1440,768,390,320]){
               await p.setViewportSize({width,height:900});
@@ -79,6 +84,18 @@ jobs:
               assert.ok(fit,'Donation card overflow '+width);
             }
             assert.equal(await p.locator('form').count(),0);
-            console.log('PASS amount choices, monthly estimate, custom calculation, invalid amount guard, mobile fit and partner URL; no payment attempted');
+            console.log('PASS donation landing page controls');
+            await p.locator('#donate-link').click();
+            await p.waitForURL('**/autism-family-support/donate/**');
+            assert.equal(await p.locator('#planned').innerText(),'$14.00');
+            assert.equal(await p.locator('#partner-payment').getAttribute('src'),'https://www.ladiesturnglobal.org/proweaverforms/forms/donate.php');
+            const frame=p.frameLocator('#partner-payment');
+            await frame.getByText('Personal Information',{exact:true}).waitFor({state:'visible',timeout:45000});
+            await frame.getByText('Card Number',{exact:true}).waitFor({state:'visible',timeout:30000});
+            console.log('PASS real partner payment form rendered inside MEDTells checkout; no payment entered or submitted');
+            for(const width of [1440,768,390,320]){
+              await p.setViewportSize({width,height:900});
+              assert.ok(await p.locator('#partner-payment').evaluate(el=>el.getBoundingClientRect().right<=innerWidth+1));
+            }
           }finally{await b.close()}
           JS

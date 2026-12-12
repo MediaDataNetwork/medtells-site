@@ -10,6 +10,7 @@ function gift(){
  const valid=Number.isFinite(value)&&value>=1&&value<=100000&&Math.abs(value*100-Math.round(value*100))<0.000001;
 
  $('donate-link').setAttribute('aria-disabled',String(!valid));
+ if(valid){const params=new URLSearchParams({amount:value.toFixed(2),goal:mode});$('donate-link').href='/autism-family-support/donate/?'+params.toString();}
  if(!valid){$('gift-total').textContent='Choose a valid amount';$('gift-detail').textContent='Enter $1 to $100,000 in dollars and cents.';$('gift-split').textContent='';return;}
  $('gift-total').textContent=money(value)+(mode==='monthly'?' per month':' one time');
  $('gift-detail').textContent=mode==='monthly'?money(value*12)+' over 12 months.':'One-time contribution.';
