@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/fix_quiet_table_intro.py','.github/workflows/quiet-table-intro.yml']
+    paths: ['scripts/fix_quiet_table_intro.py','scripts/fix_quiet_table_static_sarah.sh','.github/workflows/quiet-table-intro.yml']
 permissions:
   contents: write
   pages: write
@@ -20,15 +20,15 @@ jobs:
           ref: main
       - name: Install rendering tools
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg python3-pil fonts-dejavu-core
-      - name: Render and verify title-only opening
-        run: /usr/bin/python3 scripts/fix_quiet_table_intro.py
+      - name: Render and verify still Sarah opening
+        run: bash scripts/fix_quiet_table_static_sarah.sh
       - name: Publish corrected video and catalogue
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add autism-tv/channel-3/studio-editions/Original_01_clean.mp4 autism-tv/channel-3/studio-editions/Original_01_title.jpg autism-tv/channel-3/index.html
+          git add autism-tv/channel-3/studio-editions/Original_01_static_sarah.mp4 autism-tv/channel-3/studio-editions/Original_01_static_sarah.jpg autism-tv/channel-3/index.html
           if ! git diff --cached --quiet; then
-            git commit -m 'Replace Quiet Table animated introduction with static title'
+            git commit -m 'Publish Quiet Table still Sarah portrait opening'
             git pull --rebase origin main
             git push origin HEAD:main
           fi
@@ -39,7 +39,7 @@ jobs:
           set -eu
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
           for i in $(seq 1 30); do
-            if curl -fsSL --max-time 20 "https://medtells.com/autism-tv/channel-3/?release=quiet-table-clean&attempt=$i" -o /tmp/quiet-table.html && grep -Fq 'studio-editions/Original_01_clean.mp4' /tmp/quiet-table.html && curl -fsSL --max-time 40 "https://medtells.com/autism-tv/channel-3/studio-editions/Original_01_clean.mp4?release=quiet-table-clean&attempt=$i" -o /tmp/quiet-table.mp4 && cmp -s /tmp/quiet-table.mp4 autism-tv/channel-3/studio-editions/Original_01_clean.mp4; then
+            if curl -fsSL --max-time 20 "https://medtells.com/autism-tv/channel-3/?release=quiet-table-static-sarah&attempt=$i" -o /tmp/quiet-table.html && grep -Fq 'studio-editions/Original_01_static_sarah.mp4' /tmp/quiet-table.html && curl -fsSL --max-time 40 "https://medtells.com/autism-tv/channel-3/studio-editions/Original_01_static_sarah.mp4?release=quiet-table-static-sarah&attempt=$i" -o /tmp/quiet-table.mp4 && cmp -s /tmp/quiet-table.mp4 autism-tv/channel-3/studio-editions/Original_01_static_sarah.mp4; then
               echo 'PASS corrected video published and byte-matched'
               exit 0
             fi
