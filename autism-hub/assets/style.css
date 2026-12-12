@@ -41,3 +41,16 @@
 @media(max-width:480px){.workspace-project-row{gap:7px;flex-wrap:wrap}.workspace-task-name{flex-basis:calc(100% - 60px)}.workspace-project-row .btn{font-size:12px}}
 
 :root{--primary:#067b82;--deep:#103a53;--mint:#e4f6f1;--line:#cde0e8;--text:#17384d;--shade:#536b78;background:#f7fbfd;color:#17384d}header.app-header{background:linear-gradient(125deg,#103a53,#067b82)}.brand-mark{background:#e4f6f1;color:#067b82}.brand small{color:#def6f3}.workspace-hero{background:linear-gradient(120deg,#dbeff9,#e4f6f1)!important;color:#17384d!important}.workspace-hero .workspace-intro h1,.workspace-hero .workspace-intro p,.workspace-hero .workspace-kicker{color:#17384d!important}.workspace-mascot{object-fit:cover!important;border-radius:24px!important;max-height:300px!important}.hub-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:24px}.hub-quick{display:flex;flex-direction:column;gap:8px;background:white;border:1px solid #cde0e8;padding:20px;border-radius:24px;color:#17384d;text-decoration:none;min-height:100px}.hub-quick:hover{background:#e4f6f1}.hub-quick>span{font-size:2rem}.card label{display:block;margin:12px 0}.card input[type=password],.card input[type=number]{display:block;padding:10px;margin:8px 0;max-width:100%}@media(max-width:650px){.hub-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Autism 360: calm, choice-based, responsive tools. */
+.autism-choice-grid,.autism-routine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.autism-choice-grid button{min-height:62px;white-space:normal;text-align:center}
+.autism-message{font-size:clamp(21px,4vw,34px);font-weight:750;line-height:1.35;padding:20px;border:2px solid var(--line);border-radius:16px;background:#f2fbf6;color:var(--text);overflow-wrap:anywhere}
+.autism-routine-item{display:flex;align-items:center;gap:10px;min-height:56px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.autism-routine-item input{width:22px;height:22px;flex:none;accent-color:var(--primary)}
+.autism-resource-grid [hidden],#quiet-screen[hidden]{display:none!important}
+#autism-resource-search{display:block;width:100%;min-height:48px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+#quiet-screen{padding:clamp(24px,7vw,70px);margin-top:14px;text-align:center;background:#e8f1ef;color:#173a34;border-radius:20px;font-size:clamp(20px,3vw,30px)}
+.autism-start h2{margin-top:0}
+@media(max-width:740px){.autism-choice-grid,.autism-routine-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.autism-choice-grid,.autism-routine-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.autism-choice-grid *, .autism-resource-grid *{transition:none!important;animation:none!important}}
