@@ -1,5 +1,5 @@
-const VERSION = "medtells-main-app-v1.1.1";
-const SHELL = ["/app/","/app/app.css","/app/app.js","/app/manifest.webmanifest","/app/icon-192.png","/app/icon-512.png","/assets/family-care.webp"];
+const VERSION = "medtells-main-app-v1.1.2";
+const SHELL = ["/assets/public-contact.css","/app/","/app/app.css","/app/app.js","/app/manifest.webmanifest","/app/icon-192.png","/app/icon-512.png","/assets/family-care.webp"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));

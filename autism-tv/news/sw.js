@@ -1,5 +1,5 @@
-const cacheName = 'agn-newsroom-edition-20261204-v4';
-const assets = ['./','./site.css','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./briefing.jpg','./briefing-voice.vtt'];
+const cacheName = 'agn-newsroom-edition-20261212-v5';
+const assets = ["/assets/public-contact.css",'./','./site.css','./app.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./briefing.jpg','./briefing-voice.vtt'];
 self.addEventListener('install', event => event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(assets))));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('agn-newsroom-') && key !== cacheName).map(key => caches.delete(key))))));
 self.addEventListener('fetch', event => {

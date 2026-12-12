@@ -1,0 +1,33 @@
+.mt-contact-bar {
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #082e48;
+  padding: 22px 12px calc(22px + env(safe-area-inset-bottom));
+}
+.mt-contact-bar a.mt-contact-action, a.mt-contact-call {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 46px;
+  padding: 12px 18px;
+  border-radius: 28px;
+  background: #076860;
+  color: white;
+  font: 700 16px/1.35 system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.mt-contact-bar a.mt-contact-action { background: white; color: #082e48; }
+.mt-contact-bar a.mt-contact-action:first-child { background: #66e3d6; }
+.mt-contact-bar a.mt-contact-action:hover, a.mt-contact-call:hover { text-decoration: underline; }
+.mt-contact-bar a:focus-visible, a.mt-contact-call:focus-visible { outline: 3px solid #ffbf47; outline-offset: 3px; }
+@media (max-width: 620px) {
+  .mt-contact-bar a.mt-contact-action { width: 100%; max-width: 360px; }
+}

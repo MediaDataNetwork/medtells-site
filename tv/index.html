@@ -21,6 +21,7 @@
 
 .watch-screen{background:#000;border:1px solid #365268;border-radius:16px;overflow:hidden;margin-bottom:20px;scroll-margin-top:100px}.watch-screen video{display:block;width:100%;aspect-ratio:16/9;max-height:65vh;background:#000}.watch-screen iframe{display:block;width:100%;height:760px;border:0;background:#08131e}.watch-meta{padding:18px 22px;background:#142434}.watch-meta h1{font-size:24px;margin:4px 0}.watch-meta p{color:#bdd0df;margin:6px 0}.watch-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}.watch-actions button{border:1px solid #648296;background:#173d4b;color:white;padding:9px 15px;border-radius:8px}.guideShow button{background:none;color:var(--accent);border:0;text-align:left;padding:4px 0;cursor:pointer}.channel[aria-pressed=true]{outline:2px solid var(--accent)}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media(max-width:700px){.watch-screen iframe{height:680px}.watch-meta{padding:14px}.watch-meta h1{font-size:20px}}
 .network-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:1.5rem;padding:1rem;background:#10243b;font-weight:700}.network-bar a:last-child{color:#8ce8df}</style><link rel="stylesheet" href="/assets/globe-background.css">
+<link rel="stylesheet" href="/assets/public-contact.css">
 </head>
 <body><nav class="network-bar" aria-label="TV networks"><a href="/tv/">MEDTells TV</a><a href="/autism-tv/channel-3/">MEDTells Autism TV · 7 channels</a></nav><div class="app">
 <aside class="sidebar">
@@ -141,4 +142,9 @@ byId("guideRows").innerHTML=programs.map((p,i)=>`<div class="guideRow"><div clas
 byId("next-program").addEventListener("click",()=>playProgram(programs[(current+1)%programs.length].id,true));
 playProgram(programs[0].id);
 render();
-</script></body></html>
+</script>
+<div class="mt-contact-bar" role="group" aria-label="Contact MEDTells">
+  <a class="mt-contact-action" href="tel:+18332633835">Call Toll-Free 833-263-3835</a>
+  <a class="mt-contact-action" href="mailto:contact@medtells.com">Email contact@medtells.com</a>
+</div>
+</body></html>
