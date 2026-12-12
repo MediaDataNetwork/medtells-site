@@ -56,7 +56,11 @@ jobs:
           try{
             const p=await b.newPage({viewport:{width:1440,height:900}});
             await p.goto('https://medtells.com/autism-family-support/?test='+Date.now());
-            assert.match(await p.locator('#gift-total').innerText(),/14.00 one time/);
+            assert.match(await p.locator('#gift-total').innerText(),/14.00 per month/);
+            assert.equal(await p.locator('input[name="amount"]:checked').inputValue(),'14');
+            assert.equal(await p.locator('#custom').inputValue(),'14');
+            assert.equal(await p.locator('.gift-circle strong').innerText(),'$14');
+            await p.locator('label').filter({has:p.locator('input[name="frequency"][value="once"]')}).click();
             await p.locator('label').filter({has:p.locator('input[name="amount"][value="100"]')}).click();
             assert.match(await p.locator('#gift-split').innerText(),/90.00 family assistance.*10.00 administration/);
             await p.locator('label').filter({has:p.locator('input[name="frequency"][value="monthly"]')}).click();

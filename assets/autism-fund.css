@@ -4,3 +4,35 @@
 
 /* Donor-first design, inspired by the reference layout; original MEDTells assets only. */
 .donation-hero{background:#e4f2f3;color:#173a46}.donation-hero-inner{display:grid;grid-template-columns:1fr 1.15fr;align-items:stretch;min-height:300px}.donation-intro{padding:38px 30px 38px 0;align-self:center}.donation-intro h1{font-size:clamp(2.1rem,4.8vw,3.9rem);line-height:1.08;letter-spacing:-.045em;margin:12px 0 18px}.donation-intro p:not(.eyebrow){font-size:1.12rem;max-width:40ch}.donation-hero img{width:100%;height:100%;max-height:430px;object-fit:cover;object-position:center}.donation-banner{background:#087d83;color:white;font-size:clamp(1.35rem,3vw,2rem);font-weight:800;text-align:center;padding:12px 18px}.donation-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}.donation-main,.donation-side{min-width:0}.donation-side{display:grid;gap:16px}.donation-form{padding:clamp(16px,3vw,28px)}.donation-form .choices{margin-top:10px}.donation-form .choices label{border-radius:999px}.donation-form .amounts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.donation-form .amounts span{border-radius:999px;min-height:44px;display:flex;align-items:center;justify-content:center;line-height:1.25;font-size:.95rem;padding:8px 10px}.donation-form .amounts input:checked+span{padding:7px 9px}.donation-form .custom-choice{grid-column:1/-1}.donation-form input[type=number]{border-radius:999px;min-height:46px;padding:10px 16px}.donation-form input:disabled{opacity:.65}.designation{background:#f2f8f8;border:1px solid var(--line);padding:16px;border-radius:12px;margin-bottom:18px}.designation-row{display:flex;gap:8px;align-items:stretch}.designation-row input{min-width:0;flex:1;border:1px solid var(--line);border-radius:9px;padding:10px;font:inherit;background:white;color:#173a46}.designation-row button{font-weight:700}.donate-action{border-radius:999px;text-align:center;padding:14px 18px;font-weight:800}.donate-action[aria-disabled=true]{opacity:.65;cursor:not-allowed}.payment-note{margin-bottom:0}.donation-side .big{color:#075e66}.donation-side .panel{overflow-wrap:anywhere}.donation-side .allocation{grid-template-columns:9fr minmax(35px,1fr)}.donation-intro .btn,header .btn{border-radius:999px;font-weight:750}@media(max-width:850px){.donation-layout{grid-template-columns:1fr}.donation-hero-inner{grid-template-columns:1fr}.donation-intro{padding:30px 0}.donation-hero img{max-height:260px}}@media(max-width:480px){.donation-form .amounts{grid-template-columns:repeat(2,minmax(0,1fr))}.designation-row{flex-direction:column}.designation-row input{width:100%}.donation-side .big{font-size:3.2rem}}
+
+/* Campaign landing page: full-width photographic banner, simple centered gift selector. */
+body{background:#fff}
+.donation-hero{width:min(1360px,calc(100% - 48px));margin:0 auto;background:#e4f2f3}
+.donation-photo{height:clamp(210px,32vw,430px);overflow:hidden}
+.donation-photo img{display:block;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center 46%}
+.donation-banner{padding:13px 18px;background:#087d83}
+.donation-banner h1{font-size:clamp(1.5rem,3vw,2.3rem);line-height:1.2;margin:0;letter-spacing:-.02em}
+.donation-banner p{font-size:.95rem;margin:4px 0 0;font-weight:550}
+.donation-layout{width:min(1050px,calc(100% - 36px));grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:26px;padding-top:26px}
+.donation-crumb{font-size:.85rem;color:#4d6772;border-bottom:1px solid var(--line);padding:0 0 14px;margin:0 0 23px}
+.donation-pitch h2{margin:6px 0 12px}.donation-pitch>p:not(.eyebrow){line-height:1.65}
+.donation-form{border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0 0}
+.donation-form .amounts{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.donation-form .amounts label{flex:1 0 75px;min-width:0}
+.donation-form .amounts .featured-gift{flex:2 0 148px}
+.donation-form .amounts span{height:100%;min-height:53px;padding:9px 12px;background:#e7f4f3;border-color:#c2dfde;color:#075e66}
+.donation-form .amounts input:checked+span{background:#087d83;color:#fff;border:2px solid #087d83;padding:8px 11px}
+.donation-form .featured-gift span{display:flex;flex-direction:column;gap:1px;border:2px solid #087d83;outline:3px solid #c5e7e4;outline-offset:2px}
+.donation-form .featured-gift strong{font-size:1.5rem;line-height:1.12}.donation-form .featured-gift small{font-size:.72rem;line-height:1.3}
+.donation-form .custom-choice{flex:1 0 130px}
+.donation-form .choices label{min-height:44px;display:flex;align-items:center;gap:6px}
+.donation-form .choices input{accent-color:#087d83}
+.donation-form input[type=number]{max-width:480px;background:#fff;border:1px solid #087d83;min-height:48px}
+.donation-form input[type=number]:disabled{color:#173a46;opacity:1}
+.donation-side{padding-top:44px}
+.donation-side .panel{border-radius:18px;text-align:center;padding:20px}
+.gift-circle{width:156px;min-height:156px;border:5px solid #087d83;outline:4px solid #d5eeeb;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:25px auto;color:#075e66;background:#f0faf9}
+.gift-circle strong{font-size:3.7rem;line-height:1;letter-spacing:-.05em}.gift-circle span{font-weight:700;font-size:.9rem}
+.gift-impact{margin:14px 0}.gift-impact>div{display:flex;gap:8px;justify-content:space-between;text-align:left;border-bottom:1px solid var(--line);padding:8px 0}.gift-impact dt{font-size:.86rem}.gift-impact dd{margin:0;font-weight:800}
+@media(max-width:850px){.donation-layout{grid-template-columns:1fr}.donation-side{padding-top:0}.donation-hero{width:calc(100% - 24px)}.donation-photo{height:clamp(180px,40vw,320px)}}
+@media(max-width:480px){.donation-form .amounts label{flex-basis:70px}.donation-form .amounts .featured-gift{flex-basis:100%}.donation-form .custom-choice{flex-basis:100%}.donation-hero{width:100%}.donation-layout{width:calc(100% - 28px)}.donation-banner{padding:12px}.donation-form .choices{gap:8px}.donation-form .choices label{flex:1 1 140px}.donation-side .panel{padding:18px}}

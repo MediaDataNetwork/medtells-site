@@ -5,6 +5,7 @@ function gift(){
  const mode=document.querySelector('input[name="frequency"]:checked').value;
  const choice=document.querySelector('input[name="amount"]:checked').value;
  $('custom').disabled=choice!=='custom';
+ if(choice!=='custom')$('custom').value=choice;
  const value=choice==='custom'?Number($('custom').value):Number(choice);
  const valid=Number.isFinite(value)&&value>=1&&value<=100000&&Math.abs(value*100-Math.round(value*100))<0.000001;
 
