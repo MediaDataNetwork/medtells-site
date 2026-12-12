@@ -122,3 +122,12 @@ footer .actions{margin-top:12px}.brand{font-size:21px}.small{font-size:14px;gap:
 .switch button{padding:10px 14px;font-size:14px}
 }
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* Hero commercial replaces the former mascot. */
+.hero .split{gap:clamp(20px,4vw,52px)}
+.hero-promo{min-width:0;width:100%;margin:0}
+.hero-promo video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#092e41;border-radius:20px;box-shadow:0 14px 40px #092e4126}
+.hero-promo figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin-top:14px}
+.hero-promo [hidden]{display:none!important}
+.hero-promo .promo-placeholder{display:grid;place-items:center;min-height:180px;aspect-ratio:16/9;padding:22px;text-align:center;background:#e3faf1;color:#092e41;border:1px solid #cfe3de;border-radius:20px}
+@media(max-width:780px){.hero .label{display:block;max-width:none;min-height:0}.hero .split{gap:24px}.hero-promo video{border-radius:15px}}
