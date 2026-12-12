@@ -29,7 +29,7 @@ jobs:
           assert Path('assets/family-care.webp').is_file()
           checkout=Path('autism-family-support/donate/index.html').read_text()
           assert 'src="https://www.ladiesturnglobal.org/proweaverforms/forms/donate.php"' in checkout
-          assert 'form-action \'none\'' in checkout if False else 'form-action' in checkout
+          assert "form-action 'none'" in checkout
           assert '<form' not in checkout and 'name="card' not in checkout
           print('PASS donor-first page, designation instructions, no payment collection')
           PY
@@ -40,7 +40,7 @@ jobs:
           set -eu
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
           for i in $(seq 1 30); do
-            if curl -fsSL --max-time 15 "https://medtells.com/autism-family-support/?release=$GITHUB_SHA&attempt=$i" -o /tmp/donate.html && cmp -s /tmp/donate.html autism-family-support/index.html && curl -fsSL --max-time 15 "https://medtells.com/assets/autism-fund.css?release=$GITHUB_SHA" -o /tmp/donate.css && cmp -s /tmp/donate.css assets/autism-fund.css && curl -fsSL --max-time 15 "https://medtells.com/assets/autism-fund.js?release=$GITHUB_SHA" -o /tmp/donate.js && cmp -s /tmp/donate.js assets/autism-fund.js; then
+            if curl -fsSL --max-time 15 "https://medtells.com/autism-family-support/?release=$GITHUB_SHA&attempt=$i" -o /tmp/donate.html && cmp -s /tmp/donate.html autism-family-support/index.html && curl -fsSL --max-time 15 "https://medtells.com/assets/autism-fund.css?release=$GITHUB_SHA" -o /tmp/donate.css && cmp -s /tmp/donate.css assets/autism-fund.css && curl -fsSL --max-time 15 "https://medtells.com/assets/autism-fund.js?release=$GITHUB_SHA" -o /tmp/donate.js && cmp -s /tmp/donate.js assets/autism-fund.js && curl -fsSL --max-time 15 "https://medtells.com/autism-family-support/donate/?release=$GITHUB_SHA&attempt=$i" -o /tmp/checkout.html && cmp -s /tmp/checkout.html autism-family-support/donate/index.html; then
               echo 'PASS public donation page and assets'
               exit 0
             fi
