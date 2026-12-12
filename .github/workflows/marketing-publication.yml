@@ -2,7 +2,7 @@ name: Publish and verify MEDTells marketing center
 on:
   push:
     branches: [main]
-    paths: ['marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','payroll/**','security/**','healthcare/**','workflow/**','partners/**','master-admin/**','autism-360/**','index.html','assets/*.css','assets/medtells-assistant.js','assets/assistant-avatar.svg','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
+    paths: ['mobile-apps/**','greenbridge/**','marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','payroll/**','security/**','healthcare/**','workflow/**','partners/**','master-admin/**','autism-360/**','index.html','assets/*.css','assets/medtells-assistant.js','assets/assistant-avatar.svg','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,18 @@ jobs:
           set -eu
           gh api "repos/$GH_REPO/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
           gh api --method POST "repos/$GH_REPO/pages/builds" > /tmp/pages-request.json
+      - name: Verify public Mobile APPS release
+        run: |
+          set -eu
+          for i in $(seq 1 35); do
+            if curl -fsSL --max-time 20 "https://medtells.com/mobile-apps/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/mobile-apps.html && grep -Fq 'Mobile APPS | MEDTells' /tmp/mobile-apps.html && curl -fsSL --max-time 20 "https://medtells.com/mobile-apps/assets/app.js?release=${GITHUB_SHA}&attempt=$i" -o /tmp/mobile-apps.js && cmp -s /tmp/mobile-apps.js mobile-apps/assets/app.js && grep -Fq 'giganzo-senior-heading' /tmp/mobile-apps.js && curl -fsSL --max-time 20 "https://medtells.com/mobile-apps/sw.js?release=${GITHUB_SHA}&attempt=$i" -o /tmp/mobile-apps-sw.js && cmp -s /tmp/mobile-apps-sw.js mobile-apps/sw.js && curl -fsSL --max-time 20 "https://medtells.com/mobile-apps/assets/style.css?release=${GITHUB_SHA}&attempt=$i" -o /tmp/mobile-apps.css && cmp -s /tmp/mobile-apps.css mobile-apps/assets/style.css; then
+              echo 'PASS Mobile APPS public release, GIGANZO Senior integration and updated offline cache'
+              exit 0
+            fi
+            sleep 10
+          done
+          echo '::error::Mobile APPS live content not yet confirmed'
+          exit 1
       - name: Verify deployed files
         run: |
           set -eu

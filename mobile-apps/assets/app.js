@@ -4,7 +4,7 @@
  */
 (() => {
 'use strict';
-const ROOT='/mobile-apps/', V='1.0.0', C=window.GB_CATALOG || {};
+const ROOT='/mobile-apps/', V='1.1.0', C=window.GB_CATALOG || {};
 const SERVICES=['senior','child','teen-tween','organization','anyone'];
 const SERVICE_LINKS=SERVICES.map(k=>({k,...C[k]})).filter(x=>x.title);
 const el=document.getElementById('root');
