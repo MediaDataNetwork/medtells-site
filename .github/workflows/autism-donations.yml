@@ -85,13 +85,26 @@ jobs:
             }
             assert.equal(await p.locator('form').count(),0);
             console.log('PASS donation landing page controls');
+            p.on('console',msg=>{if(msg.type()==='error'&&/frame|refused|blocked|content security|cookie/i.test(msg.text()))console.log('BROWSER:',msg.text().slice(0,400))});
+            p.on('response',async res=>{if(res.url().includes('ladiesturnglobal.org')&&res.request().resourceType()==='document'){const h=await res.allHeaders();console.log('PARTNER DOCUMENT',res.status(),res.url(),JSON.stringify({'x-frame-options':h['x-frame-options'],'content-security-policy':h['content-security-policy'],'content-type':h['content-type']}))}});
+            p.on('requestfailed',req=>{if(req.url().includes('ladiesturnglobal.org'))console.log('PARTNER REQUEST FAILED',req.url().split('?')[0],req.failure()?.errorText)});
             await p.locator('#donate-link').click();
             await p.waitForURL('**/autism-family-support/donate/**');
             assert.equal(await p.locator('#planned').innerText(),'$14.00');
             assert.equal(await p.locator('#partner-payment').getAttribute('src'),'https://www.ladiesturnglobal.org/proweaverforms/forms/donate.php');
+            assert.equal(await p.locator('#official-checkout').getAttribute('href'),'https://www.ladiesturnglobal.org/women-empowerment-organization-donate');
+            assert.ok(await p.locator('#official-checkout').isVisible());
+            console.log('PASS visible official partner checkout fallback');
+            await p.locator('.embedded-preview summary').click();
             const frame=p.frameLocator('#partner-payment');
-            await frame.getByText('Personal Information',{exact:true}).waitFor({state:'visible',timeout:45000});
-            await frame.getByText('Card Number',{exact:true}).waitFor({state:'visible',timeout:30000});
+            try {
+              await frame.getByText(/Personal Information/i).first().waitFor({state:'visible',timeout:20000});
+              await frame.getByText(/Card Number/i).first().waitFor({state:'visible',timeout:15000});
+            } catch(error) {
+              console.log('FRAME URLS',p.frames().map(f=>f.url().split('?')[0]));
+              try{console.log('FRAME BODY', (await frame.locator('body').innerText({timeout:3000})).slice(0,450))}catch{}
+              throw error;
+            }
             console.log('PASS real partner payment form rendered inside MEDTells checkout; no payment entered or submitted');
             for(const width of [1440,768,390,320]){
               await p.setViewportSize({width,height:900});
