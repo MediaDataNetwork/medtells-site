@@ -125,11 +125,11 @@
     "title": "PWAmobile & digital services",
     "status": "Service directory",
     "tiles": [
-      "PWAmobile & PWA Studio",
+      "PWAmobile & Mobile APP (PWA) Studio",
       "SecureVault",
       "MDN digital & social"
     ],
-    "caption": "Explore web development, hosting, PWA tools, social marketing and AI business solutions. Synchronization requires acceptance."
+    "caption": "Explore web development, hosting, Mobile APP (PWA) tools, social marketing and AI business solutions. Synchronization requires acceptance."
   },
   {
     "time": 180,

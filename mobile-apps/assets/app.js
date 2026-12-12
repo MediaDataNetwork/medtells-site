@@ -1,4 +1,4 @@
-/* MEDTells Mobile APPS 2.0.0 — Independent offline PWA.
+/* MEDTells Mobile APPS 2.0.0 — Independent offline Mobile APP (PWA).
  * No WordPress, cookies, third-party scripts, tracking, or network backend.
  * Local data stays in this browser and is NOT an encrypted medical record.
  */
