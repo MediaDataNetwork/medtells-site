@@ -1,0 +1,57 @@
+name: GreenBridge page browser preview
+on:
+  push:
+    branches: [greenbridge-logo-check-dec12]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save --ignore-scripts @playwright/test@1.51.1
+          npx playwright install --with-deps chromium webkit
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium,webkit} from '@playwright/test';
+          import assert from 'node:assert/strict';
+          for(const [engine,width] of [[chromium,1440],[chromium,820],[chromium,360],[webkit,390]]){
+            const browser=await engine.launch();
+            const p=await browser.newPage({viewport:{width,height:850}, reducedMotion:'reduce'});
+            const errors=[];
+            p.on('pageerror',e=>errors.push(e.message));
+            await p.goto('http://127.0.0.1:8765/greenbridge/');
+            assert.ok(await p.evaluate(()=>document.querySelector('.phone').naturalWidth>0 && document.documentElement.scrollWidth<=innerWidth));
+            assert.ok(await p.evaluate(()=>{
+              const logo=document.querySelector('.phone'), box=logo.getBoundingClientRect(),title=document.querySelector('h1').getBoundingClientRect(),label=document.querySelector('.hero .label').getBoundingClientRect();
+              return logo.naturalWidth===250 && logo.naturalHeight===368 && box.right<=innerWidth && (box.bottom<=title.top||box.left>=title.right) && box.left>=label.right;
+            }));
+            for(const [mode,costs] of [['month',['9.99','19.99','29.99']],['year',['95.90','191.90','287.90']]]){
+              await p.click('[data-mode='+mode+']');
+              for(let i=0;i<3;i++){
+                await p.locator('.select').nth(i).click();
+                assert.equal(await p.locator('#choice').innerText(),await p.locator('.name').nth(i).innerText());
+                assert.ok((await p.locator('#total').innerText()).includes('$'+costs[i]));
+                assert.equal(await p.locator('dialog a').getAttribute('href'),'https://perchmobile.app/plans?ref=GB1');
+                await p.click('.back');
+              }
+            }
+            for(let i=0;i<3;i++){
+              await p.locator('.answers a').nth(i).click();
+              assert.equal(await p.locator('.plan.match').getAttribute('id'),'plan'+i);
+            }
+            await p.locator('summary').first().click();
+            assert.ok(await p.locator('details p').first().isVisible());
+            assert.deepEqual(errors,[]);
+            console.log('PASS',engine.name(),width);
+            await browser.close();
+          }
+          JS
