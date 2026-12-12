@@ -1,0 +1,78 @@
+name: Publish approved MEDTells logo and mobile icons
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/apply_medtells_brand.py','assets/medtells-approved-logo.webp','.github/workflows/medtells-brand.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: medtells-brand
+  cancel-in-progress: false
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Generate and apply exact approved branding
+        run: |
+          python3 -m pip install Pillow
+          python3 scripts/apply_medtells_brand.py
+          for path in app/sw.js autism-hub/sw.js mobile-apps/sw.js practice360/sw.js autism-hub/assets/app.js mobile-apps/assets/app.js; do node --check "$path"; done
+          git diff --stat
+      - name: Commit website and PWA branding
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- '*.html' assets/medtells-* favicon.ico app/ autism-hub/ mobile-apps/ practice360/
+          if ! git diff --cached --quiet; then
+            git commit -m 'Publish approved MEDTells header, favicon and four app icons'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Request deployment and check public files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          for i in $(seq 1 30); do
+            ok=1
+            for path in "" healthcare/ greenbridge/ autism-family-support/ autism-family-support/donate/ master-admin/ app/ autism-hub/ mobile-apps/ practice360/; do
+              if ! curl -fsSL --max-time 15 "https://medtells.com/${path}?brand=v2&attempt=$i" -o /tmp/brand-page || ! grep -Fq '/assets/medtells-favicon-v2.png' /tmp/brand-page; then ok=0; break; fi
+            done
+            if [ "$ok" = 1 ]; then
+              for path in assets/medtells-approved-logo.webp assets/medtells-header-v2.png assets/medtells-favicon-v2.png favicon.ico app/manifest.webmanifest autism-hub/manifest.webmanifest mobile-apps/manifest.webmanifest practice360/manifest.webmanifest app/icon-brand-v2-192.png app/icon-brand-v2-512.png autism-hub/icon-brand-v2-192.png mobile-apps/icon-brand-v2-192.png practice360/icon-brand-v2-192.png; do
+                if ! curl -fsSL --max-time 15 "https://medtells.com/$path?brand=v2&attempt=$i" -o /tmp/brand-asset || ! cmp -s /tmp/brand-asset "$path"; then ok=0; break; fi
+              done
+            fi
+            if [ "$ok" = 1 ]; then echo 'PASS live branding pages, exact approved artwork, favicon and PWA icons'; exit 0; fi
+            sleep 8
+          done
+          exit 1
+      - name: Check visible desktop and mobile header
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {chromium} from 'playwright';
+          const b=await chromium.launch();
+          try{
+            for(const width of [1440,390]){
+              const p=await b.newPage({viewport:{width,height:900}});
+              for(const route of ['/','/app/','/autism-hub/','/mobile-apps/','/practice360/','/autism-family-support/donate/']){
+                await p.goto('https://medtells.com'+route+'?brand=v2');
+                const img=p.locator('.mt-brand-logo,.mt-brand-symbol').first();
+                await img.waitFor({state:'visible'});
+                assert.ok(await img.evaluate(x=>x.complete&&x.naturalWidth>0&&x.getBoundingClientRect().right<=innerWidth+1),route);
+              }
+              await p.close();
+            }
+            console.log('PASS visible approved logo on desktop and mobile layouts');
+          }finally{await b.close()}
+          JS
