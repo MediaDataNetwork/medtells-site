@@ -2,7 +2,7 @@ name: Publish and verify MEDTells marketing center
 on:
   push:
     branches: [main]
-    paths: ['healthcare-websites/**','practice360/**','autism-hub/**','autism/**','autism-tv/**','autism-family-support/**','mobile-apps/**','greenbridge/**','marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','payroll/**','security/**','healthcare/**','workflow/**','partners/**','master-admin/**','autism-360/**','index.html','assets/*.css','assets/medtells-assistant.js','assets/assistant-avatar.svg','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
+    paths: ['healthcare-websites/**','practice360/**','autism-hub/**','autism/**','autism-tv/**','autism-family-support/**','mobile-apps/**','greenbridge/**','marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','payroll/**','security/**','healthcare/**','workflow/**','partners/**','master-admin/**','autism-360/**','index.html','assets/*.css','assets/medtells-assistant.js','assets/solution-center.js','assets/assistant-avatar.svg','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,17 @@ jobs:
           set -eu
           gh api "repos/$GH_REPO/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
           gh api --method POST "repos/$GH_REPO/pages/builds" > /tmp/pages-request.json
+      - name: Verify public Solution Center
+        run: |
+          set -eu
+          for i in $(seq 1 30); do
+            if curl -fsSL --max-time 15 "https://medtells.com/?solution=${GITHUB_SHA}&attempt=$i" -o /tmp/solution-home.html && grep -Fq 'id="solution-center"' /tmp/solution-home.html && curl -fsSL --max-time 15 "https://medtells.com/assets/solution-center.js?release=${GITHUB_SHA}" -o /tmp/solution-center.js && cmp -s /tmp/solution-center.js assets/solution-center.js && curl -fsSL --max-time 15 "https://medtells.com/assets/solution-center.css?release=${GITHUB_SHA}" -o /tmp/solution-center.css && cmp -s /tmp/solution-center.css assets/solution-center.css; then
+              echo 'PASS public Solution Center'
+              exit 0
+            fi
+            sleep 8
+          done
+          exit 1
       - name: Verify healthcare website service and homepage card
         run: |
           set -eu
@@ -202,6 +213,25 @@ jobs:
             }
             await p.setViewportSize({width:1440,height:1000});
             await p.goto('https://medtells.com/?verify='+Date.now());
+            const sc=p.locator('#solution-center');
+            assert.equal(await sc.locator('.sc-card').count(),12);
+            assert.equal(await sc.locator('.sc-quick a').count(),4);
+            assert.equal(await p.locator('.sc-nav details').count(),5);
+            await p.locator('.sc-nav summary').filter({hasText:'Autism'}).click();
+            assert.ok(await p.locator('#autism-pwa-nav').isVisible());
+            await p.keyboard.press('Escape');
+            assert.equal(await p.locator('.sc-nav details[open]').count(),0);
+            await sc.locator('#sc-query').fill('dental office');
+            assert.ok(await sc.locator('.sc-result[href="/practice360/"]').isVisible());
+            assert.ok(await sc.locator('.sc-card[href="/healthcare-websites/"]').isVisible());
+            await sc.locator('#sc-query').fill('zz-no-result-12345');
+            assert.ok(await sc.locator('#sc-empty').isVisible());
+            await sc.locator('#sc-clear').click();
+            await sc.locator('[data-market="senior"]').click();
+            assert.ok(await sc.locator('.sc-result[href="/giganzo/"]').isVisible());
+            await sc.locator('#sc-clear').click();
+            assert.equal(await sc.locator('.sc-card:visible').count(),12);
+            console.log('PASS Solution Center categories, menus, local search and customer filters');
             const circles=p.locator('.hero-actions.hero-circles > a');
             assert.equal(await circles.count(),7);
             assert.equal(await circles.first().getAttribute('href'),'/marketing/');
@@ -326,6 +356,9 @@ jobs:
             const track=req=>requests.push(req.url());
             p.on('request',track);
             const ask=async q=>{await p.locator('#mt-chat-input').fill(q);await p.locator('#mt-chat-send').click()};
+            await ask('I own a dental office and need a website and mobile app for my patients.');
+            assert.equal(await p.locator('#mt-chat-answer a[href="/practice360/"]').count(),1);
+            assert.equal(await p.locator('#mt-chat-answer a[href="/healthcare-websites/"]').count(),1);
             await ask('What is rapid PayCard?');
             assert.match(await p.locator('#mt-chat-answer').innerText(),/workforce payments vendor/);
             await ask('How much does CorePlus security cost?');
@@ -346,7 +379,7 @@ jobs:
             assert.ok(mobileChat&&mobileChat.x>=0&&mobileChat.x+mobileChat.width<=391,'Assistant overflow on phone');
             console.log('PASS assistant desktop placement, mobile fit, source-restricted answers and local program request');
             await p.goto('https://medtells.com/?verify='+Date.now());
-            const payNav=p.locator('nav[aria-label="Main navigation"] a[href="/pay-invoice/"]');
+            const payNav=p.locator('.sc-quick a[href="/pay-invoice/"]');
             assert.equal(await payNav.innerText(),'Pay Your Invoice');
             await payNav.click();
             await p.waitForURL('**/pay-invoice/');
