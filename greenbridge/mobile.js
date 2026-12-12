@@ -32,16 +32,30 @@ document.querySelectorAll('.answers a').forEach((answer,index) => {
   });
 });
 
-// Reveal the promo only when the real media is available.
+// Reveal the hero commercial only when the real media is available.
 const promo = document.querySelector('#greenbridge-promo');
 if (promo) {
   const video = promo.querySelector('video');
   const play = promo.querySelector('button');
-  const reveal = () => { promo.hidden = false; };
+  const placeholder = promo.querySelector('.promo-placeholder');
+  const caption = promo.querySelector('figcaption');
+  const reveal = () => {
+    promo.hidden = false;
+    video.hidden = false;
+    if (placeholder) placeholder.hidden = true;
+    if (caption) caption.hidden = false;
+  };
+  const unavailable = () => {
+    if (!placeholder) { promo.hidden = true; return; }
+    video.hidden = true;
+    placeholder.hidden = false;
+    if (caption) caption.hidden = true;
+  };
   video.addEventListener('loadedmetadata', reveal);
-  video.addEventListener('error', () => { promo.hidden = true; });
-  video.querySelector('source').addEventListener('error', () => { promo.hidden = true; });
+  video.addEventListener('error', unavailable);
+  video.querySelector('source').addEventListener('error', unavailable);
   if (video.readyState >= 1) reveal();
+  else if (video.error) unavailable();
   play.addEventListener('click', async () => {
     try { if (video.paused) await video.play(); else video.pause(); }
     catch { video.focus(); }
