@@ -41,3 +41,16 @@
 @media(max-width:480px){.workspace-project-row{gap:7px;flex-wrap:wrap}.workspace-task-name{flex-basis:calc(100% - 60px)}.workspace-project-row .btn{font-size:12px}}
 
 :root{--primary:#067b82;--deep:#103a53;--mint:#e4f6f1;--line:#cde0e8;--text:#17384d;--shade:#536b78;background:#f7fbfd;color:#17384d}header.app-header{background:linear-gradient(125deg,#103a53,#067b82)}.brand-mark{background:#e4f6f1;color:#067b82}.brand small{color:#def6f3}.workspace-hero{background:linear-gradient(120deg,#dbeff9,#e4f6f1)!important;color:#17384d!important}.workspace-hero .workspace-intro h1,.workspace-hero .workspace-intro p,.workspace-hero .workspace-kicker{color:#17384d!important}.workspace-mascot{object-fit:cover!important;border-radius:24px!important;max-height:300px!important}.hub-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:24px}.hub-quick{display:flex;flex-direction:column;gap:8px;background:white;border:1px solid #cde0e8;padding:20px;border-radius:24px;color:#17384d;text-decoration:none;min-height:100px}.hub-quick:hover{background:#e4f6f1}.hub-quick>span{font-size:2rem}.card label{display:block;margin:12px 0}.card input[type=password],.card input[type=number]{display:block;padding:10px;margin:8px 0;max-width:100%}@media(max-width:650px){.hub-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Mobile APPS: benefit-first product cards and compact ecosystem information. */
+.mobile-app-benefit-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.mobile-app-benefit{min-height:0;gap:9px;padding:20px;min-width:0;overflow-wrap:anywhere}
+.mobile-app-benefit .pill{margin-top:auto}
+.app-benefit-list{padding-inline-start:20px;margin:4px 0 8px;line-height:1.5;color:var(--text);font-size:14px}
+.app-benefit-list li+li{margin-top:6px}
+.mobile-app-connected h2,.mobile-app-overview h2{margin:8px 0 10px;font-size:clamp(20px,2.7vw,28px)}
+.mobile-app-partners{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.mobile-app-partners>div{border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.mobile-app-partners h3{margin:0 0 6px}
+.mobile-app-fine{font-size:14px;color:var(--shade);line-height:1.5}
+@media(max-width:850px){.mobile-app-benefit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:570px){.mobile-app-benefit-grid,.mobile-app-partners{grid-template-columns:minmax(0,1fr)}.mobile-app-benefit{padding:16px}.mobile-app-connected{padding:16px}}
