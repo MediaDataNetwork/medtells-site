@@ -1,5 +1,5 @@
-const VERSION = "medtells-main-app-v1.1.4-mobile-app-label-brand-v2";
-const SHELL = ["/assets/medtells-brand-v2.css","/assets/medtells-header-v2.png","/assets/medtells-symbol-v2.png","/assets/medtells-favicon-v2.png","/app/icon-brand-v2-192.png","/app/icon-brand-v2-512.png","/app/icon-brand-v2-maskable.png","/assets/public-contact.css","/app/","/app/app.css","/app/app.js","/app/manifest.webmanifest","/app/icon-192.png","/app/icon-512.png","/assets/family-care.webp"];
+const VERSION = "medtells-main-app-v1.1.4-mobile-app-label-brand-v3";
+const SHELL = ["/assets/medtells-brand-v3.css","/assets/medtells-header-v3.png","/assets/medtells-symbol-v3.png","/assets/medtells-favicon-v3.png","/app/icon-brand-v3-192.png","/app/icon-brand-v3-512.png","/app/icon-brand-v3-maskable.png","/assets/public-contact.css","/app/","/app/app.css","/app/app.js","/app/manifest.webmanifest","/app/icon-192.png","/app/icon-512.png","/assets/family-care.webp"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(SHELL.map(url=>new Request(url,{cache:"reload"})))).then(() => self.skipWaiting()));

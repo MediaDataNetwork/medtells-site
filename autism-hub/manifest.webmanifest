@@ -9,19 +9,19 @@
   "theme_color": "#067b82",
   "icons": [
     {
-      "src": "/autism-hub/icon-brand-v2-192.png",
+      "src": "/autism-hub/icon-brand-v3-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/autism-hub/icon-brand-v2-512.png",
+      "src": "/autism-hub/icon-brand-v3-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/autism-hub/icon-brand-v2-maskable.png",
+      "src": "/autism-hub/icon-brand-v3-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

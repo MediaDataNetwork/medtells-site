@@ -22,9 +22,9 @@
 .watch-screen{background:#000;border:1px solid #365268;border-radius:16px;overflow:hidden;margin-bottom:20px;scroll-margin-top:100px}.watch-screen video{display:block;width:100%;aspect-ratio:16/9;max-height:65vh;background:#000}.watch-screen iframe{display:block;width:100%;height:760px;border:0;background:#08131e}.watch-meta{padding:18px 22px;background:#142434}.watch-meta h1{font-size:24px;margin:4px 0}.watch-meta p{color:#bdd0df;margin:6px 0}.watch-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}.watch-actions button{border:1px solid #648296;background:#173d4b;color:white;padding:9px 15px;border-radius:8px}.guideShow button{background:none;color:var(--accent);border:0;text-align:left;padding:4px 0;cursor:pointer}.channel[aria-pressed=true]{outline:2px solid var(--accent)}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}@media(max-width:700px){.watch-screen iframe{height:680px}.watch-meta{padding:14px}.watch-meta h1{font-size:20px}}
 .network-bar{display:flex;flex-wrap:wrap;justify-content:center;gap:1.5rem;padding:1rem;background:#10243b;font-weight:700}.network-bar a:last-child{color:#8ce8df}</style><link rel="stylesheet" href="/assets/globe-background.css">
 <link rel="stylesheet" href="/assets/public-contact.css">
-<link rel="icon" type="image/png" sizes="48x48" href="/assets/medtells-favicon-v2.png">
-<link rel="apple-touch-icon" href="/assets/medtells-apple-v2.png">
-<link rel="stylesheet" href="/assets/medtells-brand-v2.css">
+<link rel="stylesheet" href="/assets/medtells-brand-v3.css">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/medtells-favicon-v3.png">
+<link rel="apple-touch-icon" href="/assets/medtells-apple-v3.png">
 </head>
 <body><nav class="network-bar" aria-label="TV networks"><a href="/tv/">MEDTells TV</a><a href="/autism-tv/channel-3/">MEDTells Autism TV · 7 channels</a></nav><div class="app">
 <aside class="sidebar">
@@ -39,7 +39,7 @@
  </nav><p class="sidefoot">MEDTells TV<br>On demand · You choose what plays</p>
 </aside>
 <div class="main">
-<header class="toolbar"><strong><img class="mt-brand-symbol" src="/assets/medtells-symbol-v2.png" alt="" width="40" height="40"> MEDTells <em>TV</em></strong><label class="search">⌕ <input id="search" aria-label="Search MEDTells TV programming" type="search" placeholder="Search shows, commercials, news…"></label><div class="toolbarActions"><a class="topLink" href="https://medtells.com/">MEDTells Home</a><a class="topLink" href="https://mediadatanetwork.com/watch-mdn-tv/" target="_blank" rel="noopener">On-demand Player ↗</a><a class="topLink" href="#watch">Watch TV</a></div></header>
+<header class="toolbar"><strong><img class="mt-brand-symbol" src="/assets/medtells-symbol-v3.png" alt="" width="40" height="40"> MEDTells <em>TV</em></strong><label class="search">⌕ <input id="search" aria-label="Search MEDTells TV programming" type="search" placeholder="Search shows, commercials, news…"></label><div class="toolbarActions"><a class="topLink" href="https://medtells.com/">MEDTells Home</a><a class="topLink" href="https://mediadatanetwork.com/watch-mdn-tv/" target="_blank" rel="noopener">On-demand Player ↗</a><a class="topLink" href="#watch">Watch TV</a></div></header>
 <main class="content" id="home">
 <div class="pills" aria-label="Explore network"><button class="pill active" data-nav="home">Featured</button><button class="pill" data-nav="shows">TV Shows</button><button class="pill" data-nav="guide">TV Guide</button><button class="pill" data-channel="news">News</button><button class="pill" data-channel="ai">AI Platforms</button><button class="pill" data-filter="commercials">Commercials</button><button class="pill" data-channel="autism">Autism TV</button></div>
 <section id="watch" class="watch-screen" aria-label="Television player"><div id="screen"></div><div class="watch-meta"><span id="watch-mode" class="eyebrow">ON DEMAND</span><h1 id="watch-title">MEDTells TV · Featured program</h1><p id="watch-description">Choose Play to begin.</p><p id="watch-status" role="status">Choose a program below.</p><div class="watch-actions"><button id="next-program">Next program ▷</button><label><input type="checkbox" id="auto-next" checked> Play next automatically</label><button data-channel="station">YouTube station</button><button data-nav="guide">TV Guide</button></div></div></section>

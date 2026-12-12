@@ -9,19 +9,19 @@
   "background_color": "#f3f8fa",
   "icons": [
     {
-      "src": "/practice360/icon-brand-v2-192.png",
+      "src": "/practice360/icon-brand-v3-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/practice360/icon-brand-v2-512.png",
+      "src": "/practice360/icon-brand-v3-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/practice360/icon-brand-v2-maskable.png",
+      "src": "/practice360/icon-brand-v3-maskable.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

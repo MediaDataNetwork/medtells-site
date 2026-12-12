@@ -1,0 +1,5 @@
+/* Approved MEDTells visual identity */
+a.brand:has(> .mt-brand-logo),a.brand:has(> .mt-brand-symbol){display:inline-flex;align-items:center;gap:8px;flex-shrink:0;text-decoration:none}
+img.mt-brand-logo{display:block!important;width:148px!important;height:auto!important;max-width:100%;max-height:52px;object-fit:contain;background:transparent!important;border-radius:5px;flex:none}
+img.mt-brand-symbol{display:inline-block!important;width:40px!important;height:40px!important;object-fit:contain;background:transparent!important;border-radius:7px;flex:none;vertical-align:middle}
+@media(max-width:420px){img.mt-brand-logo{width:120px!important;max-height:44px}img.mt-brand-symbol{width:34px!important;height:34px!important}}
