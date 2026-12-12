@@ -1,0 +1,53 @@
+name: Normalize public Mobile APP terminology
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/normalize_mobile_app_labels.py','.github/workflows/mobile-app-labels.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: mobile-app-labels
+  cancel-in-progress: false
+jobs:
+  normalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Update and validate public website wording
+        run: |
+          python3 scripts/normalize_mobile_app_labels.py
+          python3 scripts/audit_site.py
+          git diff --stat
+      - name: Commit public labels
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          if ! git diff --cached --quiet; then
+            git commit -m 'Standardize public Mobile APP (PWA) terminology throughout MEDTells'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Request publication and verify public labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          for i in $(seq 1 25); do
+            good=1
+            for path in "" autism/ autism-tv/channel-3/ autism-hub/assets/app.js practice360/ healthcare-websites/ mobile-solutions/ shop/; do
+              if ! curl -fsSL --max-time 15 "https://medtells.com/${path}?release=mobile-app-label&attempt=$i" -o /tmp/mobile-app-label-check || ! grep -Fq 'Mobile APP (PWA)' /tmp/mobile-app-label-check; then good=0; break; fi
+            done
+            if [ "$good" = 1 ]; then echo 'PASS public Mobile APP (PWA) wording'; exit 0; fi
+            sleep 8
+          done
+          exit 1
