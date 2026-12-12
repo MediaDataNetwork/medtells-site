@@ -22,10 +22,13 @@ nav{gap:34px}nav a{font-size:15px;color:var(--navy)}
 .hero{background:radial-gradient(ellipse at 95% 90%,#c2fcd8,transparent 53%),linear-gradient(105deg,#f3fff8,#dcf9f9);overflow:hidden}
 .split,.cards,.steps,.finder,.faq{display:grid;align-items:center;grid-template-columns:1fr 1fr;gap:6%}
 .hero .split{padding-block:54px;grid-template-columns:1fr 1.08fr;gap:1%}
-.phone,.family{width:100%;height:auto;display:block}
+.family{width:100%;height:auto;display:block}
 .label{font-size:13px;font-weight:850;letter-spacing:1.6px;text-transform:uppercase;color:var(--teal);margin:0 0 15px}
-.hero .label{display:inline-flex;align-items:center;gap:10px;font-size:16px;letter-spacing:.1px;text-transform:none}
-i{display:inline-block;background:#00a973;width:11px;height:11px;border-radius:100%;box-shadow:0 0 0 5px #c6f5db;margin-left:5px}
+.hero .label{font-size:clamp(22px,2.1vw,30px);letter-spacing:-.04em;text-transform:none;color:#006641}
+.mascot{position:relative;isolation:isolate;display:grid;place-items:center;width:min(92%,425px);aspect-ratio:1;margin:auto;border-radius:50%;background:linear-gradient(145deg,#fffde2,#cff985);box-shadow:0 0 0 12px #ffffff73}
+.mascot:before,.mascot:after{content:"";position:absolute;inset:-6%;border:2px dashed #24997866;border-radius:50%;z-index:-1}
+.mascot:after{inset:42% -15%;border:3px solid #fff;transform:rotate(-24deg)}
+.phone{display:block;width:62%;max-width:250px;height:auto;filter:drop-shadow(0 13px 8px #08473429)}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{line-height:1.04;letter-spacing:-.05em;font-weight:850;text-wrap:balance}
 h1{font-size:clamp(52px,5.5vw,80px);line-height:.99;letter-spacing:-.062em}
@@ -105,7 +108,10 @@ nav{gap:15px}.ribbon .wrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bar{flex-wrap:wrap;gap:10px;padding:12px 0}nav{order:3;width:100%;gap:8px;justify-content:space-between}nav a{font-size:13px}
 .split,.hero .split,.cards,.steps,.finder,.faq{grid-template-columns:1fr;gap:28px}
 .hero .split{padding:36px 0 8px;gap:12px}.hero h1{font-size:clamp(49px,11vw,65px)}
-.phone{max-width:425px;margin:auto}.intro{font-size:17px;margin:16px 0}
+.hero .split{position:relative;padding-bottom:35px}
+.hero .label{display:flex;align-items:center;max-width:65%;min-height:110px;line-height:1.05;font-size:clamp(24px,5vw,32px)}
+.mascot{position:absolute;width:min(30%,116px);top:32px;right:3%}
+.phone{width:70%}.intro{font-size:17px;margin:16px 0}
 .pad{padding-block:48px}.plan{padding:25px}.plan h3{font-size:38px}
 .price{display:flex}.price strong{font-size:38px}.difference{min-height:0}.use,ul{font-size:16px}
 .finder{padding:24px;gap:14px}.answers a{padding:13px;font-size:15px}
