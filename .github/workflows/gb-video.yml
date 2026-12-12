@@ -1,0 +1,52 @@
+name: Verify the GreenBridge commercial
+on:
+  push:
+    branches: [greenbridge-video-dec12]
+    paths: ['.github/workflows/gb-video.yml']
+permissions:
+  contents: write
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Reassemble and verify exact web video on preview branch
+        run: |
+          cat movie-parts/*.bin > greenbridge/greenbridge-60s.mp4
+          echo "8fd02908310de7bc48ff4f04fcfa0d3431d5e60b2727fa3a8cf5a410a7d2ae4d  greenbridge/greenbridge-60s.mp4" | sha256sum -c -
+          git add greenbridge/greenbridge-60s.mp4
+          git rm -r movie-parts
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Assemble verified web MP4 on GreenBridge preview'
+          git push origin HEAD:greenbridge-video-dec12
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check user-initiated playback at desktop and mobile sizes
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.51.1
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import {chromium,devices} from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({channel:'chrome'});
+          for(const device of ['Desktop Chrome','Pixel 7','iPhone 13']){
+            const p=await browser.newPage({...devices[device],reducedMotion:'reduce'});
+            await p.goto('http://127.0.0.1:8765/greenbridge/');
+            assert.ok(await p.evaluate(()=>document.querySelector('video').paused && document.documentElement.scrollWidth<=innerWidth));
+            await p.click('#watch');
+            await p.waitForFunction(()=>document.querySelector('video').currentTime>0.45);
+            assert.ok(await p.evaluate(()=>{
+              const v=document.querySelector('video'),r=v.getBoundingClientRect();
+              return !v.muted && v.controls && v.duration>59 && v.duration<61 && v.videoWidth===1280 && r.left>=0 && r.right<=innerWidth;
+            }));
+            assert.equal(await p.locator('#film .btn').getAttribute('href'),'https://perchmobile.app/plans?ref=GB1');
+            await p.click('#film .close');
+            await p.waitForFunction(()=> document.querySelector('video').paused);
+            await p.locator('.select').first().click();
+            assert.ok(await p.locator('#choice').isVisible());
+            await p.close();
+            console.log('PASS play, pause, referral and plan dialog',device);
+          }
+          await browser.close();
+          JS
