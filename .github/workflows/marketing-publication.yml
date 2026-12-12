@@ -2,7 +2,7 @@ name: Publish and verify MEDTells marketing center
 on:
   push:
     branches: [main]
-    paths: ['practice360/**','autism-hub/**','autism/**','mobile-apps/**','greenbridge/**','marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','payroll/**','security/**','healthcare/**','workflow/**','partners/**','master-admin/**','autism-360/**','index.html','assets/*.css','assets/medtells-assistant.js','assets/assistant-avatar.svg','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
+    paths: ['healthcare-websites/**','practice360/**','autism-hub/**','autism/**','mobile-apps/**','greenbridge/**','marketing/**','mobile-solutions/**','financial-solutions/**','pay-invoice/**','shop/**','payroll/**','security/**','healthcare/**','workflow/**','partners/**','master-admin/**','autism-360/**','index.html','assets/*.css','assets/medtells-assistant.js','assets/assistant-avatar.svg','app/app.css','mobile-solutions/*.css','pay-invoice/*.css','training/*.css','.github/workflows/marketing-publication.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,17 @@ jobs:
           set -eu
           gh api "repos/$GH_REPO/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
           gh api --method POST "repos/$GH_REPO/pages/builds" > /tmp/pages-request.json
+      - name: Verify healthcare website service and homepage card
+        run: |
+          set -eu
+          for i in $(seq 1 30); do
+            if curl -fsSL --max-time 15 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/digital-practice-home.html && grep -Fq 'id="mt-digital-practice"' /tmp/digital-practice-home.html && curl -fsSL --max-time 15 "https://medtells.com/healthcare-websites/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/digital-practice-web.html && cmp -s /tmp/digital-practice-web.html healthcare-websites/index.html && curl -fsSL --max-time 15 "https://medtells.com/assets/saas-refinement.css?release=${GITHUB_SHA}&attempt=$i" -o /tmp/digital-practice.css && cmp -s /tmp/digital-practice.css assets/saas-refinement.css; then
+              echo 'PASS third digital practice card and healthcare website service'
+              exit 0
+            fi
+            sleep 8
+          done
+          exit 1
       - name: Verify public Practice360 PWA release
         run: |
           set -eu

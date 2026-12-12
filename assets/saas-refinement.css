@@ -74,3 +74,11 @@ box-sizing:border-box}}
 .medtells-sales-pathways .mt-sales-grid article>.mt-actions a{display:flex;align-items:center;justify-content:center;flex:1 1 160px;text-align:center;box-sizing:border-box}
 @media(min-width:651px){.medtells-sales-pathways .mt-sales-grid article>h3{min-height:2.6em;display:flex;align-items:center;margin:10px 0 16px}}
 @media(max-width:650px){.medtells-sales-pathways .mt-sales-grid article>.mt-actions a{flex:1 1 100%}}
+
+/* Equal-size business opportunity cards; keep the existing palette and buttons. */
+.medtells-sales-pathways .mt-shell{max-width:1440px}
+.medtells-sales-pathways .mt-sales-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.medtells-sales-pathways .mt-sales-grid article{height:100%;padding:clamp(22px,2.4vw,36px)}
+.medtells-sales-pathways .mt-sales-grid article>.mt-actions a{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+@media(max-width:1000px){.medtells-sales-pathways .mt-sales-grid{grid-template-columns:1fr}.medtells-sales-pathways .mt-shell{max-width:760px}.medtells-sales-pathways .mt-sales-grid article{height:auto}}
+@media(max-width:480px){.medtells-sales-pathways .mt-sales-grid article>.mt-actions a{flex:1 1 100%}}
