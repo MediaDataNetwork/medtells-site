@@ -1,0 +1,12 @@
+/* PWAMobile accessibility preferences - optional user controls */
+.pwa-a11y-launch{position:fixed;right:16px;bottom:16px;z-index:99999;background:#174f32;color:#fff;border:3px solid #fff;box-shadow:0 3px 16px #0005;border-radius:100px;padding:12px 18px;font:700 16px/1.3 system-ui;cursor:pointer}
+.pwa-a11y-panel{position:fixed;right:16px;bottom:78px;z-index:99999;background:#fff;color:#183d29;border:2px solid #1c5736;border-radius:14px;width:min(340px,calc(100vw - 32px));padding:18px;box-shadow:0 5px 28px #0005;font:16px/1.5 system-ui}
+.pwa-a11y-panel[hidden]{display:none!important}.pwa-a11y-panel h2{font:700 21px/1.25 system-ui;margin:0 0 12px;color:#173c2b}.pwa-a11y-panel label{display:block;margin:10px 0}.pwa-a11y-panel input{width:22px;height:22px;vertical-align:middle;margin-right:8px}.pwa-a11y-panel a{color:#10592e;text-decoration:underline}.pwa-a11y-panel button{min-height:44px;margin:5px 5px 0 0;cursor:pointer}
+.pwa-a11y-launch:focus-visible,.pwa-a11y-panel :focus-visible{outline:3px solid #f5ac24;outline-offset:3px}
+html.pwa-a11y-large{font-size:125%!important}html.pwa-a11y-large body{font-size:1.15em!important}
+html.pwa-a11y-contrast body,html.pwa-a11y-contrast main,html.pwa-a11y-contrast section,html.pwa-a11y-contrast article,html.pwa-a11y-contrast header,html.pwa-a11y-contrast footer,html.pwa-a11y-contrast nav{background-color:#000!important;color:#fff!important;background-image:none!important}
+html.pwa-a11y-contrast body a,html.pwa-a11y-contrast main a,html.pwa-a11y-contrast footer a{color:#ffe66d!important;text-decoration:underline!important}
+html.pwa-a11y-contrast h1,html.pwa-a11y-contrast h2,html.pwa-a11y-contrast h3,html.pwa-a11y-contrast p,html.pwa-a11y-contrast span,html.pwa-a11y-contrast small{color:#fff!important}
+html.pwa-a11y-reduce *,html.pwa-a11y-reduce *::before,html.pwa-a11y-reduce *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media(max-width:500px){.pwa-a11y-launch{right:8px;bottom:8px;font-size:14px;padding:10px 12px}.pwa-a11y-panel{right:8px;bottom:64px;max-height:70vh;overflow:auto}}
