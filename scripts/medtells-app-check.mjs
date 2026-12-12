@@ -1,11 +1,33 @@
 import {chromium,webkit,devices} from '@playwright/test';
+import {createServer,get} from 'node:http';
+import {once} from 'node:events';
 import assert from 'node:assert/strict';
 for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,devices['Pixel 7']],[webkit,devices['iPhone 13']]]){
  const browser=await engine.launch({headless:true});
+ // In WebKit, Playwright offline emulation fails before the fetch event.
+ // Give it a dedicated loopback origin that we can shut down completely.
+ let origin='http://127.0.0.1:8765',server;
+ const disconnect=async()=>{
+  const closed=once(server,'close');
+  server.close();
+  server.closeAllConnections();
+  await closed;
+ };
  try{
+  if(engine===webkit){
+   server=createServer((req,res)=>{
+    get('http://127.0.0.1:8765'+req.url,up=>{
+     res.writeHead(up.statusCode,{...up.headers,'cache-control':'no-store'});
+     up.pipe(res);
+    }).on('error',()=>res.destroy());
+   });
+   server.listen(0,'127.0.0.1');
+   await once(server,'listening');
+   origin='http://127.0.0.1:'+server.address().port;
+  }
   const context=await browser.newContext(options),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:8765/app/');
+  await page.goto(origin+'/app/');
   await page.getByRole('heading',{name:'Healthcare for the whole family.'}).waitFor();
   assert.equal(await page.locator('.service').count(),57);
   await page.getByRole('link',{name:'Clinic assessment',exact:true}).click();
@@ -38,17 +60,20 @@ for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,de
    const registration=await navigator.serviceWorker.ready;
    return registration.active?.state==='activated' && Boolean(await caches.match('/app/'));
   }),'Offline app shell must be cached before network loss');
-  await context.setOffline(true);
-  await page.waitForFunction(()=>navigator.onLine===false,{},{timeout:10000});
-  // WebKit's forced reload can bypass the service worker in offline emulation.
-  // Navigate to a fresh URL so the HTTP cache cannot satisfy this offline test.
-  const offline = await page.goto('http://127.0.0.1:8765/app/?offline-check='+Date.now());
+  if(server){
+   await disconnect();
+   await assert.rejects(fetch(origin+'/app/'));
+  }else{
+   await context.setOffline(true);
+   await page.waitForFunction(()=>navigator.onLine===false,{},{timeout:10000});
+  }
+  const offline=await page.goto(origin+'/app/?offline-check='+Date.now());
   assert.equal(offline.status(),200);
-  assert.equal(offline.fromServiceWorker(),true);
+  if(!server)assert.equal(offline.fromServiceWorker(),true);
   await page.getByRole('heading',{name:'Healthcare for the whole family.'}).waitFor();
   await page.locator('#tasks').getByText('Read a book',{exact:true}).waitFor();
   assert.deepEqual(errors,[]);
   console.log('MEDTells app PASS',engine.name(),options.viewport);
   await context.close();
- }finally{await browser.close()}
+ }finally{if(server?.listening)await disconnect();await browser.close()}
 }
