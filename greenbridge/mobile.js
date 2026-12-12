@@ -31,3 +31,22 @@ document.querySelectorAll('.answers a').forEach((answer,index) => {
     plans[index].querySelector('.select').focus({preventScroll:true});
   });
 });
+
+// Reveal the promo only when the real media is available.
+const promo = document.querySelector('#greenbridge-promo');
+if (promo) {
+  const video = promo.querySelector('video');
+  const play = promo.querySelector('button');
+  const reveal = () => { promo.hidden = false; };
+  video.addEventListener('loadedmetadata', reveal);
+  video.addEventListener('error', () => { promo.hidden = true; });
+  video.querySelector('source').addEventListener('error', () => { promo.hidden = true; });
+  if (video.readyState >= 1) reveal();
+  play.addEventListener('click', async () => {
+    try { if (video.paused) await video.play(); else video.pause(); }
+    catch { video.focus(); }
+  });
+  video.addEventListener('play', () => { play.textContent = 'Pause video'; });
+  video.addEventListener('pause', () => { play.textContent = '▶ Play video'; });
+  video.addEventListener('ended', () => { play.textContent = '▶ Play video'; });
+}
