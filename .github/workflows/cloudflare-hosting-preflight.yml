@@ -105,3 +105,41 @@ jobs:
         run: |
           echo 'Static preflight only. Do not publish this package until both original MP4 routes are backed by authorized media storage with HTTP Range support and verified playback.'
           echo 'A successful preflight is not production launch approval.'
+      - name: Test media playback handler and prepare Pages configuration
+        run: |
+          set -eu
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import worker from './scripts/cloudflare-media-worker.mjs';
+          const data=new TextEncoder().encode('0123456789');
+          const key='autism-tv/channel-3/studio-editions/special.mp4';
+          const meta={size:data.length,httpEtag:'"test"',etag:'test'};
+          const env={ASSETS:{fetch:()=>new Response('static')},AUTISM_MEDIA:{
+            head:async k=>k===key?meta:null,
+            get:async(k,o)=>({body:o.range?data.slice(o.range.offset,o.range.offset+o.range.length):data})
+          }};
+          const get=(path,options)=>worker.fetch(new Request('https://test.example/'+path,options),env);
+          assert.equal(await (await get('index.html')).text(),'static');
+          let r=await get(key);assert.equal(r.status,200);assert.equal(await r.text(),'0123456789');
+          r=await get(key,{method:'HEAD'});assert.equal(r.headers.get('Content-Length'),'10');assert.equal(await r.text(),'');
+          for(const [range,expected,body] of [['bytes=2-4','bytes 2-4/10','234'],['bytes=7-','bytes 7-9/10','789'],['bytes=-3','bytes 7-9/10','789']]){
+            r=await get(key,{headers:{Range:range}});assert.equal(r.status,206);assert.equal(r.headers.get('Content-Range'),expected);assert.equal(await r.text(),body);
+          }
+          r=await get(key,{headers:{Range:'bytes=10-'}});assert.equal(r.status,416);
+          r=await get(key,{headers:{Range:'bytes=0-1,4-5'}});assert.equal(r.status,416);
+          r=await get(key,{method:'POST'});assert.equal(r.status,405);
+          assert.equal(await (await get('autism-tv/channel-3/studio-editions/special_no_intro.mp4')).status,404);
+          console.log('PASS media route allowlist, complete playback, HEAD, byte ranges, invalid ranges, and missing media');
+          JS
+          cp scripts/cloudflare-media-worker.mjs _site/_worker.js
+          cat > _site/_routes.json <<'JSON'
+          {"version":1,"include":["/autism-tv/channel-3/studio-editions/special.mp4","/autism-tv/channel-3/studio-editions/special_no_intro.mp4"],"exclude":[]}
+          JSON
+          cat > wrangler.json <<'JSON'
+          {"name":"medtells-migration-preview","pages_build_output_dir":"./_site","compatibility_date":"2026-12-13","r2_buckets":[{"binding":"AUTISM_MEDIA","bucket_name":"medtells-migration-media"}]}
+          JSON
+          echo 'PASS isolated Pages configuration prepared; no account changes or media uploads made.'
+      - name: Report remaining deployment authorization
+        run: |
+          echo 'Provision a dedicated Pages preview project and private R2 bucket only after account authorization and billing review.'
+          echo 'The prepared handler preserves the two existing MP4 URLs; real R2 range and playback checks are required before DNS cutover.'
