@@ -84,6 +84,28 @@ jobs:
           done
           echo '::error::Autism 360 PWA live release not confirmed'
           exit 1
+      - name: Diagnose Autism 360 publication mismatch
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          echo "Expected release: $GITHUB_SHA"
+          gh api "repos/$GH_REPO/pages/builds/latest" --jq '{status,commit,error,updated_at}' || true
+          for path in autism-hub/assets/app.js autism-hub/sw.js autism-hub/index.html autism-hub/everyday/index.html autism-hub/resources/index.html; do
+            url="$path"
+            case "$path" in */index.html) url="${path%index.html}";; esac
+            echo "Checking $url"
+            rm -f /tmp/a360-response /tmp/a360-headers
+            curl -sSL --max-time 15 -H 'Cache-Control: no-cache' -D /tmp/a360-headers -o /tmp/a360-response -w 'HTTP %{http_code}; effective URL %{url_effective}\n' "https://medtells.com/$url?diagnostic=$GITHUB_SHA" || true
+            if [ -f /tmp/a360-headers ]; then grep -Ei '^(HTTP/|content-type:|cache-control:|age:|etag:|last-modified:|cf-cache-status:|server:|x-cache:)' /tmp/a360-headers || true; fi
+            sha256sum "$path"
+            if [ -f /tmp/a360-response ]; then
+              sha256sum /tmp/a360-response
+              if cmp -s "$path" /tmp/a360-response; then echo 'Exact match'; else echo 'CONTENT MISMATCH'; fi
+              if [ "$path" = autism-hub/assets/app.js ]; then grep -Fq "if(location.hash==='#installPwa')installHelp();" /tmp/a360-response && echo 'Install fix present' || echo 'Install fix absent'; fi
+            fi
+          done
       - name: Verify public Mobile APPS release
         run: |
           set -eu
