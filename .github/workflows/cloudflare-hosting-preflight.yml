@@ -48,16 +48,33 @@ jobs:
           (media/'manifest.json').write_text(json.dumps(manifest,indent=2))
           print('Static package preparation complete. Original video quality and paths retained in media migration manifest.')
           PY
-      - name: Check whether deployment credentials are configured
+      - name: Verify Cloudflare Pages and R2 read access
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
-            echo 'Cloudflare credential entries exist; Pages scope and authorization remain unverified.'
-          else
-            echo 'Cloudflare credential entries missing; account authorization required.'
-          fi
+          python3 - <<'PY'
+          import os,re,requests
+          account=os.environ['CF_ACCOUNT']
+          token=os.environ['CF_TOKEN']
+          if not token or not re.fullmatch('[a-fA-F0-9]{32}',account):
+              raise SystemExit('Missing or invalid credentials')
+          failed=False
+          for label,path,key,target in [('Pages','pages/projects',None,'medtells-migration-preview'),('R2','r2/buckets','buckets','medtells-migration-media')]:
+              try:
+                  r=requests.get(f'https://api.cloudflare.com/client/v4/accounts/{account}/{path}',headers={'Authorization':'Bearer '+token},timeout=20,allow_redirects=False)
+                  data=r.json()
+                  if r.status_code!=200 or not data.get('success'):
+                      print(label,'HTTP',r.status_code,'error codes',[e.get('code') for e in data.get('errors',[])])
+                      failed=True
+                      continue
+                  rows=data['result'] if not key else data['result'][key]
+                  print(label,'read authorized.',target,'found' if any(x['name']==target for x in rows) else 'not listed on first page')
+              except Exception:
+                  print(label,'request or response failed')
+                  failed=True
+          raise SystemExit(int(failed))
+          PY
       - name: Audit static build for Cloudflare compatibility
         shell: bash
         run: |
