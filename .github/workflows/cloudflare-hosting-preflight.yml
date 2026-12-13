@@ -24,6 +24,7 @@ jobs:
       - name: Prepare isolated hosting output
         run: |
           set -eu
+          sudo chown -R "$(id -u):$(id -g)" _site
           rm -rf _site/backend _site/scripts _site/tests
           command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
           python3 - <<'PY'
