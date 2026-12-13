@@ -323,7 +323,7 @@ jobs:
             for(const id of ['wifi-home','wifi-business','wifi-crowds']){
               const card=p.locator('#'+id);
               assert.equal(await card.count(),1);
-              assert.match(await card.locator('.wifi-actions .primary').getAttribute('href'),/^mailto:contact@medtells\.com\?subject=/);
+              assert.match(await card.locator('.wifi-actions .primary').getAttribute('href'),/^mailto:team@medtells\.com\?subject=/);
               const bounds=await card.boundingBox();
               assert.ok(bounds&&bounds.x>=0&&bounds.x+bounds.width<=391,'WiFi card overflow '+id);
             }
