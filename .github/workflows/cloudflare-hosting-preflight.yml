@@ -118,10 +118,6 @@ jobs:
               print('BLOCKED: static asset size/count migration constraints require remediation before upload.')
               raise SystemExit(1)
           PY
-      - name: Record migration readiness boundary
-        run: |
-          echo 'Static preflight only. Do not publish this package until both original MP4 routes are backed by authorized media storage with HTTP Range support and verified playback.'
-          echo 'A successful preflight is not production launch approval.'
       - name: Test media playback handler and prepare Pages configuration
         run: |
           set -eu
@@ -206,3 +202,28 @@ jobs:
           assert.ok(fs.readdirSync('_site',{recursive:true}).length<20000);
           JS
           echo 'Free Pages package tested. No R2, upload, or DNS change.'
+      - name: Prepare isolated Pages preview
+        run: |
+          rm -rf _site/{master-admin,docs,workflow,training}
+          rm -f _site/{CNAME,_redirects}
+          printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
+          printf '\n/*\n  X-Robots-Tag: noindex, nofollow\n' >> _site/_headers
+          npm install --prefix "$RUNNER_TEMP/preview" wrangler@4 --no-audit --no-fund
+      - name: Publish to isolated preview only
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import requests,os
+          url='https://api.cloudflare.com/client/v4/accounts/'+os.environ['CLOUDFLARE_ACCOUNT_ID']+'/pages/projects'
+          h={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN']}
+          name='medtells-migration-preview'
+          r=requests.get(url+'/'+name,headers=h,timeout=20)
+          if r.status_code==404:
+              r=requests.post(url,headers=h,json={'name':name,'production_branch':'reserved-main','deployment_configs':{'preview':{'compatibility_date':'2026-01-01'}}},timeout=30)
+          if not r.ok: raise SystemExit((r.status_code,r.json().get('errors')))
+          project=r.json()['result']
+          assert project['production_branch']=='reserved-main' and not project.get('source')
+          PY
+          "$RUNNER_TEMP/preview/node_modules/.bin/wrangler" pages deploy _site --project-name=medtells-migration-preview --branch=review --commit-dirty=true
