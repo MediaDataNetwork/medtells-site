@@ -32,13 +32,18 @@ for(const path of ['/api/autism-v2/state','/autism-hub/?data=private','/autism-f
 const app=read('assets/app.js');
 assert.doesNotMatch(app,/\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|\.share\(|sms:|document\.cookie/);
 const root={}, store={}, listeners={};
-const localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]};
+let failSave=false;
+const localStorage=Object.defineProperties(store,{
+ getItem:{value:k=>store[k]??null},
+ setItem:{value:(k,v)=>{if(failSave)throw Error('quota');store[k]=v;}},
+ removeItem:{value:k=>delete store[k]}
+});
 const document={getElementById:id=>id==='root'?root:null,addEventListener:(type,handler)=>(listeners[type]??=[]).push(handler),querySelector:()=>null,documentElement:{classList:{toggle(){}}}};
 const fake={document,crypto,TextEncoder,TextDecoder,URL,localStorage,location:{pathname:'/autism-hub/',origin,protocol:'https:'},navigator:{userAgent:'Desktop',onLine:true},matchMedia:()=>({matches:false}),setTimeout,clearTimeout,clearInterval,addEventListener(){},console};
 fake.window=fake;
 const env=vm.createContext(fake);
 for(const name of ['catalog','parents'])vm.runInContext(read('assets/'+name+'.js'),env);
-const hook='window.testAPI={render,write,read,seal,unseal,derive,planPanel,cardPanel,phone,mode,forget,lockPhone,queue:()=>queue};';
+const hook='window.testAPI={render,write,read,seal,unseal,derive,planPanel,cardPanel,phone,mode,forget,lockPhone,migrateLegacy,queue:()=>queue};';
 vm.runInContext(app.replace(/\}\)\(\);\s*$/,hook+'})();'),env);
 const api=fake.testAPI;
 const pages=[...cache.keys()].filter(x=>x.endsWith('/')&&!x.endsWith('/classroom/'));
@@ -98,4 +103,42 @@ assert.equal(api.read('support')[1],2);
 fake.confirm=()=>true;
 for(const cb of listeners.click){if(cb.toString().includes("==='clearData'"))cb({target:{id:'clearData'}})}
 assert.equal(api.read('support'),null);assert.equal(store.medtells_autism_private_v2,undefined);
+// Synthetic v1 records: no automatic deletion, explicit consent, conflicts, malformed
+// originals, write failure, verified migration, lock/reload and decryption.
+const prefix='medtells_autism_hub_v1_', older=prefix+'projects_daily';
+const olderValue=JSON.stringify([{title:'OLDER SYNTHETIC TASK',done:false}]);
+store[older]=olderValue;
+store[prefix+'visual_routine']=JSON.stringify([1,3]);
+store[prefix+'malformed']='not JSON';
+store['unrelated-key']='untouched';
+fake.navigator.userAgent='Desktop';
+form.elements.repeat={value:pass};form.elements.pass.value=pass;
+await submit();
+assert.match(api.mode(),/Encrypted/);
+assert.equal(store[older],olderValue);
+api.write('projects_daily',[{title:'NEWER SYNTHETIC TASK',done:true}]);await api.queue();
+const protect=listeners.click.find(cb=>cb.toString().includes("==='protectLegacy'"));
+fake.confirm=()=>false;protect({target:{id:'protectLegacy'}});
+assert.equal(store[older],olderValue);
+failSave=true;
+assert.equal(await api.migrateLegacy(),false);
+assert.equal(store[older],olderValue);
+assert.equal(store[prefix+'malformed'],'not JSON');
+failSave=false;
+assert.equal(await api.migrateLegacy(),true);
+assert.equal(Object.keys(store).filter(k=>k.startsWith(prefix)).length,0);
+assert.equal(store['unrelated-key'],'untouched');
+assert.equal(api.read('projects_daily')[0].title,'NEWER SYNTHETIC TASK');
+assert.equal(api.read('visual_routine')[1],3);
+assert.equal(api.read('legacy_archive_v1').find(x=>x.key==='projects_daily').raw,olderValue);
+assert.equal(api.read('legacy_archive_v1').find(x=>x.key==='malformed').raw,'not JSON');
+assert.ok(!JSON.stringify(store).includes('OLDER SYNTHETIC TASK'));
+api.lockPhone();
+assert.equal(api.read('legacy_archive_v1'),null);
+delete form.elements.repeat;await submit();
+assert.equal(api.read('legacy_archive_v1').length,2);
+// Repeat migration is safe if a stale tab recreates an original.
+store[older]=olderValue;assert.equal(await api.migrateLegacy(),true);
+assert.equal(api.read('legacy_archive_v1').length,2);
+console.log('PASS consent gate, desktop legacy migration, conflict archive, quota failure, verified readback, unlock, retry and unrelated key isolation');
 console.log('PASS',pages.length,'routes,',cache.size,'offline resources, donation isolation, games, temporary storage, encrypted save/lock/wrong passphrase/unlock/erase');
