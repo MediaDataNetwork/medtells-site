@@ -21,6 +21,50 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Prepare isolated hosting output
+        run: |
+          set -eu
+          rm -rf _site/backend _site/scripts _site/tests
+          command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess, json
+          root=Path('_site')
+          cap=25*1024*1024
+          for rel in ['autism-tv/channel-3/studio-editions/special.mp4','autism-tv/channel-3/studio-editions/special_no_intro.mp4']:
+              p=root/rel
+              if p.stat().st_size<=cap: continue
+              def probe(path):
+                  return json.loads(subprocess.check_output(['ffprobe','-v','error','-show_format','-show_streams','-of','json',str(path)]))
+              info=probe(p)
+              duration=float(info['format']['duration'])
+              assert duration>0
+              audio=any(s['codec_type']=='audio' for s in info['streams'])
+              audio_kbps=64 if audio else 0
+              video_kbps=int((23*1024*1024*8/duration)/1000)-audio_kbps
+              assert video_kbps>=100, 'File requires external media hosting to preserve usable quality'
+              tmp=p.with_suffix('.hosting-copy.mp4')
+              log='/tmp/medtells-encode'
+              common=['ffmpeg','-nostdin','-v','error','-y','-i',str(p),'-map','0:v:0','-c:v','libx264','-preset','fast','-pix_fmt','yuv420p','-vf','scale=min(1280\\,iw):-2','-b:v',f'{video_kbps}k','-passlogfile',log]
+              subprocess.run(common+['-pass','1','-an','-f','null','/dev/null'],check=True)
+              subprocess.run(common+['-pass','2','-map','0:a:0?','-c:a','aac','-b:a','64k','-movflags','+faststart',str(tmp)],check=True)
+              out=probe(tmp)
+              assert tmp.stat().st_size<=cap
+              assert abs(float(out['format']['duration'])-duration)<1.5
+              assert any(s['codec_type']=='audio' for s in out['streams'])==audio
+              tmp.replace(p)
+              print(f'Hosting-only copy: {rel}, {p.stat().st_size} bytes; duration retained')
+          PY
+      - name: Check whether deployment credentials are configured
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            echo 'Cloudflare credential entries exist; Pages scope and authorization remain unverified.'
+          else
+            echo 'Cloudflare credential entries missing; account authorization required.'
+          fi
       - name: Audit static build for Cloudflare compatibility
         shell: bash
         run: |
