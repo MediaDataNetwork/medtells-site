@@ -61,6 +61,19 @@ for (const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,d
  await page.getByText('Games are unavailable under the current parent settings.').waitFor();
  await page.goto('http://127.0.0.1:8765/autism-hub/link/');
  await page.getByText(/Not connected. Secure invitation codes/).waitFor();
+ // My Day starts quiet, keeps visual AAC available, and respects manual changes.
+ await page.goto('http://127.0.0.1:8765/autism-hub/my-day/');
+ const quietToggle=page.locator('[data-do="toggleQuiet"]');
+ await quietToggle.filter({hasText:'Quiet mode: ON'}).waitFor();
+ assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('quiet')));
+ await page.locator('[data-do="q2"]').click();
+ assert.equal(await page.locator('#say').textContent(),'Please help me');
+ await quietToggle.click();
+ await quietToggle.filter({hasText:'Quiet mode: OFF'}).waitFor();
+ await page.reload();
+ await quietToggle.filter({hasText:'Quiet mode: OFF'}).waitFor();
+ await quietToggle.click();
+ await quietToggle.filter({hasText:'Quiet mode: ON'}).waitFor();
  assert.deepEqual(errors,[]);
  console.log('PASS',engine.name(),options.viewport);
  await context.close();
