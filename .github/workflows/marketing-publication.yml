@@ -26,6 +26,18 @@ jobs:
           set -eu
           gh api "repos/$GH_REPO/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
           gh api --method POST "repos/$GH_REPO/pages/builds" > /tmp/pages-request.json
+      - name: Verify live homepage Autism donation button
+        run: |
+          set -eu
+          for i in $(seq 1 30); do
+            if curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/?donation-release=${GITHUB_SHA}&attempt=$i" -o /tmp/donation-home.html && grep -Fq 'id="mt-autism-donate" href="/autism-family-support/#giving">Donate to our Autism Program</a>' /tmp/donation-home.html && curl -fsSL --max-time 15 "https://medtells.com/autism-family-support/?release=${GITHUB_SHA}" -o /tmp/donation-target.html && grep -Fq 'id="giving"' /tmp/donation-target.html && grep -Fq 'id="donate-link"' /tmp/donation-target.html; then
+              echo 'PASS live homepage donation button and giving section'
+              exit 0
+            fi
+            sleep 8
+          done
+          echo '::error::Homepage Autism donation button not confirmed on live site'
+          exit 1
       - name: Verify public Solution Center
         run: |
           set -eu
@@ -376,7 +388,23 @@ jobs:
             console.log('PASS CorePLUS synthetic readiness checklist, review gating and reset');
             await p.setViewportSize({width:1440,height:1000});
             await p.goto('https://medtells.com/?verify='+Date.now());
-            const assistant=p.locator('#mt-assistant');
+            for(const width of [1440,390]){
+            await p.setViewportSize({width,height:900});
+            await p.goto('https://medtells.com/?donation-browser='+Date.now());
+            const donate=p.locator('.mt-hero-copy .mt-actions #mt-autism-donate');
+            await donate.waitFor({state:'visible'});
+            assert.equal(await donate.innerText(),'Donate to our Autism Program');
+            assert.equal(await p.locator('.mt-hero-copy .mt-actions a').count(),4);
+            const bounds=await donate.boundingBox();
+            assert.ok(bounds&&bounds.width>0&&bounds.x>=0&&bounds.x+bounds.width<=width+1,'Donation button must fit viewport');
+            await donate.click();
+            await p.waitForURL('**/autism-family-support/#giving');
+            await p.locator('#donate-link').waitFor({state:'visible'});
+            console.log('PASS live donation button and giving destination at '+width+'px');
+          }
+          await p.setViewportSize({width:1440,height:1000});
+          await p.goto('https://medtells.com/?verify='+Date.now());
+          const assistant=p.locator('#mt-assistant');
             await p.locator('#mt-assistant[data-ready="true"]').waitFor();
             assert.equal(await assistant.locator('[data-mt-topic]').count(),8);
             const headline=await p.locator('.mt-hero-copy').boundingBox(), chat=await assistant.boundingBox();
