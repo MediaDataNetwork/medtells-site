@@ -50,7 +50,11 @@ for(const path of pages){
  assert.match(root.innerHTML,/Privacy &amp; disclosures/);
  assert.match(root.innerHTML,/<h1>/);
  if(path==='/autism-hub/'){
-  assert.match(root.innerHTML,/data-quick="games"/);
+  const grid=root.innerHTML.split('class="hub-quick-grid">')[1].split('</div>')[0];
+  const tiles=grid.split('class="hub-quick"').slice(1);
+  assert.match(tiles[0],/href="\/autism-hub\/parents\/".*Parental controls/);
+  assert.match(tiles[13],/data-quick="games".*Games/);
+  assert.equal(tiles.filter(t=>t.includes('data-quick="games"')).length,1);
   assert.match(root.innerHTML,/Check installation &amp; offline access/);
   assert.match(root.innerHTML,/Coming Soon/);
  }
