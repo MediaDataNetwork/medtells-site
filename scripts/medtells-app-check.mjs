@@ -28,6 +28,11 @@ for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,de
   const context=await browser.newContext(options),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(origin+'/app/');
+  const cookie=page.locator('#mt-cookie');
+  await cookie.waitFor({state:'attached'});
+  await cookie.getByRole('button',{name:'Necessary only',exact:true}).click();
+  await cookie.waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('medtells-choice-v1'))?.allow),false);
   await page.getByRole('heading',{name:'Healthcare for the whole family.'}).waitFor();
   assert.equal(await page.locator('.service').count(),57);
   await page.getByRole('link',{name:'Clinic assessment',exact:true}).click();
