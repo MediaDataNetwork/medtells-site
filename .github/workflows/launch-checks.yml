@@ -2,7 +2,7 @@ name: MEDTells launch checks
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/autism-360-v2]
     paths:
       - '**.html'
       - 'assets/**'
