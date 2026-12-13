@@ -1,7 +1,7 @@
 {
   "id": "/autism-hub/",
-  "name": "MEDTells Caregiver Hub",
-  "short_name": "Caregiver Hub",
+  "name": "MEDTells Autism 360",
+  "short_name": "Autism 360",
   "start_url": "/autism-hub/",
   "scope": "/autism-hub/",
   "display": "standalone",

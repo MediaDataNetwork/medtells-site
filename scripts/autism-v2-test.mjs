@@ -1,0 +1,72 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const read=p=>fs.readFileSync('autism-hub/'+p,'utf8');
+const sw=read('sw.js'),cache=new Map(),handlers={},origin='https://example.test';
+const self={location:{origin},addEventListener:(type,f)=>handlers[type]=f,skipWaiting(){},clients:{claim(){}}};
+const caches={open:async()=>({addAll:async rs=>{for(const {url} of rs){
+ const file=url.slice(1)+(url.endsWith('/')?'index.html':'');
+ const buf=fs.readFileSync(file);
+ assert.ok(buf.length);cache.set(url,buf);
+}}}),match:async path=>cache.get(path),keys:async()=>[]};
+vm.runInNewContext(sw,{self,caches,URL,Request:class{constructor(url){this.url=url}},fetch:async()=>{throw Error('offline')}});
+let wait;
+for(const type of ['install','activate']){handlers[type]({waitUntil:p=>wait=p});await wait}
+for(const [path,data] of cache){
+ let result;
+ handlers.fetch({request:{url:origin+path,method:'GET',mode:path.endsWith('/')?'navigate':'cors'},respondWith:p=>result=p});
+ assert.equal(await result,data,path);
+}
+for(const path of ['/api/autism-v2/state','/autism-hub/?data=private','/autism-family-support/','/autism-hub/unlisted/']){
+ handlers.fetch({request:{url:origin+path,method:'GET'},respondWith(){assert.fail(path)}});
+}
+const app=read('assets/app.js');
+assert.doesNotMatch(app,/\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket|\.share\(|sms:|document\.cookie/);
+const root={}, store={}, listeners={};
+const localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]};
+const document={getElementById:id=>id==='root'?root:null,addEventListener:(type,handler)=>(listeners[type]??=[]).push(handler),querySelector:()=>null,documentElement:{classList:{toggle(){}}}};
+const fake={document,crypto,TextEncoder,TextDecoder,URL,localStorage,location:{pathname:'/autism-hub/',origin,protocol:'https:'},navigator:{userAgent:'Desktop',onLine:true},matchMedia:()=>({matches:false}),setTimeout,clearTimeout,clearInterval,addEventListener(){},console};
+fake.window=fake;
+const env=vm.createContext(fake);
+for(const name of ['catalog','parents'])vm.runInContext(read('assets/'+name+'.js'),env);
+const hook='window.testAPI={render,write,read,seal,unseal,derive,planPanel,cardPanel,phone,mode,forget,lockPhone,queue:()=>queue};';
+vm.runInContext(app.replace(/\}\)\(\);\s*$/,hook+'})();'),env);
+const api=fake.testAPI;
+const pages=[...cache.keys()].filter(x=>x.endsWith('/'));
+assert.equal(pages.length,25);
+for(const path of pages){
+ const html=cache.get(path).toString();
+ assert.ok(html.includes("connect-src 'none'")&&html.includes("form-action 'none'"),path);
+ fake.location.pathname=path;api.render();
+ assert.match(root.innerHTML,/Privacy &amp; disclosures/);
+ assert.doesNotMatch(root.innerHTML,/Page not found|Remote device sharing|undefined|Not connected. Secure invitation/);
+ assert.equal(root.innerHTML.includes('Donate to Support Autism'),path==='/autism-hub/',path);
+ if(path.endsWith('/games/'))assert.match(root.innerHTML,/Pocket Garden.*Shape Studio/s);
+}
+assert.equal(api.phone(),false);
+api.write('projects_daily',[{title:'PRIVATE TEST',done:false}]);
+assert.deepEqual(store,{});
+fake.navigator.userAgent='Android Mobile';
+assert.equal(api.phone(),true);
+const pass='temporary test sentence only';
+const form={id:'vaultForm',elements:{pass:{value:pass},repeat:{value:pass}},isConnected:true,querySelector:()=>({}),reset(){}};
+document.createElement=()=>({setAttribute(){},remove(){}});
+document.body={append(){}};
+fake.setTimeout=()=>1;
+const submit=()=>listeners.submit.find(f=>f.toString().includes('vaultForm'))({target:form,preventDefault(){}});
+await submit();
+assert.match(api.mode(),/Encrypted/);
+api.write('support',[1,2]);
+await api.queue();
+assert.ok(store.medtells_autism_private_v2);
+assert.ok(!JSON.stringify(store).includes('PRIVATE TEST'));
+api.lockPhone();assert.equal(api.read('support'),null);
+delete form.elements.repeat;form.elements.pass.value='incorrect test sentence';
+await submit();assert.equal(api.read('support'),null);
+form.elements.pass.value=pass;await submit();
+assert.equal(api.read('projects_daily')[0].title,'PRIVATE TEST');
+assert.equal(api.read('support')[1],2);
+fake.confirm=()=>true;
+for(const cb of listeners.click){if(cb.toString().includes("==='clearData'"))cb({target:{id:'clearData'}})}
+assert.equal(api.read('support'),null);assert.equal(store.medtells_autism_private_v2,undefined);
+console.log('PASS',pages.length,'routes,',cache.size,'offline resources, donation isolation, games, temporary storage, encrypted save/lock/wrong passphrase/unlock/erase');
