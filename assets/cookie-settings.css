@@ -1,0 +1,9 @@
+#mt-cookie{position:fixed;inset:auto 0 1rem;margin:auto;width:min(510px,94vw);max-height:88dvh;overflow:auto;box-sizing:border-box;padding:22px;border:1px solid #bbd9df;border-radius:18px;background:white;color:#14344a;box-shadow:0 12px 50px #07294538;font:16px/1.45 system-ui;text-align:left}
+#mt-cookie::backdrop{background:#05264040}
+#mt-cookie h2{font:700 22px/1.2 system-ui;margin:0;color:#12384e}
+#mt-cookie p{font:inherit;color:inherit;margin:12px 0}
+#mt-cookie a{color:#006561;text-decoration:underline}
+#mt-cookie div{display:flex;flex-wrap:wrap;gap:10px}
+#mt-cookie button,#mt-cookie-open{background:#006b68;color:white;border:0;border-radius:10px;font:600 15px/1.3 system-ui;cursor:pointer;padding:12px;min-height:44px;flex:1 1 180px}
+#mt-cookie-open{display:block;margin:14px auto;flex:none;width:fit-content}
+#mt-cookie button:focus-visible,#mt-cookie-open:focus-visible{outline:3px solid #dc8700;outline-offset:2px}

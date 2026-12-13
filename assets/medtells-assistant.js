@@ -29,8 +29,8 @@ stop.addEventListener('click',stopVoice);
 // First-visit welcome: remember successful playback on this browser only.
 const welcomeKey='medtells-welcome-played-v1';
 let welcomed=false,welcomePending=false,autoWelcomeBlocked=false;
-try{welcomed=localStorage.getItem(welcomeKey)==='1'}catch{}
-function rememberWelcome(){welcomed=true;autoWelcomeBlocked=false;try{localStorage.setItem(welcomeKey,'1')}catch{}}
+try{welcomed=window.mtWelcomeAllowed===true&&localStorage.getItem(welcomeKey)==='1'}catch{}
+function rememberWelcome(){welcomed=true;autoWelcomeBlocked=false;try{if(window.mtWelcomeAllowed===true)localStorage.setItem(welcomeKey,'1')}catch{}}
 async function playWelcome(automatic=false){
   if(!welcomeAudio||welcomePending||(automatic&&(welcomed||root.dataset.speaking==='true')))return;
   stopVoice();const id=++speechSequence;welcomePending=true;
