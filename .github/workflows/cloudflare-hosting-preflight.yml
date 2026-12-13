@@ -21,40 +21,32 @@ jobs:
         with:
           source: ./
           destination: ./_site
-      - name: Prepare isolated hosting output
+      - name: Prepare isolated hosting output and lossless media staging
         run: |
           set -eu
           sudo chown -R "$(id -u):$(id -g)" _site
           rm -rf _site/backend _site/scripts _site/tests
-          command -v ffmpeg >/dev/null || { sudo apt-get update && sudo apt-get install -y ffmpeg; }
           python3 - <<'PY'
           from pathlib import Path
-          import subprocess, json
+          import hashlib, json, shutil
           root=Path('_site')
+          media=Path('_media-staging')
           cap=25*1024*1024
+          manifest=[]
           for rel in ['autism-tv/channel-3/studio-editions/special.mp4','autism-tv/channel-3/studio-editions/special_no_intro.mp4']:
               p=root/rel
+              assert p.is_file(), f'Missing original: {rel}'
               if p.stat().st_size<=cap: continue
-              def probe(path):
-                  return json.loads(subprocess.check_output(['ffprobe','-v','error','-show_format','-show_streams','-of','json',str(path)]))
-              info=probe(p)
-              duration=float(info['format']['duration'])
-              assert duration>0
-              audio=any(s['codec_type']=='audio' for s in info['streams'])
-              audio_kbps=64 if audio else 0
-              video_kbps=int((23*1024*1024*8/duration)/1000)-audio_kbps
-              assert video_kbps>=100, 'File requires external media hosting to preserve usable quality'
-              tmp=p.with_suffix('.hosting-copy.mp4')
-              log='/tmp/medtells-encode'
-              common=['ffmpeg','-nostdin','-v','error','-y','-i',str(p),'-map','0:v:0','-c:v','libx264','-preset','fast','-pix_fmt','yuv420p','-vf','scale=min(1280\\,iw):-2','-b:v',f'{video_kbps}k','-passlogfile',log]
-              subprocess.run(common+['-pass','1','-an','-f','null','/dev/null'],check=True)
-              subprocess.run(common+['-pass','2','-map','0:a:0?','-c:a','aac','-b:a','64k','-movflags','+faststart',str(tmp)],check=True)
-              out=probe(tmp)
-              assert tmp.stat().st_size<=cap
-              assert abs(float(out['format']['duration'])-duration)<1.5
-              assert any(s['codec_type']=='audio' for s in out['streams'])==audio
-              tmp.replace(p)
-              print(f'Hosting-only copy: {rel}, {p.stat().st_size} bytes; duration retained')
+              dest=media/rel
+              dest.parent.mkdir(parents=True,exist_ok=True)
+              expected=hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+              size=p.stat().st_size
+              shutil.move(p,dest)
+              assert hashlib.file_digest(dest.open('rb'),'sha256').hexdigest()==expected
+              manifest.append({'path':'/'+rel,'object_key':rel,'bytes':size,'sha256':expected})
+              print(f'PRESERVED original for separate media hosting: {rel}, {size} bytes')
+          (media/'manifest.json').write_text(json.dumps(manifest,indent=2))
+          print('Static package preparation complete. Original video quality and paths retained in media migration manifest.')
           PY
       - name: Check whether deployment credentials are configured
         env:
@@ -93,6 +85,11 @@ jobs:
           target=(root/'autism-family-support/index.html').read_text()
           assert 'id="giving"' in target and 'id="donate-link"' in target
           print('PASS donation source and target in compiled output')
+          import json
+          media=json.loads(Path('_media-staging/manifest.json').read_text())
+          print(f'Separate media objects required: {len(media)}')
+          for item in media:
+              print(f"REQUIRED media route: {item['path']} -> {item['object_key']}")
           print('No files uploaded to Cloudflare. Production remains untouched.')
           summary=Path(os.environ['GITHUB_STEP_SUMMARY'])
           with summary.open('a') as f:
@@ -104,3 +101,7 @@ jobs:
               print('BLOCKED: static asset size/count migration constraints require remediation before upload.')
               raise SystemExit(1)
           PY
+      - name: Record migration readiness boundary
+        run: |
+          echo 'Static preflight only. Do not publish this package until both original MP4 routes are backed by authorized media storage with HTTP Range support and verified playback.'
+          echo 'A successful preflight is not production launch approval.'
