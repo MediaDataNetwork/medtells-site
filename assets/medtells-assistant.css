@@ -39,3 +39,5 @@
 
 /* The actual subject silhouette is transparent, not a faded rectangle. */
 .mt-guide-portrait .mt-assistant-portrait{mask-image:none;-webkit-mask-image:none;background:transparent!important;border:0!important;box-shadow:none!important;object-fit:contain;aspect-ratio:170/236}
+
+.medtells-saas-hero .mt-actions .mt-donate-row{display:flex;flex:0 0 100%;justify-content:center;text-align:center;min-width:0}
