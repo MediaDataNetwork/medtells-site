@@ -4,7 +4,7 @@
  */
 (() => {
 'use strict';
-const ROOT='/autism-hub/', V='2.0.0-beta.3', C=window.GB_CATALOG || {};
+const ROOT='/autism-hub/', V='2.0.0-beta.4', C=window.GB_CATALOG || {};
 const SERVICES=['senior','child','teen-tween','organization','anyone'];
 const SERVICE_LINKS=SERVICES.map(k=>({k,...C[k]})).filter(x=>x.title);
 const el=document.getElementById('root');
@@ -26,6 +26,85 @@ let entries=Object.create(null), secret=null, salt=null, queue=Promise.resolve()
 function saved(){try{return localStorage.getItem(VAULT)}catch{return null}}
 function legacy(){try{return Object.keys(localStorage).filter(k=>k.startsWith(KEY))}catch{return []}}
 const read=k=>entries[k]===undefined?null:JSON.parse(entries[k]);
+const ARCHIVE='legacy_archive_v1';
+let migrating=false;
+// Existing desktop users may protect their old records on the same trusted device.
+const canStore=()=>!!crypto.subtle&&(phone()||!!saved()||legacy().length>0);
+const record=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+function compatible(k,value){
+ const list=Array.isArray(value);
+ const fields=(x,names)=>record(x)&&names.every(n=>typeof x[n]==='string');
+ if(k==='visual_routine')return list&&value.every(n=>Number.isInteger(n)&&n>=0&&n<8);
+ if(k==='shortcuts')return list&&value.length<=30&&value.every(x=>fields(x,['name','url']));
+ if(k.startsWith('projects_'))return ['daily',...SERVICES].includes(k.slice(9))&&list&&value.length<=40&&value.every(x=>fields(x,['title'])&&typeof x.done==='boolean');
+ if(k.startsWith('setup_')){
+  const area=k.slice(6);
+  if(!SERVICES.includes(area)||!record(value))return false;
+  const allowed=(C[area]?.fields||[]).map(f=>f[0]).filter(n=>!['safe_word','pickup_instructions'].includes(n));
+  return Object.entries(value).every(([n,v])=>allowed.includes(n)&&typeof v==='string');
+ }
+ if(k.startsWith('list_')){
+  const [,area,...rest]=k.split('_');
+  return SERVICES.includes(area)&&C[area]?.tiles.some(t=>t.id===rest.join('_'))&&list&&value.length<=60&&value.every(x=>fields(x,['title','note','time']));
+ }
+ return false;
+}
+// Never remove a legacy record until its exact value is represented in a verified,
+// persisted authenticated ciphertext. Unknown/conflicting records remain recoverable
+// as read-only originals inside the vault rather than overwriting active entries.
+async function migrateLegacy(){
+ if(migrating||!secret)return false;
+ migrating=true;
+ try{
+  await queue;
+  if(!secret)return false;
+  const key=secret,s=salt,ticket=generation,prior=revision,before=JSON.stringify(entries);
+  const snapshot=Object.keys(localStorage).filter(k=>k.startsWith(KEY)).map(k=>[k,localStorage.getItem(k)]);
+  if(!snapshot.length)return true;
+  if(snapshot.some(([,v])=>v===null)||localStorage.getItem(VAULT)!==prior)throw Error('changed');
+  const next=Object.assign(Object.create(null),entries);
+  const archive=read(ARCHIVE)||[];
+  for(const [full,raw] of snapshot){
+   const name=full.slice(KEY.length);
+   let valid=false;
+   try{valid=compatible(name,JSON.parse(raw))}catch{}
+   if(valid&&(!Object.hasOwn(next,name)||next[name]===raw)){next[name]=raw;continue;}
+   if(!archive.some(x=>x.key===name&&x.raw===raw))archive.push({key:name,raw});
+  }
+  if(archive.length)next[ARCHIVE]=JSON.stringify(archive);
+  const data=JSON.stringify(next),blob=await seal(key,s,data);
+  const current=()=>secret===key&&generation===ticket;
+  if(!current()||JSON.stringify(entries)!==before||localStorage.getItem(VAULT)!==prior||snapshot.some(([k,v])=>localStorage.getItem(k)!==v))throw Error('changed');
+  // Persist first. A quota error leaves all originals in place.
+  localStorage.setItem(VAULT,blob);
+  revision=blob;entries=next;dirty=false;
+  const stored=localStorage.getItem(VAULT);
+  if(stored!==blob)throw Error('readback');
+  const v=JSON.parse(stored);
+  const decoded=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(v.iv)},key,new Uint8Array(v.body));
+  if(new TextDecoder().decode(decoded)!==data||!current()||localStorage.getItem(VAULT)!==blob||snapshot.some(([k,raw])=>localStorage.getItem(k)!==raw))throw Error('verification');
+  // Deletion is deliberately last. Check every value again immediately before removal.
+  for(const [k,raw] of snapshot){
+   if(localStorage.getItem(VAULT)!==blob||localStorage.getItem(k)!==raw)throw Error('changed');
+   localStorage.removeItem(k);
+   if(localStorage.getItem(k)!==null)throw Error('cleanup');
+  }
+  const remaining=Object.keys(localStorage).some(k=>k.startsWith(KEY));
+  render();
+  toast(remaining?'New older entries were found. Close other tabs and repeat protection.':'Older entries protected. Review any archived originals under Privacy.');
+  return !remaining;
+ }catch{
+  // The original data is retained on any failure before cleanup. A partial cleanup
+  // can be retried; already removed records have verified encrypted copies.
+  render();toast('Protection could not finish. Remaining older entries were not erased. Close other tabs and retry on this device.');
+  return false;
+ }finally{migrating=false;}
+}
+function archivePanel(){
+ if(!secret)return '';
+ const archive=read(ARCHIVE)||[];
+ return archive.length?'<section class="card"><h2>Encrypted older originals</h2><p>These records could not be restored automatically without overwriting newer information or using an unsupported format. Review only on your private unlocked device.</p><details><summary>Show archived originals ('+archive.length+')</summary>'+archive.map(x=>'<h3>'+esc(x.key)+'</h3><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(x.raw)+'</pre>').join('')+'</details></section>':'';
+}
 async function derive(pass,s){
  const seed=await crypto.subtle.importKey('raw',codec.encode(pass),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},seed,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
@@ -41,6 +120,7 @@ async function unseal(pass,raw){
  return {key,s,data:JSON.parse(new TextDecoder().decode(value))};
 }
 function write(k,x){
+ if(migrating){toast('Protection in progress. Please try the change again.');return false;}
  entries[k]=JSON.stringify(x);dirty=true;
  if(secret){
   const key=secret,s=salt,data=JSON.stringify(entries),ticket=generation;
@@ -59,27 +139,27 @@ function forget(){
  window.AutismParents.lock();closeModal();window.speechSynthesis?.cancel();render();
 }
 function mode(){
- return secret?'Saving on this phone · Encrypted':saved()?'Locked · New changes are temporary':'Temporary · Changes clear on reload';
+ return secret?'Saving on this device · Encrypted':saved()?'Locked · New changes are temporary':'Temporary · Changes clear on reload';
 }
 function storagePanel(){
  const exists=!!saved(), old=legacy().length;
  return `<section class="card"><h2>${mode()}</h2>
- <p>Use a personal phone with a screen lock. The app has no cloud account, remote controls, automatic alerts or syncing. Never enter a diagnosis, medical record, password, address or identifying details about a child.</p>
- ${old?'<p class="notice warn">An older version left unencrypted entries in this browser. They are separate from the new encrypted store. You can erase them below.</p>':''}
- ${secret?'<button class="btn" id="lockPhone">Lock now</button>':phone()&&crypto.subtle?`<form autocomplete="off" spellcheck="false" id="vaultForm"><p>${exists?'Unlocking replaces this temporary session with the saved copy.':'Create a passphrase to save this session on this phone. Use at least 12 characters. There is no reset or recovery.'}</p>
+ <p>Use a personal device with a screen lock. The app has no cloud account, remote controls, automatic alerts or syncing. Never enter a diagnosis, medical record, password, address or identifying details about a child.</p>
+ ${old?'<div class="notice warn"><strong>Older unencrypted entries detected ('+old+').</strong> Close all other Hub tabs and older app windows. '+(secret?'<button type="button" class="btn" id="protectLegacy">Protect older entries</button>':'Create or unlock the private store below to protect them.')+' Compatible records will be restored; conflicting or unsupported originals will be kept in an encrypted archive. Nothing is removed without your approval and a verified encrypted copy.</div>':''}
+ ${secret?'<button class="btn" id="lockPhone">Lock now</button>':canStore()?`<form autocomplete="off" spellcheck="false" id="vaultForm"><p>${exists?'Unlocking replaces this temporary session with the saved copy.':'Create a passphrase to save this session on this trusted device. Use at least 12 characters. There is no reset or recovery.'}</p>
  <label>Private passphrase <input name="pass" type="password" required minlength="12" maxlength="160" autocomplete="off"></label>
- ${exists?'':'<label>Repeat passphrase <input name="repeat" type="password" required autocomplete="off"></label><label><input type="checkbox" required> This is my personal phone. I have reviewed browser and device backups.</label>'}
- <button class="btn">${exists?'Unlock saved information':'Save on this phone'}</button><p role="status" id="vaultMsg"></p></form>`:'<p>Saving is available in supported phone browsers. This session stays in memory.</p>'}
- <p>Leaving the app locks an open phone store. Clearing browser data, losing your phone or forgetting your passphrase can cause permanent loss. Browser detection cannot verify device ownership. Your phone may back up browser data. Check your device settings before saving.</p>
+ ${exists?'':'<label>Repeat passphrase <input name="repeat" type="password" required autocomplete="off"></label><label><input type="checkbox" required> This is my personal device. I have reviewed browser and device backups.</label>'}
+ <button class="btn">${exists?'Unlock saved information':'Save on this device'}</button><p role="status" id="vaultMsg"></p></form>`:'<p>Saving is available in supported phone browsers, or on a trusted device with existing older entries or an existing private store. This session stays in memory.</p>'}
+ <p>Leaving the app locks an open phone store. Clearing browser data, losing your phone or forgetting your passphrase can cause permanent loss. Browser detection cannot verify device ownership. Close older versions of the Hub before protecting older records. Copies in device backups cannot be erased by this app. Your device may back up browser data. Check your device settings before saving.</p>
  <button class="btn warning" id="clearData">Erase entries on this device</button><p>Erases temporary and saved Hub entries, including older tasks, contacts, routines and support cards. Parental settings, game-time counters and accessibility preferences are separate. Clear site data to remove those too. That may affect other MEDTells tools.</p></section>`;
 }
 document.addEventListener('submit',async e=>{
  const form=e.target;if(form.id!=='vaultForm')return;e.preventDefault();
- if(!phone()||!crypto.subtle||secret)return;
+ if(!canStore()||secret||migrating)return;
  const msg=form.querySelector('#vaultMsg'),raw=saved(),pass=form.elements.pass.value,repeat=form.elements.repeat;
  if((!!repeat===!!raw)||pass.trim().length<12||(repeat&&pass!==repeat.value)){msg.textContent='Check your passphrase and reload if the phone store changed.';return}
  if(raw&&dirty&&!confirm('Replace temporary changes with your saved entries?'))return;
- const ticket=generation;form.querySelector('button').disabled=true;msg.textContent='Working on this phone…';
+ const ticket=generation;form.querySelector('button').disabled=true;msg.textContent='Working on this device…';
  try{
   if(raw){
    const opened=await unseal(pass,raw);
@@ -90,7 +170,7 @@ document.addEventListener('submit',async e=>{
    if(ticket!==generation||!form.isConnected||saved())return;
    localStorage.setItem(VAULT,blob);secret=key;salt=s;revision=blob;
   }
-  dirty=false;form.reset();render();toast('Phone storage unlocked.');
+  dirty=false;form.reset();render();toast('Private storage unlocked.');
  }catch{msg.textContent='Could not open phone storage. Check your passphrase and storage settings.'}
  finally{form.querySelector('button').disabled=false}
 });
@@ -109,14 +189,15 @@ function lockPhone(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lockPhone()});
 window.addEventListener('pagehide',()=>{if(secret)lockPhone();else forget()});
-window.addEventListener('storage',e=>{if(e.key===VAULT||e.key===null)forget()});
+window.addEventListener('storage',e=>{if(e.key===VAULT||e.key===null||e.key?.startsWith(KEY))forget()});
 document.addEventListener('click',e=>{
+ if(e.target.id==='protectLegacy'&&secret&&!migrating&&confirm('Protect older Hub entries on this device? Compatible entries are restored; conflicts or unsupported originals are archived inside the encrypted store. Only verified encrypted copies will replace the older plaintext entries. Close other Hub tabs before continuing.')){void migrateLegacy();return;}
  if(e.target.id==='lockPhone')lockPhone();
- if(e.target.id==='clearData'&&confirm('Erase Hub entries, including locked and older entries? This cannot be undone.')){
+ if(e.target.id==='clearData'&&!migrating&&confirm('Erase Hub entries, including locked and older entries? This cannot be undone.')){
   try{generation++;localStorage.removeItem(VAULT);legacy().forEach(k=>localStorage.removeItem(k));forget();toast('Hub entries erased.')}catch{forget();toast('Clear browser site data to finish erasing.')}
  }
 });
-function privacy(){return pageHead('Privacy & disclosures','How Autism 360 works on your device.')+storagePanel()+`
+function privacy(){return pageHead('Privacy & disclosures','How Autism 360 works on your device.')+storagePanel()+archivePanel()+`
 <section class="card"><h2>What stays here</h2>
 <p>Tasks, contact details, checklists, support choices and check-ins stay in this session unless you choose encrypted phone storage. MEDTells does not receive these entries. Someone using an unlocked session may see them. Avoid shared devices. Only enter contact details with permission.</p>
 <p>Local parental controls store settings, a PIN verifier and game time in this browser. They do not verify guardianship or control the operating system. Adults should supervise children and review links together.</p>
@@ -251,7 +332,7 @@ function cleanGame(){window.AutismParents.stopGame();for(const id of activeTimer
 function toast(msg){const old=document.querySelector('.toast');if(old)old.remove();const n=document.createElement('div');n.className='toast';n.setAttribute('role','status');n.textContent=msg;document.body.append(n);setTimeout(()=>n.remove(),4000);}
 function navigate(path){window.speechSynthesis?.cancel();cleanGame();const u=new URL(path,location.origin);if(u.origin!==location.origin||!u.pathname.startsWith(ROOT))return;history.pushState(null,'',u.pathname);menuOpen=false;render();scrollTo({top:0,behavior:'instant'});}
 function pageHead(title,info,back=''){return `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/autism-hub/" data-route>Home</a> <span>›</span> ${back?`<a data-route href="${href(back)}">${esc(C[back]?.title||'Services')}</a> <span>›</span>`:''}<strong>${esc(title)}</strong></nav><div class="section-heading"><h1>${esc(title)}</h1><p>${esc(info)}</p></div>`;}
-function header(active){return `<header class="app-header"><div class="header-wrap"><a href="/autism-hub/" data-route class="brand" aria-label="MEDTells Home"><img class="v2Logo" src="/autism-hub/assets/medtells-v2.webp" alt="MEDTells" width="84" height="84"><span><strong>Autism 360</strong><small>Family &amp; everyday support</small></span></a><div class="head-actions"><button class="btn small" type="button" id="helpNow">Help me communicate</button><button type="button" class="btn small secondary install-btn" id="installPwa">Install Mobile APP (PWA)</button><button type="button" class="btn small menu-toggle" id="toggleMenu" aria-controls="mainNav" aria-expanded="${menuOpen}">☰ Menu</button></div></div><nav class="nav-links ${menuOpen?'open':''}" id="mainNav" aria-label="Primary">${[['','Home'],['everyday','Everyday tools'],['resources','Resource library'],...SERVICE_LINKS.map(x=>[x.k,x.title]),['all-services','All services']].map(([k,n])=>`<a href="${href(k)}" data-route ${active===k?'aria-current="page"':''}>${esc(n)}</a>`).join('')}</nav></header><div class="phone-strip"><strong>Private beta · Use sample information only</strong> · <a data-route href="/autism-hub/privacy/">${mode()} · Privacy &amp; disclosures</a></div>`;}
+function header(active){return `<header class="app-header"><div class="header-wrap"><a href="/autism-hub/" data-route class="brand" aria-label="MEDTells Home"><img class="v2Logo" src="/autism-hub/assets/medtells-v2.webp" alt="MEDTells" width="84" height="84"><span><strong>Autism 360</strong><small>Family &amp; everyday support</small></span></a><div class="head-actions"><button class="btn small" type="button" id="helpNow">Help me communicate</button><button type="button" class="btn small secondary install-btn" id="installPwa">Install Mobile APP (PWA)</button><button type="button" class="btn small menu-toggle" id="toggleMenu" aria-controls="mainNav" aria-expanded="${menuOpen}">☰ Menu</button></div></div><nav class="nav-links ${menuOpen?'open':''}" id="mainNav" aria-label="Primary">${[['','Home'],['everyday','Everyday tools'],['resources','Resource library'],...SERVICE_LINKS.map(x=>[x.k,x.title]),['all-services','All services']].map(([k,n])=>`<a href="${href(k)}" data-route ${active===k?'aria-current="page"':''}>${esc(n)}</a>`).join('')}</nav></header><div class="phone-strip"><strong>Private beta · Use sample information only</strong> · <a data-route href="/autism-hub/privacy/">${mode()} · Privacy &amp; disclosures</a>${legacy().length?' · <a data-route href="/autism-hub/privacy/">Protect older unencrypted entries</a>':''}</div>`;}
 function footer(active){return `<footer class="footer"><strong>MEDTells Autism 360 · Caregiver Hub v${V}</strong><p>Personal entries stay in this app on your device. No cloud sync.</p><a data-route href="/autism-hub/status/">Check this device</a> · <a data-route href="/autism-hub/parents/">Parental controls</a> · <a data-route href="/autism-hub/link/">Family time</a> · <a data-route href="/autism-hub/privacy/">Privacy &amp; disclosures</a> · <a href="/privacy/">Website privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Support</a> · <a href="/">MEDTells home</a></footer>`;}
 function mascotHead(k,title,description,tagline){
  return `<section class="workspace-hero space-${esc(k)}"><div class="workspace-intro"><span class="workspace-kicker">AUTISM 360 · ${esc(tagline)}</span><h1>${esc(title)}</h1><p>${esc(description)}</p><div class="workspace-pills"><span>✓ Works on this device</span><a data-route href="/autism-hub/status/">Check installation &amp; offline access</a></div></div><img class="workspace-mascot" width="480" height="420" src="/assets/family-care.webp" alt="Illustrative family care photograph" decoding="async"></section>`;
