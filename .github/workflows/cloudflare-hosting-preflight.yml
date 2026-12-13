@@ -48,7 +48,7 @@ jobs:
           (media/'manifest.json').write_text(json.dumps(manifest,indent=2))
           print('Static package preparation complete. Original video quality and paths retained in media migration manifest.')
           PY
-      - name: Verify Cloudflare Pages and R2 read access
+      - name: Verify Cloudflare Pages read access
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -60,7 +60,7 @@ jobs:
           if not token or not re.fullmatch('[a-fA-F0-9]{32}',account):
               raise SystemExit('Missing or invalid credentials')
           failed=False
-          for label,path,key,target in [('Pages','pages/projects',None,'medtells-migration-preview'),('R2','r2/buckets','buckets','medtells-migration-media')]:
+          for label,path,key,target in [('Pages','pages/projects',None,'medtells-migration-preview')]:
               try:
                   r=requests.get(f'https://api.cloudflare.com/client/v4/accounts/{account}/{path}',headers={'Authorization':'Bearer '+token},timeout=20,allow_redirects=False)
                   data=r.json()
@@ -148,15 +148,61 @@ jobs:
           assert.equal(await (await get('autism-tv/channel-3/studio-editions/special_no_intro.mp4')).status,404);
           console.log('PASS media route allowlist, complete playback, HEAD, byte ranges, invalid ranges, and missing media');
           JS
-          cp scripts/cloudflare-media-worker.mjs _site/_worker.js
-          cat > _site/_routes.json <<'JSON'
-          {"version":1,"include":["/autism-tv/channel-3/studio-editions/special.mp4","/autism-tv/channel-3/studio-editions/special_no_intro.mp4"],"exclude":[]}
-          JSON
-          cat > wrangler.json <<'JSON'
-          {"name":"medtells-migration-preview","pages_build_output_dir":"./_site","compatibility_date":"2026-12-13","r2_buckets":[{"binding":"AUTISM_MEDIA","bucket_name":"medtells-migration-media"}]}
-          JSON
-          echo 'PASS isolated Pages configuration prepared; no account changes or media uploads made.'
-      - name: Report remaining deployment authorization
-        run: |
-          echo 'Provision a dedicated Pages preview project and private R2 bucket only after account authorization and billing review.'
-          echo 'The prepared handler preserves the two existing MP4 URLs; real R2 range and playback checks are required before DNS cutover.'
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          const chunkSize=4*1024*1024, index={};
+          fs.mkdirSync('_site/media-parts',{recursive:true});
+          for(const m of JSON.parse(fs.readFileSync('_media-staging/manifest.json'))){
+            const bytes=fs.readFileSync('_media-staging/'+m.object_key);
+            index[m.object_key]={size:m.bytes,etag:m.sha256,httpEtag:'"'+m.sha256+'"'};
+            for(let i=0;i<bytes.length;i+=chunkSize)
+              fs.writeFileSync('_site/media-parts/'+m.sha256+'-'+i/chunkSize+'.bin',bytes.subarray(i,i+chunkSize));
+          }
+          function serve(request,env){
+            const media={
+              async head(key){return index[key]},
+              async get(key,opts){
+                const meta=index[key];
+                let pos=opts.range?.offset??0;
+                const end=pos+(opts.range?.length??meta.size);
+                return {body:new ReadableStream({
+                  async pull(controller){
+                    if(pos>=end){controller.close();return}
+                    const part=Math.floor(pos/chunkSize);
+                    const path='/media-parts/'+meta.etag+'-'+part+'.bin';
+                    const response=await env.ASSETS.fetch(new Request(new URL(path,request.url)));
+                    if(response.status!==200)throw Error('Missing part');
+                    const bytes=new Uint8Array(await response.arrayBuffer());
+                    if(bytes.length!==Math.min(chunkSize,meta.size-part*chunkSize))throw Error('Invalid part');
+                    const offset=pos%chunkSize;
+                    const slice=bytes.subarray(offset,offset+end-pos);
+                    pos+=slice.length;
+                    controller.enqueue(slice);
+                  }
+                })};
+              }
+            };
+            return handler.fetch(request,{ASSETS:env.ASSETS,AUTISM_MEDIA:media});
+          }
+          const source=fs.readFileSync('scripts/cloudflare-media-worker.mjs','utf8').replace('export default {','const handler = {')
+            +'\nconst index='+JSON.stringify(index)+',chunkSize='+chunkSize+';\n'+serve.toString()+'\nexport default {fetch:serve};';
+          fs.writeFileSync('_site/_worker.js',source);
+          const worker=(await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).default;
+          const env={ASSETS:{fetch:req=>new Response(fs.readFileSync('_site'+new URL(req.url).pathname))}};
+          assert.equal(Object.keys(index).length,2);
+          for(const [key,m] of Object.entries(index)){
+            const get=(opts)=>worker.fetch(new Request('https://preview.invalid/'+key,opts),env);
+            const r=await get();
+            assert.equal(r.status,200);
+            assert.equal(createHash('sha256').update(Buffer.from(await r.arrayBuffer())).digest('hex'),m.etag);
+            const seek=await get({headers:{Range:'bytes=4194300-4194309'}});
+            assert.equal(seek.status,206);
+            assert.deepEqual(Buffer.from(await seek.arrayBuffer()),fs.readFileSync('_media-staging/'+key).subarray(4194300,4194310));
+            console.log('PASS original checksum and cross-part seek',key);
+          }
+          fs.writeFileSync('_site/_routes.json',JSON.stringify({version:1,include:Object.keys(index).map(k=>'/'+k),exclude:[]}));
+          assert.ok(fs.readdirSync('_site',{recursive:true}).length<20000);
+          JS
+          echo 'Free Pages package tested. No R2, upload, or DNS change.'
