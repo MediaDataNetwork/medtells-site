@@ -8,9 +8,14 @@ for (const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,d
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://127.0.0.1:8765/autism-hub/#installPwa');
+ const cookie=page.locator('#mt-cookie');
+ await cookie.waitFor({state:'attached'});
+ await cookie.getByRole('button',{name:'Necessary only',exact:true}).click();
+ await cookie.waitFor({state:'hidden'});
+ assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('medtells-choice-v1'))?.allow),false);
  await page.getByRole('dialog',{name:'Install MEDTells Autism Mobile APP (PWA)'}).waitFor();
  await page.getByRole('button',{name:'Continue to Autism 360',exact:true}).click();
- await page.getByRole('dialog').waitFor({state:'hidden'});
+ await page.getByRole('dialog',{name:'Install MEDTells Autism Mobile APP (PWA)'}).waitFor({state:'hidden'});
  await page.goto('http://127.0.0.1:8765/autism-hub/');
  await page.getByRole('heading',{name:'Welcome to MEDTells Autism 360',exact:true}).waitFor();
  assert.equal(await page.getByRole('heading',{name:'Choose your workspace',exact:true}).count(),0);
