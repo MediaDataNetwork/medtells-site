@@ -1,0 +1,61 @@
+name: Cloudflare hosting migration preflight
+on:
+  push:
+    branches: [infra/cloudflare-hosting-preflight]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: cloudflare-hosting-preflight
+  cancel-in-progress: true
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reproduce existing Jekyll static build
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Audit static build for Cloudflare compatibility
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          import os
+          root = Path('_site')
+          files = [p for p in root.rglob('*') if p.is_file()]
+          limit = 25 * 1024 * 1024
+          large = sorted([(p.stat().st_size, str(p.relative_to(root))) for p in files if p.stat().st_size > limit], reverse=True)
+          print(f'Built files: {len(files)}; bytes: {sum(p.stat().st_size for p in files)}')
+          print(f'Assets over Cloudflare Pages 25 MiB limit: {len(large)}')
+          for size, path in large:
+              print(f'{size} bytes: {path}')
+          print('Top-level directories requiring public-content review:')
+          for p in sorted(root.iterdir()):
+              if p.is_dir():
+                  print(p.name)
+          for path in ['index.html','autism-hub/index.html','autism-hub/sw.js','autism-family-support/index.html','autism-family-support/donate/index.html']:
+              assert (root/path).is_file(), f'Missing required public route: {path}'
+          home=(root/'index.html').read_text()
+          assert 'id="mt-autism-donate"' in home, 'Missing homepage donation button'
+          assert '/autism-family-support/#giving' in home, 'Missing donation route'
+          target=(root/'autism-family-support/index.html').read_text()
+          assert 'id="giving"' in target and 'id="donate-link"' in target
+          print('PASS donation source and target in compiled output')
+          print('No files uploaded to Cloudflare. Production remains untouched.')
+          summary=Path(os.environ['GITHUB_STEP_SUMMARY'])
+          with summary.open('a') as f:
+              f.write(f'## Cloudflare hosting preflight\\n\\nBuilt files: {len(files)}; oversized assets: {len(large)}.\\n\\n')
+              for size,path in large:
+                  f.write(f'- `{path}`: {size} bytes\\n')
+              f.write('\\nPublic route inventory and authorization review required before deployment.\\n')
+          if large or len(files)>20000:
+              print('BLOCKED: static asset size/count migration constraints require remediation before upload.')
+              raise SystemExit(1)
+          PY
