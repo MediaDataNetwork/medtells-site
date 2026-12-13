@@ -76,7 +76,7 @@ function show(n){
  $('lang').textContent=t('Español','English');
  $('foot').innerHTML=btn(0,names()[0])+btn(12,names()[12])+link('../privacy/',t('Hub privacy','Privacidad'));
  let s='<div class="row"><h1 tabindex="-1">'+names()[n]+'</h1>'+(n?btn(0,'‹ '+names()[0]):'')+(key?btn('lock',t('Lock','Bloquear')):'')+'</div>';
- if(n===0)s+='<p>'+t('Choose what you need right now.','Elige lo que necesitas ahora.')+'</p>'+grid([1,2,3,4,5,6])+btn(16,'🌱 '+L(16),'primary center')+'<section class="row">'+btn(7,'⭐ '+stars()+' · '+names()[7])+btn(2,done().length+'/8 '+t('complete','completadas'))+'</section>'+grid([9,8,10])+link('/autism-tv/channel-3/','Autism TV')+' '+btn(11,names()[11]);
+ if(n===0)s+='<p>'+t('Choose what you need right now.','Elige lo que necesitas ahora.')+'</p><section aria-label="'+t('Quick speech','Voz rápida')+'"><h2>🔊 '+t('Quick Speech / AAC','Voz rápida / CAA')+'</h2><p>'+t('Tap a phrase to speak it using your device voice.','Pulsa una frase para decirla con la voz de tu dispositivo.')+'</p><output id="say" aria-live="polite">'+t('Choose a phrase','Elige una frase')+'</output><div class="grid">'+[2,3,4,5,6,8].map(i=>btn('q'+i,'🔊 '+esc(phrases()[i]),'tile')).join('')+'</div><div class="row">'+btn('speak','🔊 '+t('Speak again','Repetir'))+btn('clear',t('Clear','Borrar'))+'</div>'+btn(1,'💬 '+t('My Voice — All speech cards','Mi voz — Todas las tarjetas'),'primary center')+'</section>'+grid([1,2,3,4,5,6])+btn(16,'🌱 '+L(16),'primary center')+'<section class="row">'+btn(7,'⭐ '+stars()+' · '+names()[7])+btn(2,done().length+'/8 '+t('complete','completadas'))+'</section>'+grid([9,8,10])+link('/autism-tv/channel-3/','Autism TV')+' '+btn(11,names()[11]);
  if(n===1||n===3)s+='<output id="say">'+t('Choose a card','Elige una tarjeta')+'</output><div class="row">'+btn('speak',t('Speak','Hablar'))+btn('clear',t('Clear','Borrar'))+btn(4,names()[4])+'</div>'+(n===1?choices('p',['✅','❌','🙋','💧','🍎','🚻','⏸️','🔊','✋','⌛','🩹','💚'],phrases()):choices('f',['😊','😟','😢','😠','🥱','🤔'],feelings()))+'<p>'+t('Show a card or tap Speak to use an installed voice. No message is sent.','Muestra la tarjeta o pulsa Hablar para usar una voz instalada. No se envía ningún mensaje.')+'</p>';
  if(n===2)s+='<section><strong>'+t('Time left','Tiempo restante')+'</strong><output id="timer"></output><progress id="bar" max="1"></progress><div class="row">'+[1,3,5,10].map(v=>btn('t'+v,v+' min')).join('')+btn('cancel',t('Stop','Parar'))+'</div></section>'+tasks().map((v,i)=>'<label><input type="checkbox" data-task="'+i+'" '+(done().includes(i)?'checked':'')+'> '+['🪥','🥣','🎒','📚','🌿','🍲','🎨','🌙'][i]+' '+v+'</label>').join('')+btn('reset',t('Reset checklist','Reiniciar lista'))+' '+btn(7,names()[7]);
  if(n===4)s+='<section><p>'+t('Take a quiet break. Breathe at your own pace. Stop whenever you like.','Descansa en silencio. Respira a tu ritmo. Para cuando quieras.')+'</p><output><span id="ball">●</span><br><span id="pace"></span></output><div class="row">'+btn('breathe',t('Start guide','Iniciar guía'))+btn('tone',t('Soft tone','Tono suave'))+btn('stop',t('Stop','Parar'))+'</div></section>'+btn(12,names()[12]);
@@ -157,11 +157,12 @@ document.addEventListener('click',async e=>{
  if(b.id==='lang'){prefs.es=!prefs.es;save(prefix+'prefs',prefs);show(page);return}
  const a=b.dataset.do;if(!a)return;
  if(/^\d+$/.test(a)){if(+a===0&&key)lock();return show(+a)}
+ if(/^q\d+$/.test(a)&&page===0){phrase=phrases()[+a.slice(1)];$('say').textContent=phrase;speak();return}
  if(/^[pf]\d+$/.test(a)){phrase=(a[0]==='p'?phrases():feelings())[+a.slice(1)];$('say').textContent=phrase;if(prefs.sound&&!prefs.quiet)speak();return}
  if(/^t\d+$/.test(a)){warning=false;total=+a.slice(1)*60;end=Date.now()+total*1000;$('notice').textContent='';tick()}
  if(a==='cancel'){end=0;$('notice').textContent='';tick()}
  if(a==='access'){resume=page;show(10)}
- if(a==='helpSpeech'){phrase=L(17);speak()}
+ if(a==='helpSpeech'){phrase=t('I need help. Please stay with me and help me reach someone I trust.','Necesito ayuda. Por favor, quédate conmigo y ayúdame a contactar a alguien de confianza.');speak()}
  if(a.startsWith('track')){track=+a.slice(5);step=1;show(page)}
  if(a==='next'||a==='prev'){step=a==='prev'?Math.max(1,step-1):step%(series[page][track].length-1)+1;show(page)}
  if(a==='swap'){second=!second;show(page)}
