@@ -220,8 +220,10 @@ jobs:
           h={'Authorization':'Bearer '+os.environ['CLOUDFLARE_API_TOKEN']}
           name='medtells-migration-preview'
           r=requests.get(url+'/'+name,headers=h,timeout=20)
+          print('Lookup status',r.status_code)
           if r.status_code==404:
-              r=requests.post(url,headers=h,json={'name':name,'production_branch':'reserved-main','deployment_configs':{'preview':{'compatibility_date':'2026-01-01'}}},timeout=30)
+              r=requests.post(url,headers=h,json={'name':name,'production_branch':'reserved-main'},timeout=30)
+              print('Creation status',r.status_code)
           if not r.ok: raise SystemExit((r.status_code,r.json().get('errors')))
           project=r.json()['result']
           assert project['production_branch']=='reserved-main' and not project.get('source')
