@@ -207,7 +207,16 @@ jobs:
           const b=await chromium.launch({channel:'chrome',headless:true});
           try {
             const p=await b.newPage({viewport:{width:1440,height:1000}});
-            await p.goto('https://medtells.com/marketing/?verify='+Date.now());
+            async function visit(url){
+              await p.goto(url,{waitUntil:'load'});
+              const cookie=p.locator('#mt-cookie[open]');
+              if(await cookie.count()){
+                await cookie.getByRole('button',{name:'Necessary only',exact:true}).click();
+                await cookie.waitFor({state:'hidden'});
+                assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('medtells-choice-v1'))?.allow),false);
+              }
+            }
+            await visit('https://medtells.com/marketing/?verify='+Date.now());
             assert.equal(await p.locator('.hero .featured').count(),1);
             const shells=p.locator('.preview-shell');
             assert.equal(await shells.count(),10);
@@ -242,11 +251,11 @@ jobs:
             assert.ok(mobile.x>=0&&mobile.x+mobile.width<=390);
             console.log('PASS all posters, desktop alignment and mobile layout');
             for(const [url,selector] of [['https://medtells.com/','a[href="/marketing/"]'],['https://medtells.com/tv/','#business-investors'],['https://medtells.com/workflow/','a[href="/marketing/#clinic"]']]){
-              await p.goto(url+'?verify='+Date.now());
+              await visit(url+'?verify='+Date.now());
               assert.ok(await p.locator(selector).count()>0,'Missing navigation '+url);
             }
             await p.setViewportSize({width:1440,height:1000});
-            await p.goto('https://medtells.com/?verify='+Date.now());
+            await visit('https://medtells.com/?verify='+Date.now());
             const sc=p.locator('#solution-center');
             assert.equal(await sc.locator('.sc-card').count(),12);
             assert.equal(await sc.locator('.sc-quick a').count(),4);
@@ -290,12 +299,12 @@ jobs:
             await p.waitForURL('**/marketing/');
             assert.equal(await p.locator('video').count(),10);
             await p.setViewportSize({width:390,height:844});
-            await p.goto('https://medtells.com/?verify='+Date.now());
+            await visit('https://medtells.com/?verify='+Date.now());
             assert.equal(await circles.count(),7);
             for(let i=0;i<7;i++){const x=await circles.nth(i).boundingBox();assert.ok(x&&x.x>=0&&x.x+x.width<=391,'Mobile circle overflow');}
             console.log('PASS seven homepage circles, first About MEDTells link, marketing destination and mobile fit');
             await p.setViewportSize({width:1440,height:1000});
-            await p.goto('https://medtells.com/?verify='+Date.now());
+            await visit('https://medtells.com/?verify='+Date.now());
             const mobileCircle=p.locator('.hero-circles a[href="/mobile-solutions/"]');
             assert.equal(await mobileCircle.count(),1);
             await mobileCircle.click();
@@ -343,19 +352,19 @@ jobs:
             console.log('PASS MergeWiFi home, business and venue sections, inquiry links and mobile layout');
             assert.equal(await p.locator('#connectivity a[href="https://perchmobile.app/plans?ref=GB1"]').count(),4);
             for(const path of ['/wireless/','/app/','/greenbridge/','/healthcare/','/partners/','/services/directory/','/support/']){
-              await p.goto('https://medtells.com'+path+'?verify='+Date.now());
+              await visit('https://medtells.com'+path+'?verify='+Date.now());
               assert.ok(await p.locator('a[href="https://perchmobile.app/plans?ref=GB1"]').count()>0,'Missing purchase handoff '+path);
             }
             console.log('PASS all three GreenBridge plan prices, exact Perch GB1 referrals and six service categories');
             console.log('PASS MEDTells mobile solution page, homepage entry, four videos, internal destinations and phone layout');
-            await p.goto('https://medtells.com/financial-solutions/?verify='+Date.now());
+            await visit('https://medtells.com/financial-solutions/?verify='+Date.now());
             assert.equal(await p.locator('.program').count(),8);
             assert.equal(await p.locator('#provider').count(),1);
             assert.match(await p.locator('.hero').innerText(),/No card issuance/);
             for(let i=0;i<8;i++){const card=p.locator('.program').nth(i),x=await card.boundingBox();assert.ok(x&&x.x>=0&&x.x+x.width<=391);assert.match(await card.locator('a[href^="mailto:"]').getAttribute('href'),/^mailto:/);}
-            for(const path of ['/','/services/directory/','/workflow/','/partners/','/app/']){await p.goto('https://medtells.com'+path+'?verify='+Date.now());assert.ok(await p.locator('a[href="/financial-solutions/"]').count()>0,'Missing finance link '+path);}
+            for(const path of ['/','/services/directory/','/workflow/','/partners/','/app/']){await visit('https://medtells.com'+path+'?verify='+Date.now());assert.ok(await p.locator('a[href="/financial-solutions/"]').count()>0,'Missing finance link '+path);}
             console.log('PASS financial program page, eight proposed use cases and five MEDTells navigation entries');
-            await p.goto('https://medtells.com/financial-solutions/?verify='+Date.now());
+            await visit('https://medtells.com/financial-solutions/?verify='+Date.now());
             assert.equal(await p.locator('#payroll a[href="/payroll/"]').count(),1);
             await p.locator('#payroll a[href="/payroll/"]').click();
             await p.waitForURL('**/payroll/');
@@ -374,7 +383,7 @@ jobs:
             await p.locator('#reconcile').click();
             assert.match(await p.locator('#status').innerText(),/exception/);
             console.log('PASS payroll link, consent gating, simulated matched and exception outcomes');
-            await p.goto('https://medtells.com/security/?verify='+Date.now());
+            await visit('https://medtells.com/security/?verify='+Date.now());
             await p.locator('#demo').waitFor();
             assert.equal(await p.locator('#review').isDisabled(),true);
             assert.equal(await p.locator('#checklist input').count(),4);
@@ -387,10 +396,10 @@ jobs:
             assert.equal(await p.locator('#review').isDisabled(),true);
             console.log('PASS CorePLUS synthetic readiness checklist, review gating and reset');
             await p.setViewportSize({width:1440,height:1000});
-            await p.goto('https://medtells.com/?verify='+Date.now());
+            await visit('https://medtells.com/?verify='+Date.now());
             for(const width of [1440,390]){
             await p.setViewportSize({width,height:900});
-            await p.goto('https://medtells.com/?donation-browser='+Date.now());
+            await visit('https://medtells.com/?donation-browser='+Date.now());
             const donate=p.locator('.mt-hero-copy .mt-actions #mt-autism-donate');
             await donate.waitFor({state:'visible'});
             assert.equal(await donate.innerText(),'Donate to our Autism Program');
@@ -403,7 +412,7 @@ jobs:
             console.log('PASS live donation button and giving destination at '+width+'px');
           }
           await p.setViewportSize({width:1440,height:1000});
-          await p.goto('https://medtells.com/?verify='+Date.now());
+          await visit('https://medtells.com/?verify='+Date.now());
           const assistant=p.locator('#mt-assistant');
             await p.locator('#mt-assistant[data-ready="true"]').waitFor();
             assert.equal(await assistant.locator('[data-mt-topic]').count(),8);
@@ -442,7 +451,7 @@ jobs:
             const mobileChat=await assistant.boundingBox();
             assert.ok(mobileChat&&mobileChat.x>=0&&mobileChat.x+mobileChat.width<=391,'Assistant overflow on phone');
             console.log('PASS assistant desktop placement, mobile fit, source-restricted answers and local program request');
-            await p.goto('https://medtells.com/?verify='+Date.now());
+            await visit('https://medtells.com/?verify='+Date.now());
             const payNav=p.locator('.sc-quick a[href="/pay-invoice/"]');
             assert.equal(await payNav.innerText(),'Pay Your Invoice');
             await payNav.click();
