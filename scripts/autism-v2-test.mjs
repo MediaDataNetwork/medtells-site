@@ -32,7 +32,7 @@ for(const name of ['catalog','parents'])vm.runInContext(read('assets/'+name+'.js
 const hook='window.testAPI={render,write,read,seal,unseal,derive,planPanel,cardPanel,phone,mode,forget,lockPhone,queue:()=>queue};';
 vm.runInContext(app.replace(/\}\)\(\);\s*$/,hook+'})();'),env);
 const api=fake.testAPI;
-const pages=[...cache.keys()].filter(x=>x.endsWith('/'));
+const pages=[...cache.keys()].filter(x=>x.endsWith('/')&&!x.endsWith('/classroom/'));
 assert.equal(pages.length,25);
 for(const path of pages){
  const html=cache.get(path).toString();

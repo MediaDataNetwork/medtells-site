@@ -35,6 +35,8 @@ jobs:
           for script in autism-hub/assets/*.js autism-hub/sw.js mobile-apps/assets/*.js mobile-apps/sw.js practice360/app.js practice360/sw.js; do node --check "$script" || exit 1; done
       - name: Test Autism 360 phone storage and offline routes
         run: node scripts/autism-v2-test.mjs
+      - name: Test classroom interactions
+        run: node scripts/classroom-test.mjs
       - name: Verify manifest and local safeguards
         run: |
           node --input-type=module <<'JS'

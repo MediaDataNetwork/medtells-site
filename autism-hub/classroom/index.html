@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'; worker-src 'self'">
+<title>A classroom at my pace • MEDTells Autism 360</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#10374a;background:#edf5f4}header{background:#10374a;color:white}header>div,main{max-width:1060px;margin:auto;padding:18px 24px}header>div,.row,nav{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}.brand{display:flex;align-items:center;gap:14px}.brand img{border-radius:13px}.brand strong{font-size:1.25rem}.brand small{display:block;color:#c4eae5}a{color:inherit}h1{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.08;letter-spacing:-.035em;margin:12px 0}h2,p{margin:8px 0}button,select{min-height:48px;border:1px solid #9abfbd;border-radius:14px;font:inherit;font-weight:650;background:white;color:#10374a;padding:10px 16px;cursor:pointer}button:hover{background:#dbf2eb}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #cf711e;outline-offset:3px}button:disabled{opacity:.6;cursor:default}
+.panel{border-radius:24px;overflow:hidden;background:white;border:1px solid #cee0dc;margin:18px 0}.stage{display:grid;grid-template-columns:1.2fr 1fr}.view{position:relative;display:grid;place-items:center;background:#d0ebe6}canvas{width:100%;height:auto;display:block}.prompt{padding:26px;align-self:center}.tag{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:750;color:#006c63}.prompt h2{line-height:1.25;font-size:1.6rem}#choices{display:grid;gap:9px;margin:18px 0 0}#choices button{text-align:left}#choices button:first-child,#vr{background:#076b63;color:white;border-color:#076b63}#choices button:first-child:hover,#vr:hover{background:#104b48}.tools{padding:18px 24px;border-top:1px solid #d8e7e4;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.tools label{display:flex;align-items:center;gap:9px;font-weight:600}.tools p{flex-basis:100%;margin:0;color:#415d69;font-size:.94rem}input{accent-color:#046d61;width:22px;height:22px}details{margin:20px 0 12px}summary{cursor:pointer;font-weight:650}footer{font-size:.88rem;color:#3e5b66;border-top:1px solid #c0d9d5;padding:14px 0}#stop{margin-left:auto}.break .view{background:#d9eeeb}.break canvas{visibility:hidden}.break .view:after{content:"Take your time.";position:absolute;font-size:1.4rem}
+@media(max-width:740px){.stage{grid-template-columns:1fr}.view canvas{max-width:400px}.prompt,.tools{padding:17px}header>div,main{padding:14px}.brand img{width:48px;height:48px}.break .view{height:86px;overflow:hidden}#stop{margin-left:0}}
+</style>
+<script src="classroom.js" defer></script>
+</head>
+<body>
+<header><div><div class="brand"><img src="../assets/medtells-v2.webp" width="60" height="60" alt="MEDTells"><div><strong>Autism 360</strong><small>MEDTells · Immersive learning lab</small></div></div><a href="/autism-hub/" id="home">Back to Autism 360</a></div></header>
+<main>
+<div class="row"><h1>A classroom at my pace</h1><label>Practice as <select id="role"><option value="learner">Learner</option><option value="teacher">Educator</option></select></label></div>
+<p>Try a classroom routine on screen or in VR. Choose a response, ask for a break or stop at any time. No timer, sound or score.</p>
+<section class="panel" id="panel">
+<div class="stage">
+<div class="view"><canvas width="1040" height="740" id="room" role="img" aria-label="A quiet classroom with a desk, books and a window"></canvas></div>
+<div class="prompt"><div aria-live="polite" aria-atomic="true"><div class="tag" id="label"></div><h2 id="question"></h2><p id="hint"></p></div><div id="choices"></div></div>
+</div>
+<div class="tools"><label><input type="checkbox" id="touch"> Gentle vibration</label><button id="test" disabled>Test pulse</button><button id="vr" disabled>Enter VR</button><button id="stop">End practice</button><p id="status" role="status">Vibration is off. Screen mode works without a headset.</p><p id="availability"></p></div>
+</section>
+<details><summary>How to practice together</summary>
+<p>Try learner mode first. Show how to choose a different seat, request support and pause. Then switch to educator mode and practice recognizing a request without requiring speech or eye contact. Ask which response the learner prefers.</p>
+<p>For VR, use a supported headset browser over HTTPS. Follow the device’s age and use guidance. Stay seated in a clear space with an adult supervising children. Point at a choice and squeeze the trigger. Choose Exit VR to return. Stop if uncomfortable. A brief controller pulse is optional.</p></details>
+<footer><strong>MEDTells × Phoenix Haptics · Concept demo</strong><p>Independent MEDTells prototype exploring a possible Phoenix integration. Uses browser and controller features only. No Phoenix hardware or SDK connection, endorsement or therapeutic benefit is claimed.</p><p>For practice only. Choices remain in memory, disappear when you leave, and are never submitted. The app does not record headset motion or send a message when you ask for help.</p></footer>
+</main></body></html>
