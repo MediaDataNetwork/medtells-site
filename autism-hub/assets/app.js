@@ -4,7 +4,7 @@
  */
 (() => {
 'use strict';
-const ROOT='/autism-hub/', V='2.0.0-beta.1', C=window.GB_CATALOG || {};
+const ROOT='/autism-hub/', V='2.0.0-beta.2', C=window.GB_CATALOG || {};
 const SERVICES=['senior','child','teen-tween','organization','anyone'];
 const SERVICE_LINKS=SERVICES.map(k=>({k,...C[k]})).filter(x=>x.title);
 const el=document.getElementById('root');
@@ -95,6 +95,10 @@ document.addEventListener('submit',async e=>{
  finally{form.querySelector('button').disabled=false}
 });
 function lockPhone(){
+ window.speechSynthesis?.cancel();
+ if(document.getElementById('parent-settings')||document.getElementById('parent-unlock')||document.getElementById('parent-create')){
+  window.AutismParents.lock();render();
+ }
  if(!secret&&!document.getElementById('vaultForm'))return;
  const pending=queue; const wasOpen=!!secret;
  if(wasOpen){
@@ -143,7 +147,7 @@ function planPanel(){
 }
 function cardPanel(){
  const picks=read('support')||[];
- return `<section class="card"><h2>How to support me</h2><p>Choose what fits. Show your card to someone beside you.</p>
+ return `<section class="card"><h2 id="supportTitle">How to support me</h2><p>Choose what fits. Show your card to someone beside you.</p>
  ${phrases.map((p,i)=>`<label class="step"><input type="checkbox" data-pref="${i}" ${picks.includes(i)?'checked':''}> ${p}</label>`).join('')}
  <button id="showSupport" class="btn">Show my card</button></section>`;
 }
@@ -152,7 +156,35 @@ function checkPanel(){
 }
 function familyLink(){return pageHead('Family time','Use one phone together. No remote pairing or location sharing.')+checkPanel()+planPanel()+'<a class="btn" data-route href="/autism-hub/parents/">Parental controls</a>'}
 function account(){return pageHead('Phone storage','No online account is needed.')+storagePanel()}
-function status(){return pageHead('App status','Phone-only edition')+`<div class="card"><p>${standalone()?'Opened as an installed app':'Opened in a browser'}</p><p>${mode()}</p><p>Remote sign-in is not connected. Family tools work on one screen.</p><a data-route href="/autism-hub/privacy/">Privacy &amp; disclosures</a></div>`}
+function status(){return pageHead('Check this device','See what is available on this phone or browser.')+`
+<section class="card"><h2>Autism 360 · v${V}</h2>
+<p><strong>Launch mode</strong> · ${standalone()?'Running as an installed app':'Browser tab. Open the app icon to verify an installed copy.'}</p>
+<p><strong>Connection</strong> · <span id="onlineStatus">${navigator.onLine?'Online':'Offline'}</span></p>
+<p><strong>Offline tools</strong> · <span id="cacheStatus" role="status">Checking the local copy…</span></p>
+<p><strong>Personal entries</strong> · ${mode()}</p><p>Remote sign-in is not connected. No device pairing or cloud backup is provided by this app.</p>
+<p>After the offline tools are ready, try the communication board or games with airplane mode on. Outside websites, donation pages and streamed videos need a connection.</p>
+<div class="actions"><button class="btn" id="installHero">Install app or get help</button><button class="btn secondary" id="refreshCheck">Check again</button><a data-route class="btn secondary" href="/autism-hub/privacy/">Privacy &amp; disclosures</a></div></section>`}
+async function checkCache(){
+ const out=document.getElementById('cacheStatus');if(!out)return;
+ out.textContent='Checking the local copy…';
+ if(!('serviceWorker' in navigator)||!('caches' in window)){out.textContent='Offline storage is unavailable in this browser.';return}
+ try{
+  const worker=navigator.serviceWorker.controller;
+  if(!worker){out.textContent='Preparing offline tools. Stay online, then check again.';return}
+  const channel=new MessageChannel();
+  const result=await new Promise(resolve=>{
+   const timeout=setTimeout(()=>resolve(null),4000);
+   channel.port1.onmessage=e=>{clearTimeout(timeout);resolve(e.data)};
+   worker.postMessage('autism-hub-cache-status',[channel.port2]);
+  });
+  channel.port1.close();
+  out.textContent=result?.ready?'Ready on this device. All '+result.count+' app files are cached.':'Offline copy incomplete. Reopen online and check again.';
+ }catch{out.textContent='Could not verify the offline copy.'}
+}
+navigator.serviceWorker?.addEventListener('controllerchange',checkCache);
+function gamePicker(){
+ showModal('Choose a game room',`<p>Pick whichever room suits you. Pocket Garden and Shape Studio are untimed in every room.</p><div class="roomList">${['child','teen-tween','senior'].map(k=>`<a class="btn secondary" data-route href="${href(k+'/games')}">${esc(C[k].title)} · ${C[k].games.length} games</a>`).join('')}</div>`);
+}
 function homeExtras(){return `<section class="card give"><div><strong style="display:inline-block;background:#ffdfa1;color:#483419;border-radius:24px;padding:5px 14px">Coming Soon</strong><h2>A classroom at my pace</h2><p>Practice as a learner or educator. Try the screen version or optional VR. Vibration starts off. Opens in a separate tab.</p></div><a class="btn" href="/autism-hub/classroom/" target="_blank" rel="noopener noreferrer">Try the classroom demo</a></section><section class="card give"><div><h2>Support autism families</h2><p>For adults · Optional giving through a separate website. The app sends no saved entries. Review the recipient and terms before donating.</p></div><a class="btn" href="https://medtells.com/autism-family-support/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Donate to Support Autism</a></section>`}
 function standalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
 function installHelp(){
@@ -176,7 +208,19 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.id==='helpNow'){closeModal();navigate(href('everyday'));document.getElementById('communication-heading')?.focus()}
+ if(b.id==='refreshCheck')checkCache();
+ if(b.dataset.quick==='games'){gamePicker();return}
+ if(b.dataset.quick){
+  const id=b.dataset.quick;navigate(href('everyday'));const node=document.getElementById(id);
+  if(node){node.tabIndex=-1;node.focus({preventScroll:true});node.scrollIntoView({block:'start',behavior:'instant'})}
+  return;
+ }
+ if(b.id==='helpNow'){
+  closeModal();
+  if(!document.getElementById('communication-heading'))navigate(href('everyday'));
+  const title=document.getElementById('communication-heading');
+  title.focus({preventScroll:true});title.scrollIntoView({block:'start',behavior:'instant'});
+ }
  if(b.id==='showSupport'){
   const lines=phrases.filter((_,i)=>(read('support')||[]).includes(i));
   showModal('How to support me',lines.length?lines.map(p=>'<p class="supportLine">'+p+'</p>').join(''):'<p>Choose a preference to add it to this card.</p>');
@@ -191,6 +235,10 @@ document.addEventListener('click',e=>{
  }
 });
 function prepare(){
+ checkCache();
+ document.querySelectorAll?.('#root a[href^="/"]:not([href^="/autism-hub/"])').forEach(a=>{
+  a.href='https://medtells.com'+a.getAttribute('href');a.rel='noopener noreferrer';a.target='_blank';
+ });
  resetReminder();
  document.documentElement.classList.toggle('calmView',!!read('calm'));
  const btn=document.getElementById('installPwa');
@@ -201,16 +249,16 @@ let pendingInstall=null, menuOpen=false, activeGame=null, activeTimers=[];
 const timer=(fn,ms)=>{const id=setTimeout(fn,ms);activeTimers.push(id);return id;};
 function cleanGame(){window.AutismParents.stopGame();for(const id of activeTimers)clearTimeout(id);activeTimers=[];activeGame=null;}
 function toast(msg){const old=document.querySelector('.toast');if(old)old.remove();const n=document.createElement('div');n.className='toast';n.setAttribute('role','status');n.textContent=msg;document.body.append(n);setTimeout(()=>n.remove(),4000);}
-function navigate(path){cleanGame();const u=new URL(path,location.origin);if(u.origin!==location.origin||!u.pathname.startsWith(ROOT))return;history.pushState(null,'',u.pathname);menuOpen=false;render();scrollTo({top:0,behavior:'instant'});}
-function pageHead(title,info,back=''){return `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/autism-hub/" data-route>Home</a> <span>›</span> ${back?`<a data-route href="${href(back)}">${esc(C[back]?.title||'Services')}</a> <span>›</span>`:''}<strong>${esc(title)}</strong></nav><div class="section-heading"><h2>${esc(title)}</h2><p>${esc(info)}</p></div>`;}
-function header(active){return `<header class="app-header"><div class="header-wrap"><a href="/autism-hub/" data-route class="brand" aria-label="MEDTells Home"><img class="v2Logo" src="/autism-hub/assets/medtells-v2.webp" alt="MEDTells" width="84" height="84"><span><strong>Autism 360</strong><small>Family &amp; everyday support</small></span></a><div class="head-actions"><button class="btn small" type="button" id="helpNow">Help me communicate</button><button type="button" class="btn small secondary install-btn" id="installPwa">Install Mobile APP (PWA)</button><button type="button" class="btn small menu-toggle" id="toggleMenu" aria-controls="mainNav" aria-expanded="${menuOpen}">☰ Menu</button></div></div><nav class="nav-links ${menuOpen?'open':''}" id="mainNav" aria-label="Primary">${[['','Home'],['everyday','Everyday tools'],['resources','Resource library'],...SERVICE_LINKS.map(x=>[x.k,x.title]),['all-services','All services']].map(([k,n])=>`<a href="${href(k)}" data-route ${active===k?'aria-current="page"':''}>${esc(n)}</a>`).join('')}</nav></header><div class="phone-strip"><a data-route href="/autism-hub/privacy/">${mode()} · Privacy &amp; disclosures</a></div>`;}
-function footer(active){return `<footer class="footer"><strong>MEDTells Autism 360 · Caregiver Hub v${V}</strong><p>Personal entries stay in this app on your device. No cloud sync.</p><a data-route href="/autism-hub/parents/">Parental controls</a> · <a data-route href="/autism-hub/link/">Family time</a> · <a data-route href="/autism-hub/privacy/">Privacy &amp; disclosures</a> · <a href="/privacy/">Website privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Support</a> · <a href="/">MEDTells home</a></footer>`;}
+function navigate(path){window.speechSynthesis?.cancel();cleanGame();const u=new URL(path,location.origin);if(u.origin!==location.origin||!u.pathname.startsWith(ROOT))return;history.pushState(null,'',u.pathname);menuOpen=false;render();scrollTo({top:0,behavior:'instant'});}
+function pageHead(title,info,back=''){return `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/autism-hub/" data-route>Home</a> <span>›</span> ${back?`<a data-route href="${href(back)}">${esc(C[back]?.title||'Services')}</a> <span>›</span>`:''}<strong>${esc(title)}</strong></nav><div class="section-heading"><h1>${esc(title)}</h1><p>${esc(info)}</p></div>`;}
+function header(active){return `<header class="app-header"><div class="header-wrap"><a href="/autism-hub/" data-route class="brand" aria-label="MEDTells Home"><img class="v2Logo" src="/autism-hub/assets/medtells-v2.webp" alt="MEDTells" width="84" height="84"><span><strong>Autism 360</strong><small>Family &amp; everyday support</small></span></a><div class="head-actions"><button class="btn small" type="button" id="helpNow">Help me communicate</button><button type="button" class="btn small secondary install-btn" id="installPwa">Install Mobile APP (PWA)</button><button type="button" class="btn small menu-toggle" id="toggleMenu" aria-controls="mainNav" aria-expanded="${menuOpen}">☰ Menu</button></div></div><nav class="nav-links ${menuOpen?'open':''}" id="mainNav" aria-label="Primary">${[['','Home'],['everyday','Everyday tools'],['resources','Resource library'],...SERVICE_LINKS.map(x=>[x.k,x.title]),['all-services','All services']].map(([k,n])=>`<a href="${href(k)}" data-route ${active===k?'aria-current="page"':''}>${esc(n)}</a>`).join('')}</nav></header><div class="phone-strip"><strong>Private beta · Use sample information only</strong> · <a data-route href="/autism-hub/privacy/">${mode()} · Privacy &amp; disclosures</a></div>`;}
+function footer(active){return `<footer class="footer"><strong>MEDTells Autism 360 · Caregiver Hub v${V}</strong><p>Personal entries stay in this app on your device. No cloud sync.</p><a data-route href="/autism-hub/status/">Check this device</a> · <a data-route href="/autism-hub/parents/">Parental controls</a> · <a data-route href="/autism-hub/link/">Family time</a> · <a data-route href="/autism-hub/privacy/">Privacy &amp; disclosures</a> · <a href="/privacy/">Website privacy</a> · <a href="/terms/">Terms</a> · <a href="/support/">Support</a> · <a href="/">MEDTells home</a></footer>`;}
 function mascotHead(k,title,description,tagline){
- return `<section class="workspace-hero space-${esc(k)}"><div class="workspace-intro"><span class="workspace-kicker">AUTISM 360 · ${esc(tagline)}</span><h1>${esc(title)}</h1><p>${esc(description)}</p><div class="workspace-pills"><span>✓ Works on this device</span><span>★ Make it yours</span></div></div><img class="workspace-mascot" width="480" height="420" src="/assets/family-care.webp" alt="Illustrative family care photograph" decoding="async"></section>`;
+ return `<section class="workspace-hero space-${esc(k)}"><div class="workspace-intro"><span class="workspace-kicker">AUTISM 360 · ${esc(tagline)}</span><h1>${esc(title)}</h1><p>${esc(description)}</p><div class="workspace-pills"><span>✓ Works on this device</span><a data-route href="/autism-hub/status/">Check installation &amp; offline access</a></div></div><img class="workspace-mascot" width="480" height="420" src="/assets/family-care.webp" alt="Illustrative family care photograph" decoding="async"></section>`;
 }
 function projectPanel(k){
  const projects=(read('projects_'+k)||[]).slice(0,40);
- return `<section class="workspace-projects" aria-label="Your saved projects"><div class="workspace-project-head"><div><span class="workspace-eyebrow">MY PROJECT SPACE</span><h2>${k==='daily'?'Your Caregiver Hub projects':'Your '+esc(C[k]?.title||'personal')+' projects'}</h2><p>Plan a task, track progress, and return to it on this same device.</p></div><span class="workspace-count">${projects.filter(x=>x.done).length} / ${projects.length} done</span></div>
+ return `<section class="workspace-projects" aria-label="Your saved projects"><div class="workspace-project-head"><div><span class="workspace-eyebrow">MY PROJECT SPACE</span><h2>${k==='daily'?'Your Caregiver Hub projects':'Your '+esc(C[k]?.title||'personal')+' projects'}</h2><p>Plan a task and mark it done. Temporary tasks clear when you reload.</p></div><span class="workspace-count">${projects.filter(x=>x.done).length} / ${projects.length} done</span></div>
  <form autocomplete="off" spellcheck="false" id="workspaceForm" data-area="${esc(k)}" class="workspace-form"><label for="workspaceEntry">Add a project or task</label><div class="workspace-form-row"><input id="workspaceEntry" name="project" maxlength="100" placeholder="What would you like to work on?" required autocomplete="off"><button class="btn" type="submit">+ Add task</button></div><small>Use Phone storage to keep changes after reload. Do not enter medical, child-safety or other sensitive records.</small></form>
  <div class="workspace-project-list">${projects.length?projects.map((x,i)=>`<div class="workspace-project-row ${x.done?'completed':''}"><span aria-hidden="true">${x.done?'✅':'📝'}</span><span class="workspace-task-name">${esc(x.title)}</span><button type="button" class="btn small secondary" data-project-toggle="${i}" data-area="${esc(k)}">${x.done?'Reopen':'Done'}</button><button type="button" class="btn small ghost" data-project-delete="${i}" data-area="${esc(k)}">Remove</button></div>`).join(''):'<p class="workspace-empty">🌱 Your project space is ready. Add your first task above.</p>'}</div></section>`;
 }
@@ -247,8 +295,8 @@ document.addEventListener('click',e=>{
 });
 
 function home(){
-const quick=[['🧩','My games','/autism-hub/child/games/'],['💬','My communication & routines','/autism-hub/everyday/'],['📚','Autism resource library','/autism-hub/resources/'],['💬','Help & resources','/autism-hub/help/'],['📺','Autism TV','/autism-tv/channel-3/'],['📰','Autism News','/autism-tv/news/'],['🏛️','Government support','https://www.usa.gov/disability-benefits'],['🗺️','Maps','/autism-hub/maps/'],['📅','Calendar & routines','/autism-hub/senior/'],['🎮','All game rooms','/autism-hub/all-services/'],['🔗','Family time','/autism-hub/link/'],['🔒','Parental controls','/autism-hub/parents/'],['🔐','Phone storage','/autism-hub/account/'],['⭐','Website notes','/autism-hub/anyone/']];
-return mascotHead('daily','Welcome to MEDTells Autism 360','Your everyday hub for autistic people of all ages, families, caregivers, educators and support teams. Choose what matters to you, at your own pace.','MEDTELLS · YOUR FAMILY HOME')+`<div class="section-heading"><h2>What would you like to do today?</h2></div><div class="hub-quick-grid">${quick.map(([i,n,u])=>`<a class="hub-quick" href="${u}" ${u.startsWith(ROOT)?'data-route':''}><span aria-hidden="true">${i}</span><strong>${n}</strong></a>`).join('')}</div>`+`<section class="card autism-start"><h2>Your space. Your choices.</h2><p>Use a communication board, visual routine and quiet space, or browse all of the autism resources in one place.</p><div class="actions"><a data-route class="btn" href="/autism-hub/everyday/">Open my everyday space</a><a data-route class="btn secondary" href="/autism-hub/resources/">Explore all autism resources</a></div></section>`+(!route(location.pathname)?homeExtras():'')+projectPanel('daily')+`<div class="notice warn">Adult supervision is recommended for children. Do not store identifying child information, medical records or confidential data. This is not an emergency or location monitoring service. In a US emergency call 911.</div><div class="actions"><a class="btn secondary" href="/autism/">Autism 360</a><a class="btn secondary" href="/healthcare/">Healthcare Orchestrator</a></div>`;
+const quick=[['🧩','Games','games'],['💬','My communication & routines','/autism-hub/everyday/'],['📚','Autism resource library','/autism-hub/resources/'],['💬','Help & resources','/autism-hub/help/'],['📺','Autism TV','/autism-tv/channel-3/'],['📰','Autism News','/autism-tv/news/'],['🏛️','Government support','https://www.usa.gov/disability-benefits'],['🗺️','Maps','/autism-hub/maps/'],['📅','Daily checklists','planPanel'],['🌿','Quiet space','quiet-heading'],['💚','My support card','supportTitle'],['✓','Check this device','/autism-hub/status/'],['🔗','Family time','/autism-hub/link/'],['🔒','Parental controls','/autism-hub/parents/'],['🔐','Phone storage','/autism-hub/account/']];
+return mascotHead('daily','Welcome to MEDTells Autism 360','Your everyday hub for autistic people of all ages, families, caregivers, educators and support teams. Choose what matters to you, at your own pace.','MEDTELLS · YOUR FAMILY HOME')+`<div class="section-heading"><h2>What would you like to do today?</h2></div><div class="hub-quick-grid">${quick.map(([i,n,u])=>!u.startsWith('/')&&!u.startsWith('https:')?`<button class="hub-quick" type="button" data-quick="${u}"><span aria-hidden="true">${i}</span><strong>${n}</strong></button>`:`<a class="hub-quick" href="${u}" ${u.startsWith(ROOT)?'data-route':''}><span aria-hidden="true">${i}</span><strong>${n}</strong></a>`).join('')}</div>`+`<section class="card autism-start"><h2>Your space. Your choices.</h2><p>Use a communication board, visual routine and quiet space, or browse all of the autism resources in one place.</p><div class="actions"><a data-route class="btn" href="/autism-hub/everyday/">Open my everyday space</a><a data-route class="btn secondary" href="/autism-hub/resources/">Explore all autism resources</a></div></section>`+(!route(location.pathname)?homeExtras():'')+projectPanel('daily')+`<div class="notice warn">Adult supervision is recommended for children. Do not store identifying child information, medical records or confidential data. This is not an emergency or location monitoring service. In a US emergency call 911.</div><div class="actions"><a class="btn secondary" href="/autism/">Autism 360</a><a class="btn secondary" href="/healthcare/">Healthcare Orchestrator</a></div>`;
 }
 function help(){return pageHead('Help & resources','General information and family resources.')+`<div class="card"><a class="btn secondary" href="/autism/">Autism 360 resources</a> <a class="btn secondary" data-route href="/autism-hub/resources/">Find MEDTells autism resources</a><p>External services have separate privacy settings. Do not submit private information.</p></div>`;}
 function maps(){return pageHead('Find a place','External maps do not share your location with Caregiver Hub.')+`<div class="card"><a href="https://www.google.com/maps/" class="btn">Open Google Maps</a></div>`;}
@@ -341,7 +389,7 @@ if(type==='pattern'&&v('pattern')!==null){if(g.revealing)return;const c=v('patte
 }
 function handleGameForm(form){const g=activeGame;if(!g)return;if(form.id==='wordGameForm'){const val=form.querySelector('input').value.trim().toUpperCase();feedback(val===g.word?'Correct! Great work.':'Try again — rearrange the letters.');if(val===g.word)form.querySelector('button').disabled=true;}if(form.id==='guessForm'){const n=Number(form.querySelector('input').value);if(!Number.isInteger(n)||n<1||n>20){feedback('Choose 1–20.');return;}g.moves++;feedback(n===g.answer?`Correct in ${g.moves} guesses!`:n<g.answer?'Higher!':'Lower!');if(n===g.answer)form.querySelector('button').disabled=true;}}
 // Main event delegation.
-document.addEventListener('click',e=>{const link=e.target.closest('a[data-route]');if(link){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();navigate(link.getAttribute('href'));return;}if(e.target.closest('#toggleMenu')){menuOpen=!menuOpen;render();return;}if(e.target.closest('#installPwa,#installHero')){installHelp();return;}if(e.target.closest('#closeModal,#exitGame')){closeModal();return;}if(e.target.classList.contains('modal-backdrop')){closeModal();return;}
+document.addEventListener('click',e=>{const link=e.target.closest('a[data-route]');if(link){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();closeModal();navigate(link.getAttribute('href'));return;}if(e.target.closest('#toggleMenu')){menuOpen=!menuOpen;render();return;}if(e.target.closest('#installPwa,#installHero')){installHelp();return;}if(e.target.closest('#closeModal,#exitGame')){closeModal();return;}if(e.target.classList.contains('modal-backdrop')){closeModal();return;}
 const changeProject=e.target.closest('[data-project-toggle],[data-project-delete]');
 if(changeProject){
  const area=changeProject.dataset.area;
@@ -370,7 +418,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(!['workspaceForm','se
 if(f.id==='setupForm'){const k=f.dataset.area,info={};for(const [field] of C[k].fields){if(['safe_word','pickup_instructions'].includes(field))continue;const x=f.elements.namedItem(field);if(x)info[field]=String(x.value).trim().slice(0,120);}if(write('setup_'+k,info)){f.querySelector('#setupMsg').textContent=mode()+' · '+niceDate();toast(mode());}return;}
 if(f.id==='recordForm'){const key=f.dataset.key, title=f.querySelector('[name="title"]').value.trim().slice(0,120), note=f.querySelector('[name="note"]').value.trim().slice(0,500);if(!title)return;const items=read(key)||[];if(items.length>=60){toast('Maximum 60 local items. Remove one before adding more.');return;}items.unshift({title,note,time:niceDate()});if(write(key,items)){const parts=key.slice('list_'.length).split('_'),k=parts.shift(),id=parts.join('_');showModal('Saved items',noteList(k,id,id.replaceAll('-',' ')));}return;}
 if(f.id==='shortcutForm'){const name=f.querySelector('#shortcutName').value.trim().slice(0,70), url=safeUrl(f.querySelector('#shortcutUrl').value);if(!url){toast('Enter a complete http:// or https:// URL.');return;}const items=read('shortcuts')||[];if(items.length>30){toast('Shortcut limit reached.');return;}items.push({name,url});if(write('shortcuts',items))showModal('Website notes · display only',shortcuts());return;}handleGameForm(f);});
-window.addEventListener('autism-parent-refresh',()=>{cleanGame();render();});window.addEventListener('popstate',()=>{menuOpen=false;cleanGame();render();});window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pendingInstall=e;});window.addEventListener('online',()=>{const s=document.querySelector('#onlineStatus');if(s)s.textContent='Online';});window.addEventListener('offline',()=>{const s=document.querySelector('#onlineStatus');if(s)s.textContent='Offline';});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+window.addEventListener('autism-parent-refresh',()=>{cleanGame();render();});window.addEventListener('popstate',()=>{menuOpen=false;cleanGame();render();});window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pendingInstall=e;});window.addEventListener('online',()=>{const s=document.querySelector('#onlineStatus');if(s)s.textContent='Online';});window.addEventListener('offline',()=>{const s=document.querySelector('#onlineStatus');if(s)s.textContent='Offline';});document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.querySelector('.quietFull'))document.getElementById('quiet-toggle').click();else closeModal();}});
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('/autism-hub/sw.js',{scope:'/autism-hub/'}).catch(err=>console.warn('Hub offline cache unavailable',err)));
 render();
 if(location.hash==='#installPwa')installHelp();

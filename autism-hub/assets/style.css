@@ -99,3 +99,15 @@
  .app-header .nav-links.open{max-height:40vh;overflow:auto}
 }
 @media(max-height:550px){header.app-header{position:static}}
+.roomList{display:grid;gap:12px}
+.roomList a{min-height:52px}
+button.hub-quick{color:inherit;font:inherit;cursor:pointer}
+.workspace-pills a{background:white;color:#054756;padding:8px 12px;border-radius:16px;font-weight:700}
+#quiet-heading,#planPanel,#supportTitle{scroll-margin-top:13rem}
+@media(min-width:900px){.hub-quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:550px){.phone-strip{font-size:.82rem}.phone-strip strong{display:block}.hub-quick-grid{gap:10px}.hub-quick{font-size:.94rem;padding:12px}.workspace-hero .workspace-mascot{max-height:136px!important}.workspace-hero h1{font-size:1.65rem}.workspace-hero p{font-size:1rem}.app-header .head-actions .btn{font-size:.82rem}}
+
+.section-heading h1{font-size:clamp(1.42rem,3vw,2rem);line-height:1.2;margin:0 0 8px}
+@media(min-width:641px){.app-header .menu-toggle{display:none}}
+@media(min-width:641px) and (max-width:800px){.app-header .header-wrap{flex-direction:row}.app-header .head-actions{width:auto;max-width:50%}}
+@media(max-width:640px){.app-header .head-actions .menu-toggle{display:inline-flex}}

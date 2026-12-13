@@ -12,6 +12,15 @@ const caches={open:async()=>({addAll:async rs=>{for(const {url} of rs){
 vm.runInNewContext(sw,{self,caches,URL,Request:class{constructor(url){this.url=url}},fetch:async()=>{throw Error('offline')}});
 let wait;
 for(const type of ['install','activate']){handlers[type]({waitUntil:p=>wait=p});await wait}
+let resultStatus;
+const check=async()=>{
+ handlers.message({data:'autism-hub-cache-status',ports:[{postMessage:value=>resultStatus=value}],waitUntil:p=>wait=p});
+ await wait;
+};
+caches.open=async()=>({keys:async()=>Array.from(cache.keys(),path=>({url:origin+path}))});
+await check();assert.equal(resultStatus.ready,true);assert.equal(resultStatus.count,cache.size);
+const old=cache.get('/autism-hub/');cache.delete('/autism-hub/');
+await check();assert.equal(resultStatus.ready,false);cache.set('/autism-hub/',old);
 for(const [path,data] of cache){
  let result;
  handlers.fetch({request:{url:origin+path,method:'GET',mode:path.endsWith('/')?'navigate':'cors'},respondWith:p=>result=p});
@@ -39,6 +48,12 @@ for(const path of pages){
  assert.ok(html.includes("connect-src 'none'")&&html.includes("form-action 'none'"),path);
  fake.location.pathname=path;api.render();
  assert.match(root.innerHTML,/Privacy &amp; disclosures/);
+ assert.match(root.innerHTML,/<h1>/);
+ if(path==='/autism-hub/'){
+  assert.match(root.innerHTML,/data-quick="games"/);
+  assert.match(root.innerHTML,/Check installation &amp; offline access/);
+  assert.match(root.innerHTML,/Coming Soon/);
+ }
  assert.doesNotMatch(root.innerHTML,/Page not found|Remote device sharing|undefined|Not connected. Secure invitation/);
  assert.equal(root.innerHTML.includes('Donate to Support Autism'),path==='/autism-hub/',path);
  if(path.endsWith('/games/'))assert.match(root.innerHTML,/Pocket Garden.*Shape Studio/s);
