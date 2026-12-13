@@ -156,7 +156,15 @@ if(type==='pattern'&&v('pattern')!==null){if(g.revealing)return;const c=v('patte
 }
 function handleGameForm(form){const g=activeGame;if(!g)return;if(form.id==='wordGameForm'){const val=form.querySelector('input').value.trim().toUpperCase();feedback(val===g.word?'Correct! Great work.':'Try again — rearrange the letters.');if(val===g.word)form.querySelector('button').disabled=true;}if(form.id==='guessForm'){const n=Number(form.querySelector('input').value);if(!Number.isInteger(n)||n<1||n>20){feedback('Choose 1–20.');return;}g.moves++;feedback(n===g.answer?`Correct in ${g.moves} guesses!`:n<g.answer?'Higher!':'Lower!');if(n===g.answer)form.querySelector('button').disabled=true;}}
 // Main event delegation.
-document.addEventListener('click',e=>{const link=e.target.closest('a[data-route]');if(link){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();navigate(link.getAttribute('href'));return;}if(e.target.closest('#toggleMenu')){menuOpen=!menuOpen;render();return;}if(e.target.closest('#installPwa,#installHero')){if(pendingInstall){pendingInstall.prompt();pendingInstall.userChoice.finally(()=>{pendingInstall=null;});}else showModal('Install MEDTells Autism Mobile APP (PWA)',`<p>On iPhone / iPad: open the site in Safari and use Share → Add to Home Screen.</p><p>On Android: open Chrome's menu and select Install app or Add to Home screen.</p><p>Installability requires HTTPS and a supported browser.</p>`);return;}if(e.target.closest('#closeModal,#exitGame')){closeModal();return;}if(e.target.classList.contains('modal-backdrop')){closeModal();return;}
+function installHelp(){
+ showModal('Install MEDTells Autism Mobile APP (PWA)',`<p>Install Autism 360 on your phone, tablet or computer.</p><p><strong>iPhone / iPad:</strong> Open in Safari, tap Share, then Add to Home Screen.</p><p><strong>Android:</strong> Open in Chrome, tap the three-dot menu, then Install app or Add to Home screen.</p><p><strong>Chromebook / Windows:</strong> Open in Chrome or Edge. Look for the install icon in the address bar or the browser menu under Apps or Cast, save and share.</p><p>If you are already using the installed app, no further installation is needed.</p><div class="actions"><button type="button" class="btn" id="installFromHelp">Install app if available</button><button type="button" class="btn secondary" id="exitGame">Continue to Autism 360</button></div><p id="installHelpStatus" role="status"></p>`);
+}
+function requestInstall(){
+ if(!pendingInstall){const status=document.getElementById('installHelpStatus');if(status){status.textContent='The automatic installation prompt is unavailable. Follow the browser instructions above.';}else installHelp();return;}
+ const prompt=pendingInstall;pendingInstall=null;
+ try{Promise.resolve(prompt.prompt()).then(()=>prompt.userChoice).catch(()=>installHelp());}catch{installHelp();}
+}
+document.addEventListener('click',e=>{const link=e.target.closest('a[data-route]');if(link){if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();navigate(link.getAttribute('href'));return;}if(e.target.closest('#toggleMenu')){menuOpen=!menuOpen;render();return;}if(e.target.closest('#installPwa,#installHero,#installFromHelp')){requestInstall();return;}if(e.target.closest('#closeModal,#exitGame')){closeModal();return;}if(e.target.classList.contains('modal-backdrop')){closeModal();return;}
 const changeProject=e.target.closest('[data-project-toggle],[data-project-delete]');
 if(changeProject){
  const area=changeProject.dataset.area;
@@ -188,4 +196,6 @@ if(f.id==='shortcutForm'){const name=f.querySelector('#shortcutName').value.trim
 window.addEventListener('autism-parent-refresh',()=>{cleanGame();render();});window.addEventListener('popstate',()=>{menuOpen=false;cleanGame();render();});window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pendingInstall=e;});window.addEventListener('online',()=>{const s=document.querySelector('#onlineStatus');if(s)s.textContent='Online';});window.addEventListener('offline',()=>{const s=document.querySelector('#onlineStatus');if(s)s.textContent='Offline';});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
 if('serviceWorker'in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('/autism-hub/sw.js',{scope:'/autism-hub/'}).catch(err=>console.warn('Hub offline cache unavailable',err)));
 render();
+if(location.hash==='#installPwa')installHelp();
+window.addEventListener('hashchange',()=>{if(location.hash==='#installPwa')installHelp();});
 })();
