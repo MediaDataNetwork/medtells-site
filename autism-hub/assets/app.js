@@ -4,7 +4,7 @@
  */
 (() => {
 'use strict';
-const ROOT='/autism-hub/', V='2.0.0-beta.2', C=window.GB_CATALOG || {};
+const ROOT='/autism-hub/', V='2.0.0-beta.3', C=window.GB_CATALOG || {};
 const SERVICES=['senior','child','teen-tween','organization','anyone'];
 const SERVICE_LINKS=SERVICES.map(k=>({k,...C[k]})).filter(x=>x.title);
 const el=document.getElementById('root');
@@ -295,10 +295,57 @@ document.addEventListener('click',e=>{
 });
 
 function home(){
-const quick=[['🔒','Parental controls','/autism-hub/parents/'],['💬','My communication & routines','/autism-hub/everyday/'],['📚','Autism resource library','/autism-hub/resources/'],['💬','Help & resources','/autism-hub/help/'],['📺','Autism TV','/autism-tv/channel-3/'],['📰','Autism News','/autism-tv/news/'],['🏛️','Government support','https://www.usa.gov/disability-benefits'],['🗺️','Maps','/autism-hub/maps/'],['📅','Daily checklists','planPanel'],['🌿','Quiet space','quiet-heading'],['💚','My support card','supportTitle'],['✓','Check this device','/autism-hub/status/'],['🔗','Family time','/autism-hub/link/'],['🧩','Games','games'],['🔐','Phone storage','/autism-hub/account/']];
+const quick=[['🔒','Parental controls','/autism-hub/parents/'],['📍','Find Phone','/autism-hub/find-phone/'],['💬','My communication & routines','/autism-hub/everyday/'],['📚','Autism resource library','/autism-hub/resources/'],['💬','Help & resources','/autism-hub/help/'],['📺','Autism TV','/autism-tv/channel-3/'],['📰','Autism News','/autism-tv/news/'],['🏛️','Government support','https://www.usa.gov/disability-benefits'],['🗺️','Maps','/autism-hub/maps/'],['📅','Daily checklists','planPanel'],['🌿','Quiet space','quiet-heading'],['💚','My support card','supportTitle'],['✓','Check this device','/autism-hub/status/'],['🔗','Family time','/autism-hub/link/'],['🧩','Games','games'],['🔐','Phone storage','/autism-hub/account/']];
 return mascotHead('daily','Welcome to MEDTells Autism 360','Your everyday hub for autistic people of all ages, families, caregivers, educators and support teams. Choose what matters to you, at your own pace.','MEDTELLS · YOUR FAMILY HOME')+`<div class="section-heading"><h2>What would you like to do today?</h2></div><div class="hub-quick-grid">${quick.map(([i,n,u])=>!u.startsWith('/')&&!u.startsWith('https:')?`<button class="hub-quick" type="button" data-quick="${u}"><span aria-hidden="true">${i}</span><strong>${n}</strong></button>`:`<a class="hub-quick" href="${u}" ${u.startsWith(ROOT)?'data-route':''}><span aria-hidden="true">${i}</span><strong>${n}</strong></a>`).join('')}</div>`+`<section class="card autism-start"><h2>Your space. Your choices.</h2><p>Use a communication board, visual routine and quiet space, or browse all of the autism resources in one place.</p><div class="actions"><a data-route class="btn" href="/autism-hub/everyday/">Open my everyday space</a><a data-route class="btn secondary" href="/autism-hub/resources/">Explore all autism resources</a></div></section>`+(!route(location.pathname)?homeExtras():'')+projectPanel('daily')+`<div class="notice warn">Adult supervision is recommended for children. Do not store identifying child information, medical records or confidential data. This is not an emergency or location monitoring service. In a US emergency call 911.</div><div class="actions"><a class="btn secondary" href="/autism/">Autism 360</a><a class="btn secondary" href="/healthcare/">Healthcare Orchestrator</a></div>`;
 }
 function help(){return pageHead('Help & resources','General information and family resources.')+`<div class="card"><a class="btn secondary" href="/autism/">Autism 360 resources</a> <a class="btn secondary" data-route href="/autism-hub/resources/">Find MEDTells autism resources</a><p>External services have separate privacy settings. Do not submit private information.</p></div>`;}
+function finderLink(url,label,primary=false){
+ return `<a class="btn ${primary?'':'secondary'}" href="${url}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${label} ↗</a>`;
+}
+function finderEntry(){
+ return `<section class="card finder-entry"><div><h2>Find a family phone</h2><p>Use Apple or Google with family permissions or voluntary sharing.</p></div><a class="btn" data-route href="/autism-hub/find-phone/">Find Phone</a></section>`;
+}
+function finder(){
+ const apple=finderLink('https://www.icloud.com/find/','Open Apple Find Devices',true);
+ const google=finderLink('https://www.android.com/find/','Open Google Find Hub',true);
+ const maps=finderLink('https://www.google.com/maps/','Open Google Maps',true);
+ return pageHead('Find Phone','Start on the parent’s phone. Choose the situation that fits.')+`
+ <div class="finder-intro"><strong>Looking for a phone that is already missing?</strong>
+ Use an existing family connection or sharing permission. A phone number or Autism 360 PIN cannot locate another device. Check the time on the map. A device location may be old or approximate and may not be where the person is now.</div>
+ <div class="finder-options">
+ <section class="card"><h2>My child’s managed phone</h2><p>For a parent or guardian managing the child’s device. Explain location sharing to your child and set it up together.</p>
+ <details><summary>Child’s iPhone</summary>
+ <p><strong>On the parent’s iPhone</strong> · Open <b>Find My → Devices</b> and choose the child’s iPhone. On another phone, try the Apple website with your own family account.</p>
+ <div class="actions">${apple}</div>
+ <h3>First-time setup</h3>
+ <ol><li>Set up Apple Family Sharing and add the child’s account.</li><li>On the child’s iPhone, open Settings, tap the account name, then Find My. Turn on Find My iPhone.</li><li>In Settings → Family → Location Sharing, share with the parent. Check that the device appears on the parent’s phone.</li></ol>
+ ${finderLink('https://support.apple.com/en-us/105107','Apple family setup')}</details>
+ <details><summary>Child’s Android phone</summary>
+ <p><strong>On the parent’s phone</strong> · In Google Family Link, tap <b>Location</b> and choose your child. For a missing device, open Find Hub with the supervising account and look under <b>Family devices</b>.</p>
+ <div class="actions">${google}</div>
+ <h3>First-time setup</h3>
+ <ol><li>Use Family Link to supervise the child’s Google account on the Android phone.</li><li>On the parent’s phone, open Family Link → Location → Set up location. Select the child and follow the prompts.</li><li>Check that location is enabled on the child’s phone. Confirm the device appears on the parent’s map.</li></ol>
+ ${finderLink('https://support.google.com/families/answer/7103413?hl=en','Google family setup')}</details>
+ </section>
+ <section class="card"><h2>An adult sharing by choice</h2><p>The adult chooses the recipient and duration on their own phone. They can decline or stop at any time. Use your own account to view a location they have shared.</p>
+ <details><summary>Both phones are iPhones</summary>
+ <p><strong>On the parent’s phone</strong> · Open <b>Find My → People</b> and tap the adult’s name after they share.</p>
+ <h3>On the adult’s iPhone</h3>
+ <ol><li>Open Find My → People, tap + and choose Share My Location.</li><li>Select the parent, tap Send and choose a duration. Try one hour for a short check-in.</li><li>To stop early, select the parent in People and choose <b>Stop Sharing My Location</b>.</li></ol>
+ ${finderLink('https://support.apple.com/en-us/105104','Apple sharing guide')}</details>
+ <details><summary>Android or a mix of phones</summary>
+ <p><strong>On the parent’s phone</strong> · In the Google Maps app, tap your profile picture → <b>Location sharing</b> and select the adult’s profile. If the website opens, switch to the Maps app.</p>
+ <div class="actions">${maps}</div>
+ <h3>On the adult’s phone</h3>
+ <ol><li>Open Google Maps, tap the profile picture and choose Location sharing → New share.</li><li>Choose a duration, select the parent’s Google account directly and tap Share. Avoid public links.</li><li>To stop, open Location sharing, choose the parent and tap <b>Stop</b>.</li></ol>
+ ${finderLink('https://support.google.com/maps/answer/15437054?hl=en','Google sharing guide')}</details>
+ </section></div>
+ <section class="card"><h2>Before you ring a phone</h2><p>Check the map first. A loud sound can be distressing. Use Play Sound only if appropriate. Autism 360 never rings a phone automatically.</p>
+ <p><strong>Privacy</strong> · MEDTells does not request coordinates or keep a location history. The buttons open outside services in a separate tab. Apple or Google may process and store location data under their own settings and policies. Skip location sharing if you need all data to stay on the phone.</p>
+ <p>Instructions are available offline after the app is cached. Maps require a connection. If someone may be in immediate danger, call local emergency services directly.</p>
+ <a data-route href="/autism-hub/parents/">Back to parental controls</a></section>`;
+}
+
 function maps(){return pageHead('Find a place','External maps do not share your location with Caregiver Hub.')+`<div class="card"><a href="https://www.google.com/maps/" class="btn">Open Google Maps</a></div>`;}
 
 
@@ -348,7 +395,7 @@ if(['child-screen-time','teen-screen-time'].includes(id)){showModal(name,`<p>App
 if(['child-maps','teen-map','org-locations'].includes(id)){showModal(name,`<p>Use your device's map application for directions; this app does not track or share location.</p><a class="btn secondary" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">Open maps</a>`);return;}
 const storageLabel=name;showModal(name,noteList(k,id,storageLabel));
 }
-function render(){const seg=route(location.pathname).split('/').filter(Boolean);const first=seg[0]||'',second=seg[1]||'';if(first!=='parents')window.AutismParents.lock();let content='';const active=SERVICES.includes(first)||['all-services','everyday','resources'].includes(first)?first:'';if(!first)content=home();else if(first==='all-services')content=allServices();else if(SERVICES.includes(first)){if(!second)content=service(first);else if(second==='setup')content=setup(first);else if(second==='games')content=games(first);else content=notFound();}else if(first==='everyday')content=everyday();else if(first==='resources')content=autismResources();else if(first==='help')content=help();else if(first==='maps')content=maps();else if(first==='account')content=account();else if(first==='link')content=familyLink();else if(first==='parents')content=pageHead('Parental controls','Supervision on this device only. Review privacy and game settings together.')+window.AutismParents.view();else if(first==='privacy')content=privacy();else if(first==='status')content=status();else if(first==='activation')content=home();else content=notFound();el.innerHTML=header(active)+`<main class="page" id="main">${content}${footer(active)}</main>`;document.title=`${active?(C[active]?.title||'All Services')+' | ':''}Autism 360 · MEDTells`;prepare();}
+function render(){const seg=route(location.pathname).split('/').filter(Boolean);const first=seg[0]||'',second=seg[1]||'';if(first!=='parents')window.AutismParents.lock();let content='';const active=SERVICES.includes(first)||['all-services','everyday','resources'].includes(first)?first:'';if(!first)content=home();else if(first==='all-services')content=allServices();else if(SERVICES.includes(first)){if(!second)content=service(first);else if(second==='setup')content=setup(first);else if(second==='games')content=games(first);else content=notFound();}else if(first==='everyday')content=everyday();else if(first==='resources')content=autismResources();else if(first==='help')content=help();else if(first==='find-phone')content=finder();else if(first==='maps')content=maps();else if(first==='account')content=account();else if(first==='link')content=familyLink();else if(first==='parents')content=pageHead('Parental controls','Supervision on this device only. Review privacy and game settings together.')+finderEntry()+window.AutismParents.view();else if(first==='privacy')content=privacy();else if(first==='status')content=status();else if(first==='activation')content=home();else content=notFound();el.innerHTML=header(active)+`<main class="page" id="main">${content}${footer(active)}</main>`;document.title=`${active?(C[active]?.title||'All Services')+' | ':''}Autism 360 · MEDTells`;prepare();}
 function notFound(){return pageHead('Page not found','This tool is no longer available at this address.')+`<a class="btn" href="/autism-hub/" data-route>Return to Hub home</a>`;}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function play(k,type){cleanGame();if(!window.AutismParents.allowGame()){toast('Games are unavailable under the current parent settings.');return;}cleanGame();const game=C[k]?.games?.find(g=>g.type===type);if(!game)return;activeGame={k,type,moves:0};showModal(game.title,`<div class="game-stage" id="gameStage" role="group" aria-label="${esc(game.title)}"></div><div class="actions"><button class="btn secondary" id="resetGame" data-area="${esc(k)}" data-play="${esc(type)}">Play again</button><button class="btn ghost" id="exitGame">Back to games</button></div>`);startGame();window.AutismParents.startGame(()=>{closeModal();toast('Daily game time is complete.');});}

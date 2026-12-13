@@ -111,3 +111,16 @@ button.hub-quick{color:inherit;font:inherit;cursor:pointer}
 @media(min-width:641px){.app-header .menu-toggle{display:none}}
 @media(min-width:641px) and (max-width:800px){.app-header .header-wrap{flex-direction:row}.app-header .head-actions{width:auto;max-width:50%}}
 @media(max-width:640px){.app-header .head-actions .menu-toggle{display:inline-flex}}
+.finder-entry,.finder-options{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.finder-entry{align-items:center;grid-template-columns:1fr auto}
+.finder-entry h2,.finder-entry p,.finder-options h2{margin:0 0 6px}
+.finder-intro{background:#e0f5ee;border-left:5px solid #006e69;border-radius:10px;padding:18px;line-height:1.6;color:#133a47}
+.finder-intro strong{display:block}
+.finder-options .card{margin:16px 0;line-height:1.55}
+.finder-options summary{padding:16px 12px;font-weight:750;color:#075557;cursor:pointer;background:#e8f7f6;border-radius:12px}
+.finder-options summary:focus-visible{outline:3px solid #b86c04}
+.finder-options details{margin:12px 0}
+.finder-options li{margin-bottom:10px}
+.finder-options ol{padding-left:22px}
+.finder-options .btn{white-space:normal;min-height:48px}
+@media(max-width:760px){.finder-options,.finder-entry{grid-template-columns:1fr;gap:8px}.finder-options .card{margin:6px 0}}

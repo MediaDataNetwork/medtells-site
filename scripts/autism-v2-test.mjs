@@ -42,7 +42,7 @@ const hook='window.testAPI={render,write,read,seal,unseal,derive,planPanel,cardP
 vm.runInContext(app.replace(/\}\)\(\);\s*$/,hook+'})();'),env);
 const api=fake.testAPI;
 const pages=[...cache.keys()].filter(x=>x.endsWith('/')&&!x.endsWith('/classroom/'));
-assert.equal(pages.length,25);
+assert.equal(pages.length,26);
 for(const path of pages){
  const html=cache.get(path).toString();
  assert.ok(html.includes("connect-src 'none'")&&html.includes("form-action 'none'"),path);
@@ -53,13 +53,23 @@ for(const path of pages){
   const grid=root.innerHTML.split('class="hub-quick-grid">')[1].split('</div>')[0];
   const tiles=grid.split('class="hub-quick"').slice(1);
   assert.match(tiles[0],/href="\/autism-hub\/parents\/".*Parental controls/);
-  assert.match(tiles[13],/data-quick="games".*Games/);
+  assert.match(tiles[1],/find-phone.*Find Phone/);
+  assert.match(tiles[14],/data-quick="games".*Games/);
   assert.equal(tiles.filter(t=>t.includes('data-quick="games"')).length,1);
   assert.match(root.innerHTML,/Check installation &amp; offline access/);
   assert.match(root.innerHTML,/Coming Soon/);
  }
  assert.doesNotMatch(root.innerHTML,/Page not found|Remote device sharing|undefined|Not connected. Secure invitation/);
  assert.equal(root.innerHTML.includes('Donate to Support Autism'),path==='/autism-hub/',path);
+ if(path.endsWith('/parents/'))assert.match(root.innerHTML,/find-phone.*Find Phone/);
+ if(path.endsWith('/find-phone/')){
+  assert.equal(root.innerHTML.match(/<summary>/g).length,4);
+  for(const target of ['https://www.icloud.com/find/','https://www.android.com/find/','https://www.google.com/maps/']){
+   assert.ok(root.innerHTML.includes('href="'+target+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"'));
+  }
+  assert.match(root.innerHTML,/Stop Sharing My Location/);
+  assert.doesNotMatch(app,/navigator\.geolocation|getCurrentPosition|watchPosition/);
+ }
  if(path.endsWith('/games/'))assert.match(root.innerHTML,/Pocket Garden.*Shape Studio/s);
 }
 assert.equal(api.phone(),false);
