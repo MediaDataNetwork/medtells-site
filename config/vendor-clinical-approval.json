@@ -1,0 +1,55 @@
+{
+  "mode": "nonclinical-only",
+  "clinicalActivation": false,
+  "review": "pending",
+  "vendors": [
+    {
+      "name": "CareFlowIQ / Milliman",
+      "approved": false,
+      "portal": null,
+      "contractVerified": false,
+      "privacyReviewVerified": false,
+      "dataFlowVerified": false
+    },
+    {
+      "name": "Engagewell.ai",
+      "approved": false,
+      "portal": null,
+      "contractVerified": false,
+      "privacyReviewVerified": false,
+      "dataFlowVerified": false
+    },
+    {
+      "name": "Phoenix Life Sciences",
+      "approved": false,
+      "portal": null,
+      "contractVerified": false,
+      "privacyReviewVerified": false,
+      "dataFlowVerified": false
+    },
+    {
+      "name": "Healthcare providers",
+      "approved": false,
+      "portal": null,
+      "contractVerified": false,
+      "privacyReviewVerified": false,
+      "dataFlowVerified": false
+    },
+    {
+      "name": "CorePLUS",
+      "approved": false,
+      "portal": null,
+      "contractVerified": false,
+      "privacyReviewVerified": false,
+      "dataFlowVerified": false
+    },
+    {
+      "name": "Wanido",
+      "approved": false,
+      "portal": null,
+      "contractVerified": false,
+      "privacyReviewVerified": false,
+      "dataFlowVerified": false
+    }
+  ]
+}
