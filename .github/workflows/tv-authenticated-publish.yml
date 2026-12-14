@@ -21,7 +21,7 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main' && inputs.confirm_public == true
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,6 +37,11 @@ jobs:
           node scripts/test-tv-publication.cjs
           node scripts/prepare-tv-publication.cjs
           node scripts/test-tv-cloud-media.js
+      - name: Confirm production Pages configuration before committing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh api "repos/$GH_REPO/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
       - name: Commit only the catalog
         run: |
           set -eu
@@ -65,3 +70,7 @@ jobs:
             sleep 8
           done
           echo '::error::Catalog committed but live publication not verified'; exit 1
+      - name: Install browser verification dependency
+        run: npm install --no-save --ignore-scripts @playwright/test@1.51.1
+      - name: Verify playback after publication
+        run: node scripts/verify-tv-live.mjs
