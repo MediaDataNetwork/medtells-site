@@ -1,0 +1,35 @@
+name: Free educational programming checks
+on:
+  push:
+    branches: [tv-free-programming-20261214, main]
+    paths: ['tv/free-programs/**','tv/cloud-media/**','tv/index.html','autism-tv/channel-3/index.html','scripts/test-free-programs.cjs','.github/workflows/tv-free-programs.yml']
+  pull_request:
+    paths: ['tv/free-programs/**','tv/cloud-media/**','scripts/test-free-programs.cjs']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tv/free-programs/free.js && node --check tv/cloud-media/viewer.js && node scripts/test-free-programs.cjs
+  live:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify deployed directory
+        run: |
+          set -eu
+          for i in $(seq 1 30); do
+            if curl -fsSL --max-time 15 "https://medtells.com/tv/free-programs/programs.json?release=${GITHUB_SHA}&attempt=$i" -o /tmp/free.json && cmp -s /tmp/free.json tv/free-programs/programs.json && curl -fsSL --max-time 15 "https://medtells.com/tv/free-programs/?release=${GITHUB_SHA}" -o /tmp/free.html && cmp -s /tmp/free.html tv/free-programs/index.html && curl -fsSL --max-time 15 "https://medtells.com/tv/cloud-media/?network=senior&release=${GITHUB_SHA}" -o /tmp/tv.html && grep -Fq 'id="free-programs-link"' /tmp/tv.html; then
+              echo 'PASS live free programming directory and shared catalog link'; exit 0
+            fi
+            sleep 8
+          done
+          exit 1
