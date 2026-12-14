@@ -1,9 +1,9 @@
 name: TV cloud catalog checks
 on:
   push:
-    branches: [tv-cloud-media-manager-20261214, main]
+    branches: [tv-cloud-media-manager-20261214, tv-copyright-rights-20261214, main]
   pull_request:
-    paths: ['tv/cloud-media/**','master-admin/tv-media/**','scripts/test-tv-cloud-media.js']
+    paths: ['tv/cloud-media/**','master-admin/tv-media/**','scripts/test-tv-cloud-media.js','scripts/test-tv-publication.cjs','scripts/prepare-tv-publication.cjs','scripts/tv-legacy-rights-baseline.json','.github/workflows/tv-cloud-media.yml']
 permissions:
   contents: read
 jobs:
@@ -16,3 +16,5 @@ jobs:
           node-version: '22'
       - run: node --check tv/cloud-media/catalog.js && node --check tv/cloud-media/viewer.js && node --check master-admin/tv-media/manager.js
       - run: node scripts/test-tv-cloud-media.js
+
+      - run: node scripts/test-tv-publication.cjs
