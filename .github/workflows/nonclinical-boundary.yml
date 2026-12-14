@@ -1,0 +1,17 @@
+name: Nonclinical release boundary
+on:
+  pull_request:
+  push:
+    branches:
+      - vendor-managed-no-phi-20261214
+permissions:
+  contents: read
+jobs:
+  nonclinical-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/check_nonclinical_boundary.py
