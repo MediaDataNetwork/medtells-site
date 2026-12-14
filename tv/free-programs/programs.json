@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "reviewedOn": "2026-12-14",
+  "delivery": "external-links-only",
+  "programs": [
+    {
+      "id": "cdc-milestone-tracker",
+      "title": "CDC Milestone Tracker App",
+      "creator": "Centers for Disease Control and Prevention",
+      "channel": "Autism Family Support",
+      "description": "A parent resource for tracking early developmental milestones.",
+      "url": "https://www.youtube.com/watch?v=lUyI1ZYyfJc",
+      "source": "https://www.cdc.gov/act-early/resources/videos.html",
+      "rights": "CDC explicitly invites website sharing; original-provider viewing only."
+    },
+    {
+      "id": "cdc-milestones-families",
+      "title": "Milestones Matter for Families!",
+      "creator": "Centers for Disease Control and Prevention",
+      "channel": "Autism Family Support",
+      "description": "Families discuss learning about child development and recognizing milestones.",
+      "url": "https://www.youtube.com/watch?v=T7bCsIIpC7M",
+      "source": "https://www.cdc.gov/act-early/resources/videos.html",
+      "rights": "CDC explicitly invites website sharing; original-provider viewing only."
+    },
+    {
+      "id": "cdc-director",
+      "title": "Learn the Signs. Act Early. One Director’s Story",
+      "creator": "Centers for Disease Control and Prevention",
+      "channel": "Autism 360",
+      "description": "Developmental monitoring in early learning settings, intended for parents and educators.",
+      "url": "https://www.youtube.com/watch?v=iSZilw8UGFw",
+      "source": "https://www.cdc.gov/act-early/resources/videos.html",
+      "rights": "CDC explicitly invites website sharing; original-provider viewing only."
+    },
+    {
+      "id": "cdc-doctor",
+      "title": "Learn the Signs. Act Early. One Doctor’s Story",
+      "creator": "Centers for Disease Control and Prevention",
+      "channel": "Healthcare",
+      "description": "How a clinician uses developmental monitoring resources with families.",
+      "url": "https://www.youtube.com/watch?v=kNryVS-l26I",
+      "source": "https://www.cdc.gov/act-early/resources/videos.html",
+      "rights": "CDC explicitly invites website sharing; original-provider viewing only."
+    },
+    {
+      "id": "cdc-asl",
+      "title": "Concerned About Your Child’s Development? (ASL)",
+      "creator": "Centers for Disease Control and Prevention",
+      "channel": "Autism Family Support",
+      "description": "Guidance for caregivers in American Sign Language.",
+      "url": "https://www.youtube.com/watch?v=uD68lmY9TWI",
+      "source": "https://www.cdc.gov/act-early/resources/videos.html",
+      "rights": "CDC explicitly invites website sharing; original-provider viewing only."
+    },
+    {
+      "id": "nia-workout-10",
+      "title": "10-minute Workout for Older Adults",
+      "creator": "National Institute on Aging",
+      "channel": "Senior 360",
+      "description": "A guided exercise video covering strength, flexibility and balance. Choose movements appropriate for your ability.",
+      "url": "https://www.youtube.com/watch?v=G1lwVhnnkoU",
+      "source": "https://www.nia.nih.gov/health/exercise-and-physical-activity/three-types-exercise-can-improve-your-health-and-physical",
+      "rights": "Original official channel link; no copying or embedding authorized by this listing."
+    },
+    {
+      "id": "nia-workout-15",
+      "title": "15-minute Workout for Older Adults",
+      "creator": "National Institute on Aging",
+      "channel": "Senior 360",
+      "description": "A longer guided exercise session with warm-up and cool-down. Seek professional advice when appropriate.",
+      "url": "https://www.youtube.com/watch?v=Ev6yE55kYGw",
+      "source": "https://www.nia.nih.gov/toolkit/exercise",
+      "rights": "Original official channel link; no copying or embedding authorized by this listing."
+    },
+    {
+      "id": "ftc-pass-it-on",
+      "title": "Pass It On — Protect Yourself from Scams",
+      "creator": "Federal Trade Commission",
+      "channel": "Senior 360",
+      "description": "Learn how to start conversations about recognizing and avoiding scams.",
+      "url": "https://consumer.ftc.gov/media/79830",
+      "source": "https://consumer.ftc.gov/media/79830",
+      "rights": "Official source page link; no media copied."
+    },
+    {
+      "id": "loc-market-street",
+      "title": "A Trip Down Market Street Before the Fire (1906)",
+      "creator": "Miles Brothers · Library of Congress",
+      "channel": "Senior 360",
+      "description": "A historic film showing San Francisco before the 1906 earthquake and fire.",
+      "url": "https://www.loc.gov/item/00694408/",
+      "source": "https://www.loc.gov/item/00694408/",
+      "rights": "Library of Congress identifies this collection as public domain; link only in this release."
+    },
+    {
+      "id": "nasa-moon",
+      "title": "Tour of the Moon in 4K",
+      "creator": "NASA Scientific Visualization Studio",
+      "channel": "Science and Discovery",
+      "description": "Explore lunar terrain using imagery and data from the Lunar Reconnaissance Orbiter.",
+      "url": "https://science.nasa.gov/resource/tour-of-the-moon-4k/",
+      "source": "https://svs.gsfc.nasa.gov/4619/",
+      "rights": "Official source link; music and other components require separate review before any copying."
+    }
+  ]
+}
