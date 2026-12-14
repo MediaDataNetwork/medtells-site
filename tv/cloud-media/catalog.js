@@ -17,5 +17,6 @@ function catalog(c){if(!c||c.version!==1||!Array.isArray(c.programs)||c.programs
 function embed(id){if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw Error('Invalid video ID');return 'https://www.youtube-nocookie.com/embed/'+id;}
 function available(c,now=Date.now()){return catalog(c).programs.filter(p=>!p.publishAt||Date.parse(p.publishAt)<=now);}
 function networkChannels(network){if(network==='autism')return ['Autism 360','Autism Family Support','Children'];if(network==='senior')return ['Senior 360'];return channels.slice();}
-const api={channels,validate,catalog,embed,available,networkChannels};if(typeof module!=='undefined')module.exports=api;else root.TVCloud=api;
+function player(p){validate(p);if(p.mediaPath){const v=document.createElement('video');v.controls=true;v.playsInline=true;v.preload='none';v.style.width='100%';v.style.aspectRatio='16 / 9';v.src=p.mediaPath;v.setAttribute('aria-label',p.title);if(p.captionPath){const t=document.createElement('track');t.kind='captions';t.src=p.captionPath;t.srclang=p.language;t.label=p.language==='es'?'Spanish':'English';t.default=true;v.append(t);}return v;}const f=document.createElement('iframe');f.src=embed(p.youtubeId);f.title=p.title;f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.allow='encrypted-media; picture-in-picture';return f;}
+const api={channels,validate,catalog,embed,available,networkChannels,player};if(typeof module!=='undefined')module.exports=api;else root.TVCloud=api;
 })(typeof window!=='undefined'?window:globalThis);
