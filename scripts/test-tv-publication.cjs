@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs');
 const {prepare}=require('./prepare-tv-publication.cjs');
-const current=fs.readFileSync('tv/cloud-media/catalog.json'),catalog=JSON.parse(current);
+const current=fs.readFileSync('scripts/tv-legacy-rights-baseline.json'),catalog=JSON.parse(current);
 const baseSha256=crypto.createHash('sha256').update(current).digest('hex');
 const req={baseSha256,catalog};
 assert.deepEqual(JSON.parse(prepare(JSON.stringify(req),current)),catalog);
