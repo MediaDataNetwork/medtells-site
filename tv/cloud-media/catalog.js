@@ -12,5 +12,6 @@ function validate(p){
 function catalog(c){if(!c||c.version!==1||!Array.isArray(c.programs)||c.programs.length>1000||Object.keys(c).some(k=>!['version','programs'].includes(k)))throw Error('Invalid catalog');const seen=new Set();c.programs.forEach(p=>{validate(p);if(seen.has(p.id))throw Error('Duplicate program ID');seen.add(p.id)});return c;}
 function embed(id){if(!/^[A-Za-z0-9_-]{11}$/.test(id))throw Error('Invalid video ID');return 'https://www.youtube-nocookie.com/embed/'+id;}
 function available(c,now=Date.now()){return catalog(c).programs.filter(p=>!p.publishAt||Date.parse(p.publishAt)<=now);}
-const api={channels,validate,catalog,embed,available};if(typeof module!=='undefined')module.exports=api;else root.TVCloud=api;
+function networkChannels(network){if(network==='autism')return ['Autism 360','Autism Family Support','Children'];if(network==='senior')return ['Senior 360'];return channels.slice();}
+const api={channels,validate,catalog,embed,available,networkChannels};if(typeof module!=='undefined')module.exports=api;else root.TVCloud=api;
 })(typeof window!=='undefined'?window:globalThis);
