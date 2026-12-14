@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs');
 const {prepare}=require('./prepare-tv-publication.cjs');
-const current=fs.readFileSync('tv/cloud-media/catalog.json'),catalog=JSON.parse(current);
+const current=fs.readFileSync('scripts/tv-legacy-rights-baseline.json'),catalog=JSON.parse(current);
 const baseSha256=crypto.createHash('sha256').update(current).digest('hex');
 const req={baseSha256,catalog};
 assert.deepEqual(JSON.parse(prepare(JSON.stringify(req),current)),catalog);
@@ -10,3 +10,17 @@ assert.throws(()=>prepare(JSON.stringify({...req,extra:'forbidden'}),current));
 const first=catalog.programs[0];
 for(const program of [{...first,approved:false},{...first,mediaPath:'https://drive.google.com/file/d/private'},{...first,description:'https://drive.google.com/file/d/private'}])assert.throws(()=>prepare(JSON.stringify({...req,catalog:{version:1,programs:[program]}}),current));
 console.log('Authenticated publication payload validation tests passed');
+
+const v=require('../tv/cloud-media/catalog.js');
+const valid={id:'synthetic-rights-test',title:'Synthetic example',description:'Test data only',channel:'Senior 360',language:'en',youtubeId:'abcdefghijk',captions:false,publishAt:'',approved:true,rights:{creator:'Test creator',source:'https://www.youtube.com/watch?v=abcdefghijk',license:'embed',evidenceRef:'RIGHTS-TEST-0001',credit:'Test creator credit',scope:'Synthetic test permission only',reviewedOn:'2026-01-01',modified:false,changes:'',commercial:true,thirdParty:true,termsReviewed:true,shareAlike:false}};
+const run=program=>prepare(JSON.stringify({...req,catalog:{version:1,programs:[program]}}),current);
+assert.doesNotThrow(()=>run(valid));
+const noRights={...valid};delete noRights.rights;assert.throws(()=>run(noRights));
+assert.throws(()=>run({...first,title:first.title+' changed'}));
+for(const patch of [{license:'ccByNc'},{license:'unknown'},{creator:''},{source:'https://drive.google.com/file/d/private'},{source:'https://www.youtube.com/watch?v=wrong'},{commercial:false},{thirdParty:false},{termsReviewed:false},{evidenceRef:''},{reviewedOn:'2099-01-01'},{modified:true,changes:'Edited'}])assert.throws(()=>run({...valid,rights:{...valid.rights,...patch}}));
+assert.throws(()=>run({...valid,rights:{...valid.rights,license:'ccByNd',modified:true,changes:'Edited'}}));
+assert.throws(()=>run({...valid,rights:{...valid.rights,license:'ccBySa',modified:true,changes:'Edited',shareAlike:false}}));
+assert.doesNotThrow(()=>run({...valid,rights:{...valid.rights,license:'ccBySa',modified:true,changes:'Edited',shareAlike:true}}));
+assert.doesNotThrow(()=>run({...valid,rights:{...valid.rights,license:'written',scope:'Test separate written commercial permission'}}));
+assert.throws(()=>v.enforceRights({version:1,programs:[first]},{version:1,programs:[]}));
+console.log('Copyright rights safeguards passed');
