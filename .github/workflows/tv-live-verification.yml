@@ -1,0 +1,25 @@
+name: Verify live MEDTells TV playback
+on:
+  push:
+    branches: [tv-authenticated-publish-20261214, main]
+    paths: ['tv/**','master-admin/tv-media/**','scripts/verify-tv-live.mjs','scripts/prepare-tv-publication.cjs','scripts/test-tv-publication.cjs','.github/workflows/tv-live-verification.yml','.github/workflows/tv-authenticated-publish.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify publication payload safeguards
+        run: node scripts/test-tv-publication.cjs
+      - name: Install browser test dependency
+        run: npm install --no-save --ignore-scripts @playwright/test@1.51.1
+      - name: Check live catalog and actual browser playback
+        run: node scripts/verify-tv-live.mjs
