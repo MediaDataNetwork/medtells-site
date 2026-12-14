@@ -1,0 +1,12 @@
+'use strict';
+const assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs');
+const {prepare}=require('./prepare-tv-publication.cjs');
+const current=fs.readFileSync('tv/cloud-media/catalog.json'),catalog=JSON.parse(current);
+const baseSha256=crypto.createHash('sha256').update(current).digest('hex');
+const req={baseSha256,catalog};
+assert.deepEqual(JSON.parse(prepare(JSON.stringify(req),current)),catalog);
+assert.throws(()=>prepare(JSON.stringify({...req,baseSha256:'0'.repeat(64)}),current));
+assert.throws(()=>prepare(JSON.stringify({...req,extra:'forbidden'}),current));
+const first=catalog.programs[0];
+for(const program of [{...first,approved:false},{...first,mediaPath:'https://drive.google.com/file/d/private'},{...first,description:'https://drive.google.com/file/d/private'}])assert.throws(()=>prepare(JSON.stringify({...req,catalog:{version:1,programs:[program]}}),current));
+console.log('Authenticated publication payload validation tests passed');
