@@ -62,3 +62,11 @@
   font-style: italic !important;
   line-height: 1.3 !important;
 }
+
+.medtells-saas-hero .mt-hero-copy h2 {margin-bottom:0!important}
+.medtells-saas-hero .mt-hero-copy h2 + p.mt-lead {margin:.5em 0 8px!important}
+.medtells-saas-hero .mt-hero-copy p.mt-lead + p.mt-lead {margin:0!important;line-height:1.4!important}
+.mt-hero-copy .mt-strengths {display:grid;gap:2px;margin:6px 0 0;padding:0;list-style:none}
+.mt-hero-copy .mt-strengths li {display:flex;align-items:center;gap:7px;margin:0;padding:0;font-size:16px;font-weight:700;line-height:1.2}
+.mt-hero-copy .mt-strengths path {fill:#efac00!important}
+.medtells-saas-hero .mt-hero-copy .mt-strengths + .mt-actions {margin-top:12px!important}
