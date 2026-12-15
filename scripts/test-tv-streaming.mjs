@@ -123,6 +123,23 @@ try{
  await p.screenshot({path:'/tmp/medtells-tv-fitness-mobile.png',fullPage:false});
  await p.setViewportSize({width:1440,height:1000});await open('/tv/');await p.waitForFunction(n=>document.querySelectorAll('#stream-shelf-container .stream-card').length===n,count);
  console.log('PASS Senior Fitness: 50 entries, safety acknowledgment before provider links, revocable acknowledgment, exercise type and duration filters, mobile and senior directory');
+ const nutritionEntries=free.filter(x=>x.channel==='Healthy Eating and Nutrition');
+ await p.waitForFunction(n=>document.querySelectorAll('#shelf-healthy-eating-and-nutrition .stream-card').length===n,nutritionEntries.length);
+ await p.locator('#shelf-healthy-eating-and-nutrition [data-program-key="free:nutrition-overnight-oats"] .stream-card-open').click();
+ await p.waitForURL('**/tv/free-programs/?program=nutrition-overnight-oats');
+ await p.locator('#nutrition-notice').waitFor({state:'visible'});
+ assert.equal(await p.locator('#cards article a.action').count(),1);
+ assert.equal(await p.locator('#cards article a.action').getAttribute('href'),nutritionEntries.find(x=>x.id==='nutrition-overnight-oats').url);
+ for(const network of ['senior','autism']){
+   await open('/tv/free-programs/?network='+network+'&category=Healthy%20Eating%20and%20Nutrition');
+   await p.waitForFunction(n=>document.querySelectorAll('#cards article').length===n,nutritionEntries.length);
+   await p.locator('#nutrition-notice').waitFor({state:'visible'});
+   assert.equal(await p.locator('#fitness-notice').isVisible(),false);
+ }
+ await p.setViewportSize({width:390,height:844});
+ assert.equal(await overflow(),false,'Nutrition mobile overflow');
+ await p.setViewportSize({width:1440,height:1000});await open('/tv/');await p.waitForFunction(n=>document.querySelectorAll('#stream-shelf-container .stream-card').length===n,count);
+ console.log('PASS Healthy Eating: 13 selections, nutrition notice, provider route, senior and autism directory, mobile');
  const historyEntries=free.filter(x=>x.historyStatus!==undefined);
  const historyLink=p.locator('.stream-nav a.stream-history-link');
  assert.equal(await historyLink.evaluate(a=>a.href),new URL('/tv/history/',base).href);
