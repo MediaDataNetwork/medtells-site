@@ -752,6 +752,237 @@
       "url": "https://www.nia.nih.gov/toolkit/aging-alzheimers-multimedia",
       "source": "https://www.nia.nih.gov/toolkit/aging-alzheimers-multimedia",
       "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "history-sf-earthquake",
+      "title": "San Francisco earthquake and fire, April 18, 1906",
+      "channel": "American History",
+      "description": "Archival footage of the aftermath of the earthquake and fire.",
+      "url": "https://www.loc.gov/item/00694425/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-sf-disaster",
+      "title": "San Francisco disaster (1906)",
+      "channel": "American History",
+      "description": "Historic film of the city following the disaster.",
+      "url": "https://www.loc.gov/item/00694432/",
+      "source": "https://www.loc.gov/item/00694432/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-memphis-belle",
+      "title": "The Memphis Belle: A Story of a Flying Fortress (1944)",
+      "channel": "Military History",
+      "description": "A wartime aviation documentary directed by William Wyler; historical military footage.",
+      "url": "https://www.loc.gov/item/mbrs00009301/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-mckinley-oath",
+      "title": "President McKinley taking the oath (1901)",
+      "channel": "Presidential History",
+      "description": "Archival film of a presidential inauguration.",
+      "url": "https://www.loc.gov/item/00694336/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-apollo-goddard",
+      "title": "Apollo 11: This Is Goddard (1969)",
+      "channel": "Aviation and Space History",
+      "description": "NASA's 1969 documentary about the Goddard Space Flight Center's support for Apollo 11.",
+      "url": "https://science.nasa.gov/svs/apollo-11-this-is-goddard/",
+      "source": "https://svs.gsfc.nasa.gov/13270",
+      "creator": "NASA",
+      "rights": "Official NASA source, external viewing only; individual footage, music and other rights require review before reuse.",
+      "historyStatus": "official"
+    },
+    {
+      "id": "history-apollo-gallery",
+      "title": "Project Apollo — Video Collection",
+      "channel": "Aviation and Space History",
+      "description": "NASA's curated collection of mission footage and historical documentaries.",
+      "url": "https://svs.gsfc.nasa.gov/gallery/apollo/",
+      "source": "https://svs.gsfc.nasa.gov/gallery/apollo/",
+      "creator": "NASA",
+      "rights": "Official NASA source, external viewing only; individual footage, music and other rights require review before reuse.",
+      "historyStatus": "official"
+    },
+    {
+      "id": "history-newsreel-beaux-arts",
+      "title": "Universal News: Beaux-Arts Ball (1931)",
+      "channel": "Historic Newsreels",
+      "description": "A period newsreel presented by the National Archives; contains original historic reporting.",
+      "url": "https://unwritten-record.blogs.archives.gov/2014/01/20/this-week-in-universal-news-beaux-arts-ball-1931/",
+      "source": "https://www.archives.gov/research/motion-pictures/newsreels",
+      "creator": "Universal Newsreel · National Archives",
+      "rights": "National Archives source. Collection rights vary and individual reels may contain third-party material. Link-only; not cleared for rebroadcast.",
+      "historyStatus": "review"
+    },
+    {
+      "id": "history-newsreel-drive-in",
+      "title": "Universal News: A Drive-In Movie for Horses (1954)",
+      "channel": "Historic Newsreels",
+      "description": "A vintage newsreel about an unusual drive-in screening.",
+      "url": "https://unwritten-record.blogs.archives.gov/2014/09/29/this-week-in-universal-news-a-drive-in-movie-for-horses-1954/",
+      "source": "https://www.archives.gov/research/motion-pictures/newsreels",
+      "creator": "Universal Newsreel · National Archives",
+      "rights": "National Archives source. Collection rights vary and individual reels may contain third-party material. Link-only; not cleared for rebroadcast.",
+      "historyStatus": "review"
+    },
+    {
+      "id": "history-all-my-babies",
+      "title": "All My Babies: A Midwife's Own Story (1953)",
+      "channel": "Medical History",
+      "description": "A historical documentary about midwifery and maternal care. Historical material, not current medical guidance.",
+      "url": "https://www.loc.gov/item/2017604960/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-master-hands",
+      "title": "Master Hands (1936)",
+      "channel": "American Industrial History",
+      "description": "A documentary portraying automobile manufacturing and assembly-line work.",
+      "url": "https://www.loc.gov/item/mbrs02297907/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-westinghouse",
+      "title": "Panorama of Machine Co. aisle, Westinghouse Co. works (1904)",
+      "channel": "American Industrial History",
+      "description": "Early footage of factory workers and machinery.",
+      "url": "https://www.loc.gov/item/96522104/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-middleton",
+      "title": "The Middleton Family at the New York World's Fair (1939)",
+      "channel": "Life in America — 1900–1970",
+      "description": "A period promotional film portraying technology and family life at the World's Fair.",
+      "url": "https://www.loc.gov/item/mbrs00021068/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-tamalpais",
+      "title": "Mount Tamalpais R. R. No. 1",
+      "channel": "Life in America — 1900–1970",
+      "description": "Early film of a scenic California railway.",
+      "url": "https://www.loc.gov/item/00694422/",
+      "source": "https://www.loc.gov/item/00694422/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-sf-scenes",
+      "title": "Scenes in San Francisco, No. 1 (1906)",
+      "channel": "Historic Newsreels",
+      "description": "Early news-style actuality footage documenting San Francisco after the earthquake.",
+      "url": "https://www.loc.gov/item/00694427/",
+      "source": "https://www.loc.gov/item/00694427/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-duck-cover",
+      "title": "Duck and Cover (1951)",
+      "channel": "Historical Documentaries",
+      "description": "Cold War-era civil-defense educational film. Historical context, not present-day emergency advice.",
+      "url": "https://www.loc.gov/item/mbrs01836081/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-bali",
+      "title": "Trance and Dance in Bali",
+      "channel": "Historical Documentaries",
+      "description": "An ethnographic documentary presented in its historical context.",
+      "url": "https://www.loc.gov/item/mbrs02425201/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-under-western",
+      "title": "Under Western Stars (1938)",
+      "channel": "Classic Public Domain Cinema",
+      "description": "A vintage Western from the Library's public-domain film selection.",
+      "url": "https://www.loc.gov/item/mbrs02023537/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-st-louis-blues",
+      "title": "St. Louis Blues (1929)",
+      "channel": "Classic Public Domain Cinema",
+      "description": "Historic musical short featuring Bessie Smith.",
+      "url": "https://www.loc.gov/item/mbrs00063365/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-popeye",
+      "title": "Popeye the Sailor Meets Sindbad the Sailor (1936)",
+      "channel": "Classic Public Domain Cinema",
+      "description": "A classic animated short from the Library's public-domain selection.",
+      "url": "https://www.loc.gov/item/mbrs00068306/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-within-gates",
+      "title": "Within Our Gates (1920)",
+      "channel": "Classic Public Domain Cinema",
+      "description": "Oscar Micheaux's landmark silent drama; includes historical depictions of racism.",
+      "url": "https://www.loc.gov/item/mbrs00046435/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-may-irwin",
+      "title": "May Irwin Kiss (1896)",
+      "channel": "Classic Public Domain Cinema",
+      "description": "A very short film from the beginnings of motion pictures.",
+      "url": "https://www.loc.gov/item/00694131/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
+      "historyStatus": "pd"
     }
   ]
 }
