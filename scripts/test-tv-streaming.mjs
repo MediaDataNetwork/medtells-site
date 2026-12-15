@@ -13,6 +13,13 @@ try{
  await p.waitForFunction(n=>document.querySelectorAll('#stream-shelf-container .stream-card').length===n,count,{timeout:25000});
  assert.equal(await p.locator('#stream-feature-title').innerText(),'The Quiet Table');
  assert.equal(await p.locator('.stream-topbar').count(),1);
+ assert.equal(await p.locator('#station-channel-grid .station-channel').count(),8);
+ const stationImages=await p.locator('#station-channel-grid img').evaluateAll(async imgs=>{for(const img of imgs)img.loading='eager';await Promise.all(imgs.map(i=>i.decode()));return imgs.map(i=>i.naturalWidth)});
+ assert.equal(stationImages.length,8);assert.ok(stationImages.every(w=>w===640));
+ assert.ok(await p.evaluate(()=>document.querySelector('#station-lineup').compareDocumentPosition(document.querySelector('#stream-shelves'))&Node.DOCUMENT_POSITION_FOLLOWING));
+ assert.ok(await p.evaluate(()=>document.querySelector('#guide').compareDocumentPosition(document.querySelector('#watch'))&Node.DOCUMENT_POSITION_FOLLOWING));
+ assert.equal(await p.locator('#station-load-fallback').isVisible(),false);
+ console.log('PASS station-first homepage: eight illustrated channel links, original player below guide');
  assert.equal(await p.locator('#guideRows .guideRow').count(),4);
  const additional=new Set(cloud.map(x=>x.channel)).size+new Set(free.map(x=>x.channel)).size;
  await p.waitForFunction(n=>document.querySelectorAll('#expandedGuideRows .guideRow').length===n,additional,{timeout:20000});
@@ -182,5 +189,18 @@ try{
  await p.locator('.stream-nav a.history-home').click();await p.waitForURL(new URL('/tv/',base).href);
  console.log('PASS History Network: ten categories, '+historyEntries.length+' selections, source URLs, public-domain filter, search and mobile navigation');
  console.log('PASS Autism TV: matching theme, seven channels, twelve support episodes, playback selection, search, saved list, mobile scrolling and two-way navigation');
+ // Simulate a missing art bundle and slow/unavailable catalog requests on a fresh page.
+ const degraded=await browser.newPage({viewport:{width:390,height:844}});
+ await degraded.route('**/tv/channel-art.js*',route=>route.abort());
+ await degraded.route('**/tv/free-programs/programs.json*',route=>route.abort());
+ await degraded.route('**/tv/cloud-media/catalog.json*',route=>route.abort());
+ await degraded.goto(base+'/tv/?station-degraded=1',{waitUntil:'domcontentloaded'});
+ await degraded.locator('#station-channel-grid .station-channel').first().waitFor({state:'visible'});
+ assert.equal(await degraded.locator('#station-channel-grid .station-channel').count(),8);
+ await degraded.locator('#station-load-fallback').waitFor({state:'visible'});
+ await degraded.waitForFunction(()=>!document.querySelector('#stream-library-count').textContent.includes('Loading programming'));
+ assert.equal(await degraded.locator('#stream-shelf-container .stream-card').count(),4);
+ await degraded.close();
+ console.log('PASS station recovery: blocked artwork and catalogs preserve original shows, direct navigation and clear fallback');
  console.log('PASS streaming UI: '+count+' selections, '+(additional+4)+' guide channels, desktop and mobile, player, search, exact external selection, saved list and shelf navigation');
 }finally{await browser.close();}
