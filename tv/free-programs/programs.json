@@ -1256,6 +1256,356 @@
       "source": "https://www.nps.gov/media/video/view.htm?id=D4C18B1D-134B-4744-8E3F-7A8232DEC633",
       "creator": "National Park Service · official viewing page",
       "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "ocean-octopus-nursery",
+      "title": "Octopus Nursery",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "Deep-sea octopuses tending their young in Noyes Canyon.",
+      "url": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex2306-octopus-nursery/",
+      "source": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex2306-octopus-nursery/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-octopus-greetings",
+      "title": "Octopus Greetings",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "An octopus encounter during a remotely operated vehicle expedition.",
+      "url": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex2103-octopus/",
+      "source": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex2103-octopus/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-first-encounter",
+      "title": "The First Encounter: Deep-Sea Octopus",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "An octopus moving slowly across the seafloor off Oregon.",
+      "url": "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-express-ex2301-gallery-media-ex2301-dive04-octopus-1/",
+      "source": "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-express-ex2301-gallery-media-ex2301-dive04-octopus-1/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-colorful-octopus",
+      "title": "An Octopus for (Almost) Octopus Friday",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "A colorful little octopus observed on a deep-ocean dive.",
+      "url": "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-ex1903-logs-june28-media-friday/",
+      "source": "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-ex1903-logs-june28-media-friday/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-jellyfish",
+      "title": "Jellyfish",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "Underwater footage of a jellyfish moving through the deep sea.",
+      "url": "https://oceanexplorer.noaa.gov/multimedia/video-shorts-ex1803-jelly/",
+      "source": "https://oceanexplorer.noaa.gov/multimedia/video-shorts-ex1803-jelly/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-jellyfish-motion",
+      "title": "Jellyfish: Deep-Sea Motion",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "Observe the delicate bell and extended tentacles of a jellyfish.",
+      "url": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-best-jellyfish/",
+      "source": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-best-jellyfish/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-red-jellyfish",
+      "title": "Red Jellyfish",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "Red jellyfish in the water column above the seafloor.",
+      "url": "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-express-ex2301-gallery-media-ex2301-dive07-redjelly/",
+      "source": "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-express-ex2301-gallery-media-ex2301-dive07-redjelly/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-blooming-jellyfish",
+      "title": "Blooming Jellyfish",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "A short marine-life video from a deep-sea exploration expedition.",
+      "url": "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-ex1907-logs-nov3-media-blooming-jelly/",
+      "source": "https://oceanexplorer.noaa.gov/multimedia/okeanos-explorations-ex1907-logs-nov3-media-blooming-jelly/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-mona-jellyfish",
+      "title": "Jellyfish in Mona Canyon",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "Jellyfish footage from the waters off Puerto Rico.",
+      "url": "https://oceanexplorer.noaa.gov/multimedia/video-shorts-ex1502-jelly1/",
+      "source": "https://oceanexplorer.noaa.gov/multimedia/video-shorts-ex1502-jelly1/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-bigfin-squid",
+      "title": "Bigfin Squid",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "A rare encounter with a remarkable long-armed deep-sea squid.",
+      "url": "https://oceanexplorer.noaa.gov/expedition-feature/okeanos-ex2107-features-bigfin-squid/",
+      "source": "https://oceanexplorer.noaa.gov/expedition-feature/okeanos-ex2107-features-bigfin-squid/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-twisted-squid",
+      "title": "Twisted Squid",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "Squid footage from Gulf of Mexico exploration.",
+      "url": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-twisted-squid/",
+      "source": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-twisted-squid/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-world-water",
+      "title": "World of Water",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "A dive through waters inhabited by jellyfish, siphonophores and comb jellies.",
+      "url": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex1708-wow/",
+      "source": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex1708-wow/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-hiding-dark",
+      "title": "Hiding in the Dark",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "Discover the varied creatures of the deep water column.",
+      "url": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex1708-hiding-dark/",
+      "source": "https://oceanexplorer.noaa.gov/multimedia/video-playlist-ex1708-hiding-dark/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-wild-marine",
+      "title": "Wild and Bizarre Marine Life",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "A video and educational feature introducing unusual deep-sea animals.",
+      "url": "https://oceanexplorer.noaa.gov/explainers/marine-life/",
+      "source": "https://oceanexplorer.noaa.gov/explainers/marine-life/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-deep-dialogues",
+      "title": "Deep-Sea Dialogues — Video Series",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "Meet ocean scientists and underwater robotics specialists in an official video series.",
+      "url": "https://oceanexplorer.noaa.gov/video-series/deep-sea-dialogues/",
+      "source": "https://oceanexplorer.noaa.gov/video-series/deep-sea-dialogues/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-alaska-expedition",
+      "title": "Seascape Alaska — Expedition Multimedia",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "Explore the Gulf of Alaska through expedition footage and images.",
+      "url": "https://oceanexplorer.noaa.gov/expedition-ex2306-multimedia/",
+      "source": "https://oceanexplorer.noaa.gov/expedition-ex2306-multimedia/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-bioluminescence-expedition",
+      "title": "Deep-Sea Bioluminescence — Expedition Multimedia",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "A multimedia collection from research on light-producing marine life.",
+      "url": "https://oceanexplorer.noaa.gov/expedition-19biolum-multimedia/",
+      "source": "https://oceanexplorer.noaa.gov/expedition-19biolum-multimedia/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-deep-search",
+      "title": "DEEP SEARCH — Expedition Multimedia",
+      "creator": "NOAA Ocean Exploration",
+      "channel": "Ocean and Marine Life",
+      "description": "Explore deep-sea canyon and coral habitats through expedition media.",
+      "url": "https://oceanexplorer.noaa.gov/expedition-19deepsearch-multimedia/",
+      "source": "https://oceanexplorer.noaa.gov/expedition-19deepsearch-multimedia/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-coral-canyons",
+      "title": "Corals in the Juan de Fuca Canyon and Davidson Seamount",
+      "creator": "Smithsonian Ocean",
+      "channel": "Ocean and Marine Life",
+      "description": "Identify different deep-water corals in Pacific Ocean footage.",
+      "url": "https://ocean.si.edu/ocean-life/invertebrates/corals-juan-de-fuca-canyon-and-davidson-seamount",
+      "source": "https://ocean.si.edu/ocean-life/invertebrates/corals-juan-de-fuca-canyon-and-davidson-seamount",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-slow-life",
+      "title": "Slow Life: Time-Lapse on the Coral Reef",
+      "creator": "Daniel Stoupin · Smithsonian Ocean",
+      "channel": "Ocean and Marine Life",
+      "description": "Time-lapse cinematography reveals movement in reef animals.",
+      "url": "https://ocean.si.edu/ocean-life/invertebrates/slow-life-time-lapse-coral-reef",
+      "source": "https://ocean.si.edu/ocean-life/invertebrates/slow-life-time-lapse-coral-reef",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-aleutian-corals",
+      "title": "Aleutian Islands Deep-Sea Corals",
+      "creator": "NOAA · Smithsonian Ocean",
+      "channel": "Ocean and Marine Life",
+      "description": "A brief look at coral habitats near the Aleutian Islands.",
+      "url": "https://ocean.si.edu/ecosystems/coral-reefs/aleutian-islands-deep-sea-corals",
+      "source": "https://ocean.si.edu/ecosystems/coral-reefs/aleutian-islands-deep-sea-corals",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-coral-forests",
+      "title": "Coral Forests of the Deep Ocean",
+      "creator": "Smithsonian Ocean",
+      "channel": "Ocean and Marine Life",
+      "description": "Discover coral forests beneath the ocean surface.",
+      "url": "https://ocean.si.edu/ecosystems/coral-reefs/coral-forests-deep-ocean",
+      "source": "https://ocean.si.edu/ecosystems/coral-reefs/coral-forests-deep-ocean",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-drop",
+      "title": "Deep Reef Observation Project",
+      "creator": "Smithsonian Ocean",
+      "channel": "Ocean and Marine Life",
+      "description": "Join scientists studying coral reefs near Curaçao using a submersible.",
+      "url": "https://ocean.si.edu/ecosystems/coral-reefs/deep-reef-observation-project-drop-video",
+      "source": "https://ocean.si.edu/ecosystems/coral-reefs/deep-reef-observation-project-drop-video",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-dumbo-dance",
+      "title": "The Dumbo Octopus: An Underwater Dance",
+      "creator": "Smithsonian Ocean",
+      "channel": "Ocean and Marine Life",
+      "description": "Watch a dumbo octopus swimming in the deep waters off Oregon.",
+      "url": "https://ocean.si.edu/ocean-life/invertebrates/dumbo-octopus-underwater-dance",
+      "source": "https://ocean.si.edu/ocean-life/invertebrates/dumbo-octopus-underwater-dance",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-dumbo-silent",
+      "title": "Dumbo Octopus — Silent Underwater Footage",
+      "creator": "Smithsonian Ocean",
+      "channel": "Ocean and Marine Life",
+      "description": "A cirrate octopod video without audio.",
+      "url": "https://ocean.si.edu/ocean-life/invertebrates/video-cirrate-octopod-aka-dumbo-octopus",
+      "source": "https://ocean.si.edu/ocean-life/invertebrates/video-cirrate-octopod-aka-dumbo-octopus",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-deep-creatures",
+      "title": "Sea Creatures from the Deep",
+      "creator": "National Geographic / Census of Marine Life · Smithsonian Ocean",
+      "channel": "Ocean and Marine Life",
+      "description": "See several unusual marine animals documented by ocean scientists.",
+      "url": "https://ocean.si.edu/ocean-life/fish/sea-creatures-deep-video-national-geographic-and-census-marine-life",
+      "source": "https://ocean.si.edu/ocean-life/fish/sea-creatures-deep-video-national-geographic-and-census-marine-life",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-currents",
+      "title": "Ocean Circulation",
+      "creator": "NASA Science",
+      "channel": "Ocean and Marine Life",
+      "description": "A video explaining the movement of Earth's ocean waters.",
+      "url": "https://science.nasa.gov/resource/ocean-circulation-video/",
+      "source": "https://science.nasa.gov/resource/ocean-circulation-video/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-perpetual",
+      "title": "Perpetual Ocean",
+      "creator": "NASA Scientific Visualization Studio",
+      "channel": "Ocean and Marine Life",
+      "description": "A flowing visualization of ocean surface currents.",
+      "url": "https://science.nasa.gov/svs/perpetual-ocean-2/",
+      "source": "https://science.nasa.gov/svs/perpetual-ocean-2/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-motion",
+      "title": "An Ocean in Motion",
+      "creator": "NASA Scientific Visualization Studio",
+      "channel": "Ocean and Marine Life",
+      "description": "A global visualization of the pathways of ocean currents.",
+      "url": "https://science.nasa.gov/svs/an-ocean-in-motion-nasas-mesmerizing-view-of-earths-underwater-highways-2/",
+      "source": "https://science.nasa.gov/svs/an-ocean-in-motion-nasas-mesmerizing-view-of-earths-underwater-highways-2/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-aquarius",
+      "title": "Aquarius Studies Ocean and Wind Flows",
+      "creator": "NASA Scientific Visualization Studio",
+      "channel": "Ocean and Marine Life",
+      "description": "Explore the relationship between ocean circulation and wind.",
+      "url": "https://science.nasa.gov/svs/aquarius-studies-ocean-and-wind-flows/",
+      "source": "https://science.nasa.gov/svs/aquarius-studies-ocean-and-wind-flows/",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-alaska-videos",
+      "title": "Ocean Alaska — Marine Science Video Collection",
+      "creator": "National Park Service",
+      "channel": "Ocean and Marine Life",
+      "description": "Marine science and underwater films from Alaska's national parks.",
+      "url": "https://www.nps.gov/rlc/oceanalaska/videos.htm",
+      "source": "https://www.nps.gov/rlc/oceanalaska/videos.htm",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-glacier-whales",
+      "title": "Glacier Bay from a Humpback Whale's Perspective",
+      "creator": "National Park Service",
+      "channel": "Ocean and Marine Life",
+      "description": "A seven-minute educational video with whale researcher Chris Gabriele and students.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=C503A7F0-1DD8-B71C-0716796DD9E4B3A6",
+      "source": "https://www.nps.gov/media/video/view.htm?id=C503A7F0-1DD8-B71C-0716796DD9E4B3A6",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-whale-identification",
+      "title": "Identifying Humpback Whales",
+      "creator": "National Park Service",
+      "channel": "Ocean and Marine Life",
+      "description": "Learn how researchers identify whales in Glacier Bay.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=EDF0BCE2-1DD8-B71B-0B5E7D1495634E71",
+      "source": "https://www.nps.gov/media/video/view.htm?id=EDF0BCE2-1DD8-B71B-0B5E7D1495634E71",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-whale-sounds",
+      "title": "Sound Footprints of Vessel Traffic and Humpback Whales",
+      "creator": "National Park Service",
+      "channel": "Ocean and Marine Life",
+      "description": "Discover how sound travels through Glacier Bay and affects marine-mammal communication.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=CAABFFC8-D61C-4C82-A4BD-F2575635BA87",
+      "source": "https://www.nps.gov/media/video/view.htm?id=CAABFFC8-D61C-4C82-A4BD-F2575635BA87",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
+    },
+    {
+      "id": "ocean-buck-island",
+      "title": "Buck Island — Underwater Coral Reefs",
+      "creator": "National Park Service",
+      "channel": "Ocean and Marine Life",
+      "description": "An underwater look at Caribbean coral reefs.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=7C0BA342-1DD8-B71B-0B28DA9C4D094A21",
+      "source": "https://www.nps.gov/media/video/view.htm?id=7C0BA342-1DD8-B71B-0B28DA9C4D094A21",
+      "rights": "Free original-provider viewing link only. Original credits and provider terms apply; no independent copying, embedding, rehosting or rebroadcast rights asserted."
     }
   ]
 }
