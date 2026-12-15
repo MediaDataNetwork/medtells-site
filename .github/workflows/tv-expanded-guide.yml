@@ -1,7 +1,7 @@
 name: Expanded TV Guide checks
 on:
   push:
-    branches: [tv-expanded-guide-20261214, main]
+    branches: [tv-expanded-guide-20261214, tv-more-free-programming-20261214, main]
     paths: ['tv/**','scripts/test-expanded-guide.cjs','.github/workflows/tv-expanded-guide.yml']
   pull_request:
     paths: ['tv/**','scripts/test-expanded-guide.cjs']

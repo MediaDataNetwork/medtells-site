@@ -102,6 +102,156 @@
       "url": "https://science.nasa.gov/resource/tour-of-the-moon-4k/",
       "source": "https://svs.gsfc.nasa.gov/4619/",
       "rights": "Official source link; music and other components require separate review before any copying."
+    },
+    {
+      "id": "nasa-earth-space",
+      "title": "Earth From Space",
+      "creator": "NASA",
+      "channel": "Science and Discovery",
+      "description": "Satellite imagery and time-lapse views of Earth from the International Space Station.",
+      "url": "https://science.nasa.gov/svs/earth-from-space-101/",
+      "source": "https://science.nasa.gov/svs/earth-from-space-101/",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nasa-earth-illuminated",
+      "title": "Earth Illuminated",
+      "creator": "NASA",
+      "channel": "Science and Discovery",
+      "description": "Astronauts' time-lapse views of our planet.",
+      "url": "https://science.nasa.gov/svs/earth-illuminated/",
+      "source": "https://science.nasa.gov/svs/earth-illuminated/",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nasa-solar-system",
+      "title": "Solar System Animation",
+      "creator": "NASA Scientific Visualization Studio",
+      "channel": "Science and Discovery",
+      "description": "A visual introduction to the solar system.",
+      "url": "https://science.nasa.gov/svs/solar-system-animation/",
+      "source": "https://science.nasa.gov/svs/solar-system-animation/",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nasa-scaling-solar",
+      "title": "Scaling the Solar System",
+      "creator": "NASA eClips",
+      "channel": "Science and Discovery",
+      "description": "Explore astronomical units and distances between objects in our solar system.",
+      "url": "https://science.nasa.gov/eclips/videos/scaling-the-solar-system/",
+      "source": "https://science.nasa.gov/eclips/videos/scaling-the-solar-system/",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "loc-berkeley",
+      "title": "A Trip to Berkeley, Cal",
+      "creator": "Library of Congress · Early motion picture collection",
+      "channel": "Classic Films and History",
+      "description": "Historic street scenes from Berkeley, California.",
+      "url": "https://www.loc.gov/item/00694420/",
+      "source": "https://www.loc.gov/item/00694420/",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "loc-great-train",
+      "title": "The Great Train Robbery (1903)",
+      "creator": "Edwin S. Porter / Edison Manufacturing Co. · Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "A pioneering silent Western film featuring dramatic staged action.",
+      "url": "https://www.loc.gov/item/00694220/",
+      "source": "https://www.loc.gov/item/00694220/",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "loc-little-train",
+      "title": "The Little Train Robbery (1905)",
+      "creator": "Edwin S. Porter · Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "An early silent-film parody using a miniature railway.",
+      "url": "https://www.loc.gov/item/00694236/",
+      "source": "https://www.loc.gov/item/00694236/",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nps-old-faithful",
+      "title": "In Depth: Predicting Old Faithful",
+      "creator": "National Park Service / Neal Herbert",
+      "channel": "Travel and Nature",
+      "description": "A Yellowstone ranger explains geyser eruption predictions.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=CAC818D4-155D-451F-677DCE1D358B9F71",
+      "source": "https://www.nps.gov/media/video/view.htm?id=CAC818D4-155D-451F-677DCE1D358B9F71",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nps-grand-canyon",
+      "title": "Grand Canyon In Depth — Video Series",
+      "creator": "National Park Service, Bristlecone Media and Grand Canyon Conservancy",
+      "channel": "Travel and Nature",
+      "description": "Eight films about landscapes, cultural history and natural features.",
+      "url": "https://www.nps.gov/grca/learn/photosmultimedia/grand-canyon-in-depth.htm",
+      "source": "https://www.nps.gov/grca/learn/photosmultimedia/grand-canyon-in-depth.htm",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nps-death-valley",
+      "title": "Death Valley Explorer — Video Series",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Four episodes about desert life, water, sand dunes and mining history.",
+      "url": "https://www.nps.gov/deva/learn/photosmultimedia/death-valley-explorer.htm",
+      "source": "https://www.nps.gov/deva/learn/photosmultimedia/death-valley-explorer.htm",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nps-ranger-minutes",
+      "title": "Grand Canyon Ranger Minutes — Video Collection",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Short ranger-led videos about the canyon's natural and cultural history.",
+      "url": "https://www.nps.gov/grca/learn/photosmultimedia/rangerminute.htm",
+      "source": "https://www.nps.gov/grca/learn/photosmultimedia/rangerminute.htm",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "smithsonian-ocean",
+      "title": "Narrated Virtual Tour: Sant Ocean Hall Introduction",
+      "creator": "Smithsonian National Museum of Natural History",
+      "channel": "Museums and Culture",
+      "description": "A narrated introduction to the museum's ocean exhibition.",
+      "url": "https://www.si.edu/object/narrated-virtual-tour-sant-ocean-hall-exhibit-introduction%3Ayt_OmGn-nWuu8Y",
+      "source": "https://www.si.edu/object/narrated-virtual-tour-sant-ocean-hall-exhibit-introduction%3Ayt_OmGn-nWuu8Y",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "smithsonian-museum-tours",
+      "title": "Smithsonian Narrated Museum Tours — Video Collection",
+      "creator": "Smithsonian National Museum of Natural History",
+      "channel": "Museums and Culture",
+      "description": "Video tours of fossils, human origins, gems, minerals and ocean exhibits.",
+      "url": "https://naturalhistory.si.edu/visit/virtual-tour/narrated-virtual-tours",
+      "source": "https://naturalhistory.si.edu/visit/virtual-tour/narrated-virtual-tours",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "cdc-spanish-development",
+      "title": "Aprenda los signos. Reaccione pronto. — Videos en español",
+      "creator": "Centers for Disease Control and Prevention",
+      "channel": "Spanish Language Programming",
+      "description": "Colección de videos para familias sobre el desarrollo infantil y los indicadores del desarrollo.",
+      "url": "https://www.cdc.gov/act-early/es/resources/videos.html",
+      "source": "https://www.cdc.gov/act-early/es/resources/videos.html",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "ftc-impersonation",
+      "title": "Help the FTC Fight Impersonation Scams",
+      "creator": "Federal Trade Commission",
+      "channel": "Senior 360",
+      "description": "Consumer education video and guidance on recognizing impersonation scams.",
+      "url": "https://consumer.ftc.gov/consumer-alerts/2025/04/help-ftc-fight-impersonation-scams",
+      "source": "https://consumer.ftc.gov/consumer-alerts/2025/04/help-ftc-fight-impersonation-scams",
+      "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
     }
   ]
 }
