@@ -82,6 +82,24 @@ try{
  await p.screenshot({path:'/tmp/medtells-tv-autism-mobile.png',fullPage:false});
  await p.setViewportSize({width:1440,height:1000});await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:'/tmp/medtells-tv-autism-desktop.png',fullPage:false});
  await p.locator('.stream-nav a[href="/tv/"]').click();await p.waitForURL('**/tv/');
+ const oceanEntries=free.filter(x=>x.channel==='Ocean and Marine Life');
+ await p.waitForFunction(n=>document.querySelectorAll('#shelf-ocean-and-marine-life .stream-card').length===n,oceanEntries.length);
+ const oceanLink=p.locator('.stream-genres a[href="#shelf-ocean-and-marine-life"]');
+ await oceanLink.click();
+ await p.locator('#shelf-ocean-and-marine-life [data-program-key="free:ocean-octopus-nursery"] .stream-card-open').click();
+ await p.waitForURL('**/tv/free-programs/?program=ocean-octopus-nursery');
+ await p.locator('#cards article a.action').waitFor({state:'visible'});
+ assert.equal(await p.locator('#cards article a.action').count(),1);
+ assert.equal(await p.locator('#cards article a.action').getAttribute('href'),oceanEntries.find(x=>x.id==='ocean-octopus-nursery').url);
+ assert.equal(await p.locator('#cards article a.action').getAttribute('target'),'_blank');
+ for(const network of ['senior','autism']){
+   await open('/tv/free-programs/?network='+network+'&category=Ocean%20and%20Marine%20Life');
+   await p.waitForFunction(n=>document.querySelectorAll('#cards article').length===n,oceanEntries.length);
+   assert.equal(await p.locator('#category').inputValue(),'Ocean and Marine Life');
+ }
+ await open('/tv/');
+ await p.waitForFunction(n=>document.querySelectorAll('#stream-shelf-container .stream-card').length===n,count);
+ console.log('PASS Ocean and Marine Life: '+oceanEntries.length+' selections, original-provider route, senior and autism directory filters');
  const historyEntries=free.filter(x=>x.historyStatus!==undefined);
  const historyLink=p.locator('.stream-nav a.stream-history-link');
  assert.equal(await historyLink.evaluate(a=>a.href),new URL('/tv/history/',base).href);
