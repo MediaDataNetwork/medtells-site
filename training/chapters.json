@@ -111,14 +111,14 @@
   },
   {
     "time": 150,
-    "title": "Wireless & mobile",
-    "status": "/wireless/",
+    "title": "GreenBridge Mobile",
+    "status": "/greenbridge/",
     "tiles": [
-      "GreenBridge Mobile",
-      "MEDTells Wireless & Wi-Fi",
-      "Routers, hotspots & IoT"
+      "Compare plans",
+      "Check compatibility",
+      "Activate with Perch Mobile"
     ],
-    "caption": "Review the caregiver plan, check device compatibility and use the mobile provider’s activation process."
+    "caption": "Open GreenBridge Mobile, compare plans and check phone compatibility. Continue to Perch Mobile for enrollment and activation."
   },
   {
     "time": 165,
