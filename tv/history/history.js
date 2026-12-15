@@ -4,7 +4,7 @@
  const categories=['American History','Military History','Presidential History','Aviation and Space History','Historic Newsreels','Medical History','American Industrial History','Life in America — 1900–1970','Historical Documentaries','Classic Public Domain Cinema'];
  const slug=c=>c.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
  const labels={pd:'LOC · PUBLIC DOMAIN',official:'OFFICIAL ARCHIVE',review:'NEWSREEL · RIGHTS REVIEW'};
- const hosts=new Set(['www.loc.gov','science.nasa.gov','svs.gsfc.nasa.gov','www.archives.gov','unwritten-record.blogs.archives.gov']);
+ const hosts=new Set(['www.loc.gov','science.nasa.gov','svs.gsfc.nasa.gov','www.archives.gov','unwritten-record.blogs.archives.gov','www.nps.gov']);
  function safe(s){try{const u=new URL(s);return u.protocol==='https:'&&!u.username&&!u.password&&hosts.has(u.hostname)}catch{return false}}
  const ext=(text,url,cls)=>{const a=create('a',text,cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
  try{

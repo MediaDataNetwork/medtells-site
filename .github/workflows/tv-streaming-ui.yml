@@ -1,7 +1,7 @@
 name: MEDTells streaming interface checks
 on:
   push:
-    branches: [tv-streaming-ui-20261214, tv-history-network-20261214, tv-ocean-channel-20261214, main]
+    branches: [tv-streaming-ui-20261214, tv-history-network-20261214, tv-ocean-channel-20261214, tv-us-history-20261214, main]
     paths: ['tv/**','scripts/test-tv-streaming.mjs','.github/workflows/tv-streaming-ui.yml']
   pull_request:
     paths: ['tv/**','scripts/test-tv-streaming.mjs']

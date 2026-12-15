@@ -113,6 +113,12 @@ try{
  assert.equal(await memphis.getAttribute('target'),'_blank');
  await p.locator('#history-rights').selectOption('pd');
  assert.equal(await p.locator('#history-content .history-card').count(),historyEntries.filter(x=>x.historyStatus==='pd').length);
+ await p.locator('#history-rights').selectOption('official');
+ await p.locator('#history-search').fill('With Malice Towards None');
+ await p.locator('[data-history-id="us-history-appomattox"] a.stream-card-open').waitFor({state:'visible'});
+ assert.equal(await p.locator('[data-history-id="us-history-appomattox"] a.stream-card-open').getAttribute('href'),historyEntries.find(x=>x.id==='us-history-appomattox').url);
+ assert.equal(await p.locator('#history-content .history-card').count(),1);
+ await p.locator('#history-rights').selectOption('pd');
  await p.locator('#history-search').fill('Master Hands');
  await p.locator('[data-history-id="history-master-hands"]').waitFor({state:'visible'});
  assert.equal(await p.locator('#history-content .history-card').count(),1);
