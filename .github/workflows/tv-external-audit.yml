@@ -1,0 +1,52 @@
+name: MEDTells external catalog and legacy player audit
+on:
+  push:
+    branches: [tv-external-audit-20261214]
+    paths: ['.github/workflows/tv-external-audit.yml','scripts/audit-external-tv.py']
+permissions:
+  contents: read
+jobs:
+  providers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Audit every external catalog URL and evidence URL
+        run: python3 -u scripts/audit-external-tv.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: medtells-external-audit
+          path: /tmp/medtells-external-audit.json
+          if-no-files-found: ignore
+  legacy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts @playwright/test@1.51.1
+      - name: Test all four original network selections on production
+        run: |
+          node --input-type=module <<'JS'
+          import { chromium } from '@playwright/test';
+          const browser=await chromium.launch({channel:'chrome',headless:true});
+          const page=await browser.newPage();
+          try {
+            await page.goto('https://medtells.com/tv/', {waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>document.querySelectorAll('#stream-shelf-container [data-program-key^="original:"]').length===4);
+            for(const id of ['intro','ai','services','promo']){
+              try {
+                await page.locator('#stream-shelf-container [data-program-key="original:'+id+'"] .stream-card-open').click({timeout:10000});
+                const result=await page.evaluate(async()=>{const v=document.querySelector('#screen video');if(!v)return {ok:false,reason:'missing player'};v.muted=true;try{await Promise.race([v.play(),new Promise((_,reject)=>setTimeout(()=>reject(Error('play timeout')),8000))]);}catch(e){return {ok:false,reason:String(e),source:v.currentSrc||v.src};}const end=Date.now()+10000;while(Date.now()<end&&v.currentTime<.25&&!v.error)await new Promise(r=>setTimeout(r,150));const out={ok:v.currentTime>=.25&&v.videoWidth>0&&!v.error,position:v.currentTime,width:v.videoWidth,source:v.currentSrc||v.src,error:v.error?.code??null};v.pause();return out;});
+                console.log('LEGACY '+JSON.stringify({id,...result}));
+              } catch(e){console.log('LEGACY '+JSON.stringify({id,ok:false,reason:String(e).slice(0,300)}));}
+            }
+          } finally {await browser.close();}
+          JS
