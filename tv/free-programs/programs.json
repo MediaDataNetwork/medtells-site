@@ -2767,6 +2767,188 @@
         "level": "Beginner",
         "kind": "video"
       }
+    },
+    {
+      "id": "nutrition-overnight-oats",
+      "title": "Peanut Butter Overnight Oats",
+      "creator": "VA Healthy Teaching Kitchen",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "A make-ahead breakfast recipe demonstration; check peanut and other ingredient allergies.",
+      "url": "https://www.youtube.com/watch?v=CNLEjV5KVv0",
+      "source": "https://www.veteranshealthlibrary.va.gov/RelatedItems/142%2C71713_va",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Breakfast",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "nutrition-breakfast-burrito",
+      "title": "Easy Breakfast Burritos",
+      "creator": "VA Healthy Teaching Kitchen",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "A breakfast burrito cooking demonstration.",
+      "url": "https://www.youtube.com/watch?v=FYAZrr7lrY0",
+      "source": "https://www.veteranshealthlibrary.va.gov/RelatedItems/142%2C71713_va",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Breakfast",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "nutrition-turkey-wrap",
+      "title": "Turkey Burger Wrap",
+      "creator": "VA Healthy Teaching Kitchen",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "A turkey burger wrap preparation video.",
+      "url": "https://www.youtube.com/watch?v=8vsaVkPbyEs",
+      "source": "https://www.veteranshealthlibrary.va.gov/RelatedItems/142%2C71713_va",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Lunch and dinner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "nutrition-shrimp-pasta",
+      "title": "Shrimp, Broccoli and Cauliflower Pasta",
+      "creator": "VA Healthy Teaching Kitchen",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "A vegetable and seafood pasta recipe; check shellfish and other ingredient allergies.",
+      "url": "https://www.youtube.com/watch?v=EPvO5POoCpU",
+      "source": "https://www.veteranshealthlibrary.va.gov/RelatedItems/142%2C71713_va",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Lunch and dinner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "nutrition-pinto-burritos",
+      "title": "Pinto Bean Burritos",
+      "creator": "VA Healthy Teaching Kitchen",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "A bean-based meal demonstration listed as budget-friendly by the VA.",
+      "url": "https://www.youtube.com/watch?v=XN8JuW9Wq2Q",
+      "source": "https://www.veteranshealthlibrary.va.gov/RelatedItems/142%2C71713_va",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Lunch and dinner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "nutrition-cinnamon-apples",
+      "title": "Warm Cinnamon Apples",
+      "creator": "VA Healthy Teaching Kitchen",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "A warm fruit recipe demonstration.",
+      "url": "https://www.youtube.com/watch?v=kONzSu5MGw0",
+      "source": "https://www.veteranshealthlibrary.va.gov/RelatedItems/142%2C71713_va",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Snacks and sides",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "nutrition-pesto-wrap",
+      "title": "Pesto Veggie Wrap",
+      "creator": "VA Healthy Teaching Kitchen",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "A vegetable wrap demonstration; check pesto ingredients for allergens.",
+      "url": "https://www.youtube.com/watch?v=DR3skqQYeP0",
+      "source": "https://www.veteranshealthlibrary.va.gov/RelatedItems/142%2C71713_va",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Lunch and dinner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "nutrition-va-teaching-kitchen",
+      "title": "Healthy Teaching Kitchen — Recipe Video Library",
+      "creator": "U.S. Department of Veterans Affairs",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "Public recipe videos and cooking resources. Live VA classes have separate eligibility requirements.",
+      "url": "https://www.nutrition.va.gov/Healthy_Teaching_Kitchen.asp",
+      "source": "https://www.nutrition.va.gov/Healthy_Teaching_Kitchen.asp",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Cooking video collections",
+        "kind": "collection"
+      }
+    },
+    {
+      "id": "nutrition-fda-labels",
+      "title": "Understanding Nutrition Facts — FDA Video Collection",
+      "creator": "U.S. Food and Drug Administration",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "Multiple short videos about serving sizes, calories, added sugars and percent Daily Value.",
+      "url": "https://www.fda.gov/food/nutrition-facts-label/social-media-toolkit-nutrition-facts-label",
+      "source": "https://www.fda.gov/food/nutrition-facts-label/social-media-toolkit-nutrition-facts-label",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Food labels",
+        "kind": "collection"
+      }
+    },
+    {
+      "id": "nutrition-fda-safe-food",
+      "title": "Everyday Food Safety — Video Collection",
+      "creator": "U.S. Food and Drug Administration",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "Includes short shopping, refrigeration, cleaning, separation and serving/storage videos, plus illness stories.",
+      "url": "https://www.fda.gov/food/people-risk-foodborne-illness/foodborne-illness-videos",
+      "source": "https://www.fda.gov/food/people-risk-foodborne-illness/foodborne-illness-videos",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Food safety",
+        "kind": "collection"
+      }
+    },
+    {
+      "id": "nutrition-usda-cacfp",
+      "title": "USDA Child and Adult Care Food Program — Cooking Videos",
+      "creator": "U.S. Department of Agriculture",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "Standardized recipe demonstrations designed for children ages 3–18 and their meal providers; not a senior dietary prescription.",
+      "url": "https://www.fna.usda.gov/tn/cacfp/cooking-video",
+      "source": "https://www.fna.usda.gov/tn/cacfp/cooking-video",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Family cooking",
+        "kind": "collection"
+      }
+    },
+    {
+      "id": "nutrition-usda-team-cooks",
+      "title": "Team Nutrition Cooks — Kitchen Skills Videos",
+      "creator": "U.S. Department of Agriculture",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "Recipe and kitchen-skills videos designed for children with adult supervision.",
+      "url": "https://www.fna.usda.gov/tn/cooks",
+      "source": "https://www.fna.usda.gov/tn/cooks",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Family cooking",
+        "kind": "collection"
+      }
+    },
+    {
+      "id": "nutrition-fda-healthy-habits",
+      "title": "Food Safety Begins with Healthy Habits — Video Resources",
+      "creator": "U.S. Food and Drug Administration",
+      "channel": "Healthy Eating and Nutrition",
+      "description": "Public food-safety educational videos, including versions with and without sound.",
+      "url": "https://www.fda.gov/food/health-educators/everyday-food-safety-resources-health-educators",
+      "source": "https://www.fda.gov/food/health-educators/everyday-food-safety-resources-health-educators",
+      "rights": "Free original-provider viewing link only. Government hosting does not establish copyright clearance for all third-party material. No copying, embedding, rehosting, endorsement or independent rebroadcast rights asserted.",
+      "nutrition": {
+        "topic": "Food safety",
+        "kind": "collection"
+      }
     }
   ]
 }
