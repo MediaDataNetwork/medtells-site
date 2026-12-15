@@ -252,6 +252,156 @@
       "url": "https://consumer.ftc.gov/consumer-alerts/2025/04/help-ftc-fight-impersonation-scams",
       "source": "https://consumer.ftc.gov/consumer-alerts/2025/04/help-ftc-fight-impersonation-scams",
       "rights": "Original-provider public viewing link only. No permission to download, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "loc-flying-ace",
+      "title": "The Flying Ace (1926)",
+      "creator": "Norman Film Manufacturing Company · Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "Silent aviation-era mystery and adventure.",
+      "url": "https://www.loc.gov/item/2021604060/",
+      "source": "https://www.loc.gov/item/2021604060/",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "loc-bargain",
+      "title": "The Bargain (1914)",
+      "creator": "Reginald Barker / Thomas H. Ince · Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "A silent Western featuring William S. Hart.",
+      "url": "https://www.loc.gov/item/2012600311/",
+      "source": "https://www.loc.gov/item/2012600311/",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nps-yosemite-notes",
+      "title": "Yosemite Nature Notes — Episodes 1–15",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Short films exploring Yosemite's natural and human history.",
+      "url": "https://www.nps.gov/yose/learn/photosmultimedia/ynn1.htm",
+      "source": "https://www.nps.gov/yose/learn/photosmultimedia/ynn1.htm",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nps-yosemite-specials",
+      "title": "Yosemite Nature Notes — Special Episodes",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Special films from the Yosemite Nature Notes series.",
+      "url": "https://www.nps.gov/yose/learn/photosmultimedia/ynnspecial.htm",
+      "source": "https://www.nps.gov/yose/learn/photosmultimedia/ynnspecial.htm",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nps-yellowstone-bison",
+      "title": "Yellowstone: Bison in Summer",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Short silent wildlife clips from Lamar Valley.",
+      "url": "https://www.nps.gov/yell/learn/photosmultimedia/vl_bisonsummer.htm",
+      "source": "https://www.nps.gov/yell/learn/photosmultimedia/vl_bisonsummer.htm",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nps-yellowstone-wolves",
+      "title": "Yellowstone: Gray Wolves",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Wildlife clips about Yellowstone wolves. Some older clips may be unavailable.",
+      "url": "https://www.nps.gov/yell/learn/photosmultimedia/gray-wolf-videos.htm",
+      "source": "https://www.nps.gov/yell/learn/photosmultimedia/gray-wolf-videos.htm",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nps-acadia-mysteries",
+      "title": "Acadia Park Mystery Videos",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Nature mysteries for curious viewers.",
+      "url": "https://www.nps.gov/acad/learn/education/park-mystery-videos.htm",
+      "source": "https://www.nps.gov/acad/learn/education/park-mystery-videos.htm",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nasa-solar-formation",
+      "title": "How Did the Solar System Form?",
+      "creator": "NASA Science",
+      "channel": "Science and Discovery",
+      "description": "An animated explanation of solar system formation.",
+      "url": "https://science.nasa.gov/learn/heat/resource/how-did-the-solar-system-form-animation/",
+      "source": "https://science.nasa.gov/learn/heat/resource/how-did-the-solar-system-form-animation/",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nasa-earth-moon",
+      "title": "Earth and Moon",
+      "creator": "NASA Scientific Visualization Studio",
+      "channel": "Science and Discovery",
+      "description": "A visualization of the Earth and Moon.",
+      "url": "https://science.nasa.gov/svs/earth-and-moon/",
+      "source": "https://science.nasa.gov/svs/earth-and-moon/",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nasa-planet-definition",
+      "title": "What Is a Planet?",
+      "creator": "NASA Science",
+      "channel": "Science and Discovery",
+      "description": "Explore the definition of a planet.",
+      "url": "https://science.nasa.gov/resource/what-is-a-planet/",
+      "source": "https://science.nasa.gov/resource/what-is-a-planet/",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nasa-star-formation",
+      "title": "Exploring Star and Planet Formation",
+      "creator": "NASA / ESA / CSA / STScI",
+      "channel": "Science and Discovery",
+      "description": "Explore how stars and planetary systems develop.",
+      "url": "https://science.nasa.gov/asset/webb/exploring-star-and-planet-formation/",
+      "source": "https://science.nasa.gov/asset/webb/exploring-star-and-planet-formation/",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "nasa-seeing-earth",
+      "title": "Seeing Earth as Only NASA Can",
+      "creator": "NASA Scientific Visualization Studio",
+      "channel": "Science and Discovery",
+      "description": "Earth observation from space.",
+      "url": "https://science.nasa.gov/svs/seeing-earth-as-only-nasa-can/",
+      "source": "https://science.nasa.gov/svs/seeing-earth-as-only-nasa-can/",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "si-dinosaurs-detail",
+      "title": "Dinosaurs in Detail",
+      "creator": "Smithsonian National Museum of Natural History",
+      "channel": "Museums and Culture",
+      "description": "A narrated tour of the Deep Time fossil exhibition.",
+      "url": "https://www.si.edu/object/yt_11bQ-FFGF28",
+      "source": "https://www.si.edu/object/yt_11bQ-FFGF28",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "si-fossil-dig",
+      "title": "Fossils: From Dig to Display Case",
+      "creator": "Smithsonian National Museum of Natural History",
+      "channel": "Museums and Culture",
+      "description": "Explore fossil collections and research.",
+      "url": "https://www.si.edu/object/narrated-virtual-tour-david-h-koch-hall-fossils-deep-time-fossils-dig-display-case%3Ayt_Z6lRmflaz6I",
+      "source": "https://www.si.edu/object/narrated-virtual-tour-david-h-koch-hall-fossils-deep-time-fossils-dig-display-case%3Ayt_Z6lRmflaz6I",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "si-deep-time",
+      "title": "Deep Time: Introduction",
+      "creator": "Smithsonian National Museum of Natural History",
+      "channel": "Museums and Culture",
+      "description": "A narrated introduction to the history of life on Earth.",
+      "url": "https://www.si.edu/object/narrated-virtual-tour-david-h-koch-hall-fossils-deep-time-exhibit-introduction%3Ayt_xYOsttfX3SA",
+      "source": "https://www.si.edu/object/narrated-virtual-tour-david-h-koch-hall-fossils-deep-time-exhibit-introduction%3Ayt_xYOsttfX3SA",
+      "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
     }
   ]
 }
