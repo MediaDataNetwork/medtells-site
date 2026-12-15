@@ -9,3 +9,8 @@ html,body{background:#101018!important;color:var(--white);overflow-x:clip}body{f
 
 /* History Network navigation */
 .stream-topbar .stream-nav{overflow-x:auto;scrollbar-width:thin}.stream-nav .stream-history-link{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;background:#e6cf9f;color:#282219;font-size:14px;font-weight:850;padding:10px 16px;border-radius:7px;flex-shrink:0;text-decoration:none}.stream-nav .stream-history-link:hover{background:#fff;color:#101018}@media(max-width:650px){.stream-nav .stream-history-link{font-size:12px;padding:8px 12px}}
+
+/* Channel covers are illustrative category artwork, not actual program stills. */
+.channel-cover{display:block;width:112px;height:auto;aspect-ratio:16/9;object-fit:cover;flex:0 0 auto;border:1px solid #ffffff22;border-radius:8px;background:#183444}
+.channel-heading-art{display:flex;gap:13px;align-items:center;min-width:0}.channel-heading-art h3{min-width:0;overflow-wrap:anywhere}.channel-heading-art .channel-cover{width:104px}.guideChannel .channel-cover{width:120px;max-width:100%;margin:0 0 5px}.channel-card-art{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;display:block;border-radius:9px;margin-bottom:12px;background:#173344}.stream-art.has-channel-art .stream-art-symbol{display:none}.stream-art.has-channel-art .stream-art-title{display:block}.stream-art.has-channel-art .channel-program-art{z-index:0}.stream-art.has-channel-art:after{background:linear-gradient(0deg,#07111de8,transparent 72%)}.channel-heading-art .channel-cover{box-shadow:0 3px 12px #0003}
+@media(max-width:560px){.channel-heading-art{gap:8px}.channel-heading-art .channel-cover{width:72px}.guideChannel .channel-cover{width:96px}.channel-heading-art h3{font-size:17px!important}}
