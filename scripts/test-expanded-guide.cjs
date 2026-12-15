@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {groups,programUrl,channelUrl}=require('../tv/expanded-guide.js');
+const cloud=require('../tv/cloud-media/catalog.json').programs,free=require('../tv/free-programs/programs.json').programs;
+const c=groups(cloud,'cloud'),f=groups(free,'free');
+assert.equal(c.reduce((s,g)=>s+g.programs.length,0),cloud.length);
+assert.equal(f.reduce((s,g)=>s+g.programs.length,0),free.length);
+assert.equal(groups([{id:'test',title:'Future',channel:'Test',approved:true,publishAt:'2099-01-01T00:00:00Z'}],'cloud').length,0);
+assert.equal(groups([{id:'test',title:'Draft',channel:'Test',approved:false}],'cloud').length,0);
+assert.equal(programUrl('cloud',{id:'test'}),'/tv/cloud-media/?program=test');
+assert.equal(channelUrl('free','Senior 360'),'/tv/free-programs/?category=Senior%20360');
+assert.ok(fs.readFileSync('tv/index.html','utf8').includes('id="expandedGuideRows"'));
+assert.ok(fs.readFileSync('tv/cloud-media/viewer.js','utf8').includes('p.id===selected'));
+assert.ok(fs.readFileSync('tv/free-programs/free.js','utf8').includes('p.id===selected'));
+console.log('PASS expanded guide: '+(c.length+f.length)+' additional channels, '+(cloud.length+free.length)+' selections');
