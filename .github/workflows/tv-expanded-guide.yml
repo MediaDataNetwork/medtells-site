@@ -1,0 +1,35 @@
+name: Expanded TV Guide checks
+on:
+  push:
+    branches: [tv-expanded-guide-20261214, main]
+    paths: ['tv/**','scripts/test-expanded-guide.cjs','.github/workflows/tv-expanded-guide.yml']
+  pull_request:
+    paths: ['tv/**','scripts/test-expanded-guide.cjs']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tv/expanded-guide.js && node --check tv/cloud-media/viewer.js && node --check tv/free-programs/free.js && node scripts/test-expanded-guide.cjs
+  live:
+    if: github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify live guide files
+        run: |
+          set -eu
+          for i in $(seq 1 30); do
+            if curl -fsSL --max-time 15 "https://medtells.com/tv/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/guide.html && grep -Fq 'id="expandedGuideRows"' /tmp/guide.html && curl -fsSL --max-time 15 "https://medtells.com/tv/expanded-guide.js?release=${GITHUB_SHA}" -o /tmp/guide.js && cmp -s /tmp/guide.js tv/expanded-guide.js && curl -fsSL --max-time 15 "https://medtells.com/tv/cloud-media/viewer.js?release=${GITHUB_SHA}" -o /tmp/viewer.js && cmp -s /tmp/viewer.js tv/cloud-media/viewer.js && curl -fsSL --max-time 15 "https://medtells.com/tv/free-programs/free.js?release=${GITHUB_SHA}" -o /tmp/free.js && cmp -s /tmp/free.js tv/free-programs/free.js; then
+              echo 'PASS live expanded guide and program navigation assets'; exit 0
+            fi
+            sleep 8
+          done
+          exit 1
