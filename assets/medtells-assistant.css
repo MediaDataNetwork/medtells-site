@@ -54,3 +54,11 @@
  .medtells-saas-hero .mt-hero-copy .mt-actions{gap:6px}
  .medtells-saas-hero .mt-hero-copy .mt-actions>a{font-size:12px;padding:9px 2px;overflow-wrap:anywhere}
 }
+
+/* Homepage slogan: 10% larger than the responsive hero lead. */
+.medtells-saas-hero .mt-hero-copy h2 + p.mt-lead[style] {
+  font-size: clamp(17.6px, 1.43vw, 20.9px) !important;
+  font-weight: 700 !important;
+  font-style: italic !important;
+  line-height: 1.3 !important;
+}
