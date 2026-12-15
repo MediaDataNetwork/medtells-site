@@ -48,7 +48,7 @@ function card(e){
  const b=node('button',undefined,'stream-card-open');b.type='button';b.setAttribute('aria-label',(e.kind==='free'?'View at original provider: ':'Watch ')+p.title);b.onclick=()=>openProgram(e);
  const art=node('div',undefined,'stream-art');const colors=p.historyStatus?['#69523c','#242333','▣']:(styles[e.channel]||['#3f5271','#1e2538','▶']);art.style.background='linear-gradient(130deg,'+colors[0]+','+colors[1]+')';
  art.append(node('span',colors[2],'stream-art-symbol'),node('span',p.title,'stream-art-title'));
- const imgPath=poster(e);if(imgPath){const img=node('img');img.alt='';img.loading='lazy';img.src=imgPath;img.onload=()=>art.classList.add('has-image');img.onerror=()=>img.remove();art.append(img);}
+ const imgPath=poster(e);if(imgPath){const img=node('img');img.alt='';img.loading='lazy';img.src=imgPath;img.onload=()=>art.classList.add('has-image');img.onerror=()=>{img.remove();art.classList.remove('has-image');TVChannelArt.cover(art,e.channel)};art.append(img);}else{TVChannelArt.cover(art,e.channel)}
  art.append(node('span',e.kind==='free'?(p.fitness?'EXERCISE · SAFETY NOTICE':p.historyStatus==='pd'?'PUBLIC DOMAIN · LINK':p.historyStatus==='review'?'ARCHIVE · RIGHTS REVIEW':'FREE · EXTERNAL'):e.kind==='original'?'ORIGINAL':'ON DEMAND','stream-tag'));
  b.append(art,node('h4',p.title),node('small',e.kind==='free'?p.creator:e.kind==='original'?p.duration+' · MEDTells TV':p.channel+(p.captions?' · CC':'')));
  const save=node('button',undefined,'stream-save');save.type='button';updateSave(save,e);save.onclick=()=>{const k=key(e);favorites.has(k)?favorites.delete(k):favorites.add(k);try{localStorage.setItem(savedKey,JSON.stringify([...favorites]));}catch{}for(const el of document.querySelectorAll('.stream-card'))if(el.dataset.programKey===k)updateSave(el.querySelector('.stream-save'),e);renderList();};
@@ -64,7 +64,7 @@ $('search').addEventListener('input',()=>{const wasHidden=$('stream-results').hi
 $('stream-clear-search').onclick=()=>{$('search').value='';$('search').dispatchEvent(new Event('input'));$('search').focus();};
 function shelf(channel,list){
  const section=node('section',undefined,'stream-shelf');section.id='shelf-'+slug(channel);
- const head=node('div',undefined,'stream-heading');head.append(node('h3',labels[channel]||channel));const controls=node('div',undefined,'stream-shelf-controls');controls.append(node('span',list.length+' selections','stream-muted'));
+ const head=node('div',undefined,'stream-heading');const title=node('div',undefined,'channel-heading-art');title.append(TVChannelArt.image(channel),node('h3',labels[channel]||channel));head.append(title);const controls=node('div',undefined,'stream-shelf-controls');controls.append(node('span',list.length+' selections','stream-muted'));
  const track=node('div',undefined,'stream-track');track.setAttribute('aria-label',labels[channel]||channel);track.append(...list.map(card));
  for(const [dir,symbol,label] of [[-1,'‹','Previous'],[1,'›','Next']]){const b=node('button',symbol,'stream-arrow');b.type='button';b.setAttribute('aria-label',label+' '+(labels[channel]||channel)+' programs');b.onclick=()=>track.scrollBy({left:dir*Math.max(180,track.clientWidth*.8),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});controls.append(b);}
  head.append(controls);section.append(head,track);return section;
