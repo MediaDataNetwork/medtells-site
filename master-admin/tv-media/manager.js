@@ -1,5 +1,10 @@
 'use strict';
 (async()=>{const el=id=>document.getElementById(id);let data=null,baseSha256=null;TVCloud.channels.forEach(c=>{const o=document.createElement('option');o.value=o.textContent=c;el('channel').append(o)});
+const station=new URLSearchParams(location.search).get('station');
+if(station==='autism'||station==='medtells'){
+ el('station-heading').textContent=station==='autism'?'Add to Autism TV':'Add to MEDTells TV';
+ el('channel').value=station==='autism'?'Autism 360':'Healthcare';
+}
 const fields=['creator','source','license','evidenceRef','credit','scope','reviewedOn','changes'],checks=['modified','commercial','thirdParty','termsReviewed','shareAlike'];Object.entries(TVCloud.licenses).forEach(([id,label])=>{const o=document.createElement('option');o.value=id;o.textContent=label;el('rights-license').append(o)});function licenseInfo(){const k=el('rights-license').value;el('rights-license-info').textContent=(TVCloud.licenseUrls[k]||'')+(k==='embed'?' Use https://www.youtube.com/watch?v=VIDEO_ID from the authorized uploader.':k==='written'?' Retain signed commercial permission in the private rights register.':'');}el('rights-license').onchange=licenseInfo;
 function loadRights(r){for(const k of fields)el('rights-'+k).value=r?.[k]||'';for(const k of checks)el('rights-'+k).checked=['commercial','thirdParty','termsReviewed'].includes(k)?false:!!r?.[k];licenseInfo();}
 function readRights(){const r={};for(const k of fields)r[k]=el('rights-'+k).value.trim();for(const k of checks)r[k]=el('rights-'+k).checked;return r;}
