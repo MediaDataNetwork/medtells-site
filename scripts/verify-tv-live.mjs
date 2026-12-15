@@ -15,11 +15,17 @@ try{
  const active=expected.programs.filter(x=>!x.publishAt||Date.parse(x.publishAt)<=Date.now());
  await open('/tv/cloud-media/');
  await p.waitForFunction(n=>document.querySelectorAll('#cards article').length===n,active.length,{timeout:20000});
+ // Fail fast if the public playback controls have changed, rather than waiting 30 seconds per program.
+ const watchName=/^(?:▶\s*)?Watch(?: now)?$/i;
+ const cards=p.locator('#cards article');
+ assert.equal(await cards.getByRole('button',{name:watchName}).count(),active.length,'Cloud catalog playback controls missing or renamed');
  for(const [i,program] of active.entries()){
   if(!program.mediaPath){console.log('MANUAL YouTube playback review required: '+program.id);continue;}
   try{
-   await p.locator('#cards article').nth(i).getByRole('button',{name:'Watch',exact:true}).click();
-   const video=p.locator('#player video');await video.waitFor({state:'attached'});
+   const card=cards.nth(i);
+   assert.equal(await card.locator('h2').innerText(),program.title,'Unexpected program order');
+   await card.getByRole('button',{name:watchName}).click({timeout:5000});
+   const video=p.locator('#player video');await video.waitFor({state:'attached',timeout:5000});
    assert.equal(await video.getAttribute('src'),program.mediaPath);
    await video.evaluate(v=>{v.muted=true;v.play().catch(()=>{});});
    await p.waitForFunction(()=>{const v=document.querySelector('#player video');return v&&v.videoWidth>0&&v.currentTime>0.25&&!v.error},null,{timeout:25000});
