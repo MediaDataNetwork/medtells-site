@@ -402,6 +402,356 @@
       "url": "https://www.si.edu/object/narrated-virtual-tour-david-h-koch-hall-fossils-deep-time-exhibit-introduction%3Ayt_xYOsttfX3SA",
       "source": "https://www.si.edu/object/narrated-virtual-tour-david-h-koch-hall-fossils-deep-time-exhibit-introduction%3Ayt_xYOsttfX3SA",
       "rights": "Original-provider viewing link only; no permission to download, embed, rehost or independently rebroadcast is asserted."
+    },
+    {
+      "id": "loc-unknown-ranger",
+      "title": "The Unknown Ranger (1920)",
+      "creator": "Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "Silent Western preserved in the National Screening Room.",
+      "url": "https://www.loc.gov/item/2024601073/",
+      "source": "https://www.loc.gov/item/2024601073/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "loc-stop-at-nothing",
+      "title": "Stop at Nothing (1924)",
+      "creator": "Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "A feature film from the silent cinema era.",
+      "url": "https://www.loc.gov/item/2023600665/",
+      "source": "https://www.loc.gov/item/2023600665/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "loc-lash-whip",
+      "title": "Lash of the Whip (1924)",
+      "creator": "Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "A classic silent Western from the national film collection.",
+      "url": "https://www.loc.gov/item/2023600652/",
+      "source": "https://www.loc.gov/item/2023600652/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "loc-golden-trails",
+      "title": "Golden Trails (1925)",
+      "creator": "Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "Western feature film from the silent era.",
+      "url": "https://www.loc.gov/item/2024601129/",
+      "source": "https://www.loc.gov/item/2024601129/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "loc-fighting-american",
+      "title": "The Fighting American",
+      "creator": "Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "An early romantic comedy feature directed by Tom Forman.",
+      "url": "https://www.loc.gov/item/2023600644/",
+      "source": "https://www.loc.gov/item/2023600644/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "loc-little-mischief",
+      "title": "Little Mischief",
+      "creator": "Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "A short early slapstick film.",
+      "url": "https://www.loc.gov/item/00694128/",
+      "source": "https://www.loc.gov/item/00694128/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "loc-mysterious-cafe",
+      "title": "The Mysterious Cafe",
+      "creator": "Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "A silent comedy from early motion picture history.",
+      "url": "https://www.loc.gov/item/00694254/",
+      "source": "https://www.loc.gov/item/00694254/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "loc-unappreciated-joke",
+      "title": "The Unappreciated Joke",
+      "creator": "Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "A brief historic comedy film.",
+      "url": "https://www.loc.gov/item/00694323/",
+      "source": "https://www.loc.gov/item/00694323/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "loc-radio-dial",
+      "title": "Behind Your Radio Dial",
+      "creator": "Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "A historic documentary about broadcasting.",
+      "url": "https://www.loc.gov/item/98515836/",
+      "source": "https://www.loc.gov/item/98515836/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "loc-story-television",
+      "title": "The Story of Television (1956)",
+      "creator": "Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "An archival film about the development of television.",
+      "url": "https://www.loc.gov/item/2023600643/",
+      "source": "https://www.loc.gov/item/2023600643/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "loc-bronx-morning",
+      "title": "A Bronx Morning (1931)",
+      "creator": "Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "An experimental documentary portrait of everyday urban life.",
+      "url": "https://www.loc.gov/item/2021604036/",
+      "source": "https://www.loc.gov/item/2021604036/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "loc-registry-collection",
+      "title": "National Film Registry — Film Collection",
+      "creator": "Library of Congress",
+      "channel": "Classic Films and History",
+      "description": "Explore the Library's official directory of preserved films available online. Individual titles have their own rights and content notices.",
+      "url": "https://www.loc.gov/programs/national-film-preservation-board/film-registry/watch-films-on-the-national-film-registry/",
+      "source": "https://www.loc.gov/programs/national-film-preservation-board/film-registry/watch-films-on-the-national-film-registry/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nps-wild-river",
+      "title": "Taking the Pulse of a Wild River",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Outside Science: learn about the study of rivers in national parks.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=D29B8D60-1DD8-B71B-0BCCD46F81330DAD",
+      "source": "https://www.nps.gov/media/video/view.htm?id=D29B8D60-1DD8-B71B-0BCCD46F81330DAD",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nps-petrified-forest",
+      "title": "Digging for Fossils at Petrified Forest",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Outside Science: explore paleontology in a national park.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=C4A42A4B-C6C5-46DE-95CF-9DE6D5AA6CFA",
+      "source": "https://www.nps.gov/media/video/view.htm?id=C4A42A4B-C6C5-46DE-95CF-9DE6D5AA6CFA",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nps-ready-bloom",
+      "title": "Ready, Set, Bloom!",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Outside Science: explore plant life.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=A17ADEA5-1DD8-B71B-0B41ADCDB2F581EC",
+      "source": "https://www.nps.gov/media/video/view.htm?id=A17ADEA5-1DD8-B71B-0B41ADCDB2F581EC",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nps-changing-climate",
+      "title": "Picturing a Changing Climate",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Outside Science: learn about environmental observation.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=A3DE3521-1DD8-B71B-0BAB8C17D0A214A5",
+      "source": "https://www.nps.gov/media/video/view.htm?id=A3DE3521-1DD8-B71B-0BAB8C17D0A214A5",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nps-whitebark-pines",
+      "title": "Saving Endangered Whitebark Pines",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Explore conservation work at Yellowstone National Park.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=631CCAE4-49DC-42AA-985C-A53AE7E473C2",
+      "source": "https://www.nps.gov/media/video/view.htm?id=631CCAE4-49DC-42AA-985C-A53AE7E473C2",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nps-blue-skies-dragonflies",
+      "title": "Blue Skies and Dragonflies",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Learn about dragonfly research in the Rocky Mountains and Great Sand Dunes.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=A1390B71-1DD8-B71B-0B97E9B10650EC5D",
+      "source": "https://www.nps.gov/media/video/view.htm?id=A1390B71-1DD8-B71B-0B97E9B10650EC5D",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nps-drumbeats",
+      "title": "Drumbeats in the Forest",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "A short nature film in the Minute Out In It series.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=A86F1BC5-155D-451F-675E9A1C88B7861C",
+      "source": "https://www.nps.gov/media/video/view.htm?id=A86F1BC5-155D-451F-675E9A1C88B7861C",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nps-bison-dna",
+      "title": "Sampling Bison DNA",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "A short film about wildlife research.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=A3C7FE18-73AC-4750-AF09-A07B401CF20B",
+      "source": "https://www.nps.gov/media/video/view.htm?id=A3C7FE18-73AC-4750-AF09-A07B401CF20B",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nps-grayling-creek",
+      "title": "The Restoration of Grayling Creek",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Learn about habitat restoration.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=C67F88E2-155D-451F-678BB425A34447EC",
+      "source": "https://www.nps.gov/media/video/view.htm?id=C67F88E2-155D-451F-678BB425A34447EC",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nps-trumpeter-swans",
+      "title": "Trumpeter Swan Cygnet Release",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "A short wildlife conservation film.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=4EC4FC1D-33FE-449A-8EA1-4F3C845014CE",
+      "source": "https://www.nps.gov/media/video/view.htm?id=4EC4FC1D-33FE-449A-8EA1-4F3C845014CE",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nps-capitol-reef",
+      "title": "Capitol Reef — Minute Out In It",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "A collection of scenic short videos, including time-lapse landscapes.",
+      "url": "https://www.nps.gov/care/learn/photosmultimedia/minute-out-in-it.htm",
+      "source": "https://www.nps.gov/care/learn/photosmultimedia/minute-out-in-it.htm",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nps-nature-gallery",
+      "title": "National Parks — Nature Video Gallery",
+      "creator": "National Park Service",
+      "channel": "Travel and Nature",
+      "description": "Browse additional official videos about park science, landscapes and nature.",
+      "url": "https://www.nps.gov/nature/videos.htm",
+      "source": "https://www.nps.gov/nature/videos.htm",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nasa-hubble-videos",
+      "title": "Hubble Space Telescope — Video Collection",
+      "creator": "NASA",
+      "channel": "Science and Discovery",
+      "description": "Official films about Hubble's discoveries, science and history.",
+      "url": "https://science.nasa.gov/mission/hubble/multimedia/hubble-videos/",
+      "source": "https://science.nasa.gov/mission/hubble/multimedia/hubble-videos/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nasa-hubble-history",
+      "title": "Hubble History",
+      "creator": "NASA eClips",
+      "channel": "Science and Discovery",
+      "description": "An educational video about the history of the space telescope.",
+      "url": "https://science.nasa.gov/eclips/videos/hubble-history/",
+      "source": "https://science.nasa.gov/eclips/videos/hubble-history/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nasa-hubble-power",
+      "title": "How the Hubble Telescope Is Powered in Space",
+      "creator": "NASA eClips",
+      "channel": "Science and Discovery",
+      "description": "Learn how Hubble receives its electrical power.",
+      "url": "https://science.nasa.gov/eclips/videos/how-the-hubble-telescope-is-powered-in-space/",
+      "source": "https://science.nasa.gov/eclips/videos/how-the-hubble-telescope-is-powered-in-space/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nasa-webb-gallery",
+      "title": "James Webb Space Telescope — Video Gallery",
+      "creator": "NASA Scientific Visualization Studio",
+      "channel": "Science and Discovery",
+      "description": "Explore the development, launch and discoveries of Webb through official visual resources.",
+      "url": "https://science.nasa.gov/svs/galleries/james-webb-space-telescope/",
+      "source": "https://science.nasa.gov/svs/galleries/james-webb-space-telescope/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nasa-webb-orbit",
+      "title": "Webb Orbit",
+      "creator": "NASA Scientific Visualization Studio",
+      "channel": "Science and Discovery",
+      "description": "Animation of the telescope's orbit.",
+      "url": "https://science.nasa.gov/svs/webb-orbit/",
+      "source": "https://science.nasa.gov/svs/webb-orbit/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nasa-planets-like-ours",
+      "title": "Searching for Planets Like Ours",
+      "creator": "NASA Space Place",
+      "channel": "Science and Discovery",
+      "description": "Discover how astronomers look for planets around other stars.",
+      "url": "https://science.nasa.gov/learn/heat/resource/nasa-space-place-searching-for-planets-like-ours/",
+      "source": "https://science.nasa.gov/learn/heat/resource/nasa-space-place-searching-for-planets-like-ours/",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "si-hope-diamond",
+      "title": "The Hope Diamond — Narrated Museum Tour",
+      "creator": "Smithsonian National Museum of Natural History",
+      "channel": "Museums and Culture",
+      "description": "Visit the Harry Winston Gallery and learn about the famous gemstone.",
+      "url": "https://www.si.edu/object/narrated-virtual-tour-hall-geology-gems-and-minerals-harry-winston-gallery-and-hope-diamond%3Ayt_tqqYNfEY2qU",
+      "source": "https://www.si.edu/object/narrated-virtual-tour-hall-geology-gems-and-minerals-harry-winston-gallery-and-hope-diamond%3Ayt_tqqYNfEY2qU",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "si-pegmatites",
+      "title": "Pegmatites — Narrated Museum Tour",
+      "creator": "Smithsonian National Museum of Natural History",
+      "channel": "Museums and Culture",
+      "description": "Explore the museum's geology and mineral exhibition.",
+      "url": "https://www.si.edu/object/narrated-virtual-tour-janet-annenberg-hooker-hall-geology-gems-and-minerals-pegmatites%3Ayt_vKg8oTa9UZU",
+      "source": "https://www.si.edu/object/narrated-virtual-tour-janet-annenberg-hooker-hall-geology-gems-and-minerals-pegmatites%3Ayt_vKg8oTa9UZU",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "si-meteorites",
+      "title": "Moon, Meteorites and Solar System — Museum Tour",
+      "creator": "Smithsonian National Museum of Natural History",
+      "channel": "Museums and Culture",
+      "description": "A narrated visit to the museum's solar system and meteorite gallery.",
+      "url": "https://www.si.edu/object/narrated-virtual-tour-hall-geology-gems-and-minerals-moon-meteorites-and-solar-system%3Ayt_t_Brhejw0zw",
+      "source": "https://www.si.edu/object/narrated-virtual-tour-hall-geology-gems-and-minerals-moon-meteorites-and-solar-system%3Ayt_t_Brhejw0zw",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nia-exercise-toolkit",
+      "title": "Exercise and Healthy Aging — Videos and Resources",
+      "creator": "National Institute on Aging",
+      "channel": "Senior 360",
+      "description": "Official educational videos and resources about physical activity for older adults.",
+      "url": "https://www.nia.nih.gov/toolkits/exercise",
+      "source": "https://www.nia.nih.gov/toolkits/exercise",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
+    },
+    {
+      "id": "nia-aging-multimedia",
+      "title": "Healthy Aging and Memory — Video Resources",
+      "creator": "National Institute on Aging",
+      "channel": "Senior 360",
+      "description": "Browse educational videos about healthy aging, dementia and caregiving.",
+      "url": "https://www.nia.nih.gov/toolkit/aging-alzheimers-multimedia",
+      "source": "https://www.nia.nih.gov/toolkit/aging-alzheimers-multimedia",
+      "rights": "Official provider listing; link-only public viewing. No license to copy, embed, rehost or rebroadcast is asserted. Original provider terms and content notices apply."
     }
   ]
 }
