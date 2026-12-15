@@ -61,7 +61,14 @@
       "description": "A guided exercise video covering strength, flexibility and balance. Choose movements appropriate for your ability.",
       "url": "https://www.youtube.com/watch?v=G1lwVhnnkoU",
       "source": "https://www.nia.nih.gov/health/exercise-and-physical-activity/three-types-exercise-can-improve-your-health-and-physical",
-      "rights": "Original official channel link; no copying or embedding authorized by this listing."
+      "rights": "Original official channel link; no copying or embedding authorized by this listing.",
+      "fitness": {
+        "topic": "Senior Strength Training",
+        "mobility": "Mixed / check provider",
+        "minutes": 10,
+        "level": "Check provider",
+        "kind": "video"
+      }
     },
     {
       "id": "nia-workout-15",
@@ -70,8 +77,15 @@
       "channel": "Senior 360",
       "description": "A longer guided exercise session with warm-up and cool-down. Seek professional advice when appropriate.",
       "url": "https://www.youtube.com/watch?v=Ev6yE55kYGw",
-      "source": "https://www.nia.nih.gov/toolkit/exercise",
-      "rights": "Original official channel link; no copying or embedding authorized by this listing."
+      "source": "https://www.nia.nih.gov/health/exercise-and-physical-activity/three-types-exercise-can-improve-your-health-and-physical",
+      "rights": "Original official channel link; no copying or embedding authorized by this listing.",
+      "fitness": {
+        "topic": "Senior Strength Training",
+        "mobility": "Mixed / check provider",
+        "minutes": 15,
+        "level": "Check provider",
+        "kind": "video"
+      }
     },
     {
       "id": "ftc-pass-it-on",
@@ -1903,6 +1917,856 @@
       "creator": "Universal Newsreel · National Archives",
       "rights": "National Archives original viewing link. Universal donated its collection without copyright restrictions, but individual stories may contain underlying third-party rights; no independent rebroadcast clearance asserted.",
       "historyStatus": "review"
+    },
+    {
+      "id": "fitness-nia-heel-to-toe",
+      "title": "Heel-to-Toe Walk",
+      "creator": "National Institute on Aging",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A walking balance demonstration. Use appropriate support; do not attempt unsupported balance work if unsteady.",
+      "url": "https://www.youtube.com/watch?v=z_GKdFf3qv4",
+      "source": "https://www.nia.nih.gov/health/exercise-and-physical-activity/three-types-exercise-can-improve-your-health-and-physical",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Balance & Fall Prevention",
+        "mobility": "Standing",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-nia-balance-walk",
+      "title": "Balance Walk",
+      "creator": "National Institute on Aging",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Balance walking demonstration; review support requirements before participating.",
+      "url": "https://www.youtube.com/watch?v=4YOBIEOobCE",
+      "source": "https://www.nia.nih.gov/health/exercise-and-physical-activity/three-types-exercise-can-improve-your-health-and-physical",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Balance & Fall Prevention",
+        "mobility": "Standing",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-nia-flexibility-4",
+      "title": "4 Flexibility and Cool Down Exercises",
+      "creator": "National Institute on Aging",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A guided flexibility and cool-down routine.",
+      "url": "https://www.youtube.com/watch?v=kCQ6irSQwYA",
+      "source": "https://www.nutrition.gov/topics/exercise-and-fitness/exercise-examples-and-videos",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Check provider",
+        "minutes": 10,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-nia-flexibility-6",
+      "title": "6 Flexibility Exercises",
+      "creator": "National Institute on Aging",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Flexibility demonstrations; some movements may require floor work or assistance.",
+      "url": "https://www.youtube.com/watch?v=KcdkySvCRCc",
+      "source": "https://www.nutrition.gov/topics/exercise-and-fitness/exercise-examples-and-videos",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Mixed / floor work",
+        "minutes": 20,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-nia-lower-strength",
+      "title": "4 Lower Body Strength Exercises",
+      "creator": "National Institute on Aging",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Lower-body strength demonstrations using a stable chair or wall.",
+      "url": "https://www.youtube.com/watch?v=TOKxtgKrGCQ",
+      "source": "https://www.mtsiseniorcenter.org/adult-fitness1.html",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Strength Training",
+        "mobility": "Standing / chair support",
+        "minutes": 11,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-nia-workout-60",
+      "title": "60-minute Sample Workout for Older Adults",
+      "creator": "National Institute on Aging",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A longer multi-component session. Check equipment and modifications; choose a shorter routine if appropriate.",
+      "url": "https://www.youtube.com/watch?v=rkDlpZ3Musw",
+      "source": "https://www.mtsiseniorcenter.org/adult-fitness1.html",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Strength Training",
+        "mobility": "Mixed / floor work",
+        "minutes": 60,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-nia-workout-20",
+      "title": "20-minute Sample Workout for Older Adults",
+      "creator": "National Institute on Aging",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A multi-component guided workout with strength and balance movements.",
+      "url": "https://www.youtube.com/watch?v=8E8iCYG16ho",
+      "source": "https://www.mtsiseniorcenter.org/adult-fitness1.html",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Strength Training",
+        "mobility": "Mixed / floor work",
+        "minutes": 20,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-nia-upper-strength",
+      "title": "6 Upper Body Strength Exercises",
+      "creator": "National Institute on Aging",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Upper-body exercises using a chair, wall or resistance equipment.",
+      "url": "https://www.youtube.com/watch?v=pUYxcRvdal8",
+      "source": "https://www.mtsiseniorcenter.org/adult-fitness1.html",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Strength Training",
+        "mobility": "Mixed / check provider",
+        "minutes": 15,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-nia-balance-3",
+      "title": "3 Balance Exercises for Older Adults",
+      "creator": "National Institute on Aging",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Balance demonstrations with a stable chair nearby.",
+      "url": "https://www.youtube.com/watch?v=DiXTIBVo1PI",
+      "source": "https://www.mtsiseniorcenter.org/adult-fitness1.html",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Balance & Fall Prevention",
+        "mobility": "Standing / chair support",
+        "minutes": 10,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-ymca-towel",
+      "title": "Towel Workout with Shelby",
+      "creator": "YMCA of Greater New York",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Chair workout listed by the YMCA; review the instructor’s equipment and movement options.",
+      "url": "https://www.youtube.com/watch?v=yzg8-qAtgL4",
+      "source": "https://ymcanyc.org/ymca-home/for-seniors",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Chair-supported",
+        "minutes": 17,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-ymca-stretch",
+      "title": "Senior Stretch with Shelby",
+      "creator": "YMCA of Greater New York",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A senior stretching session from the YMCA chair-workout collection.",
+      "url": "https://www.youtube.com/watch?v=oaTtYEsY8rg",
+      "source": "https://ymcanyc.org/ymca-home/for-seniors",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Chair-supported",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-ymca-chair-shelby",
+      "title": "Chair Workout with Shelby",
+      "creator": "YMCA of Greater New York",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A chair-workout class listed in the YMCA senior collection.",
+      "url": "https://www.youtube.com/watch?v=z3P2Viwnv-I",
+      "source": "https://ymcanyc.org/ymca-home/for-seniors",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Chair-supported",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-ymca-chair-brian",
+      "title": "Chair Exercise with Brian",
+      "creator": "YMCA of Greater New York",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A guided chair exercise session.",
+      "url": "https://www.youtube.com/watch?v=n2MkfooeO-4",
+      "source": "https://ymcanyc.org/ymca-home/for-seniors",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Chair-supported",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-ymca-upper",
+      "title": "Upper Body Workout with Shelby",
+      "creator": "YMCA of Greater New York",
+      "channel": "Senior Fitness and Wellness",
+      "description": "An upper-body exercise class from the YMCA strength collection.",
+      "url": "https://www.youtube.com/watch?v=2OSZqsP2KA8",
+      "source": "https://ymcanyc.org/ymca-home/for-seniors",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Strength Training",
+        "mobility": "Check provider",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-ymca-weights",
+      "title": "Weights with Brian",
+      "creator": "YMCA of Greater New York",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A resistance-training class; check the instructor’s weights and ability requirements.",
+      "url": "https://www.youtube.com/watch?v=G04MmtMpNS8",
+      "source": "https://ymcanyc.org/ymca-home/for-seniors",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Strength Training",
+        "mobility": "Check provider",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-ymca-pilates",
+      "title": "Pilates with Melissa",
+      "creator": "YMCA of Greater New York",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A Pilates class in the YMCA senior exercise directory; check mobility requirements.",
+      "url": "https://www.youtube.com/watch?v=h6GqrFUgUZY",
+      "source": "https://ymcanyc.org/ymca-home/for-seniors",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Tai Chi & Yoga",
+        "mobility": "Check provider",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-ymca-walking",
+      "title": "Walking with Shelby",
+      "creator": "YMCA of Greater New York",
+      "channel": "Senior Fitness and Wellness",
+      "description": "An instructor-led walking class.",
+      "url": "https://www.youtube.com/watch?v=_2eDfNBIgpQ",
+      "source": "https://ymcanyc.org/ymca-home/for-seniors",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Walking, Dancing & Cardio",
+        "mobility": "Standing",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-ymca-cardio",
+      "title": "Cardio with Brian",
+      "creator": "YMCA of Greater New York",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A senior cardio class; preview intensity and adaptations.",
+      "url": "https://www.youtube.com/watch?v=byhNk_WdMXY",
+      "source": "https://ymcanyc.org/ymca-home/for-seniors",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Walking, Dancing & Cardio",
+        "mobility": "Check provider",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-ymca-cognitive",
+      "title": "Physical Cognitive Exercises with Shelby",
+      "creator": "YMCA of Greater New York",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Movement and cognitive activities for active older adults; check balance and mobility requirements.",
+      "url": "https://www.youtube.com/watch?v=agBDXx5A_mg",
+      "source": "https://ymcanyc.org/ymca-home/for-seniors",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Balance & Fall Prevention",
+        "mobility": "Check provider",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-iowa-cardio",
+      "title": "At-home Cardio Interval Workout",
+      "creator": "Iowa State University Extension",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A short cardio session with modifications for different abilities; not senior-specific.",
+      "url": "https://spendsmart.extension.iastate.edu/video/at-home-workout-cardio-interval/",
+      "source": "https://www.nutrition.gov/topics/exercise-and-fitness/exercise-examples-and-videos",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Walking, Dancing & Cardio",
+        "mobility": "Mixed / check provider",
+        "minutes": 14,
+        "level": "Beginner collection",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-iowa-strength",
+      "title": "At-home Beginner Strength Training",
+      "creator": "Iowa State University Extension",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A beginner resistance session for general audiences; choose movements suited to your ability.",
+      "url": "https://spendsmart.extension.iastate.edu/video/at-home-workout-beginner-strength-training/",
+      "source": "https://www.nutrition.gov/topics/exercise-and-fitness/exercise-examples-and-videos",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Strength Training",
+        "mobility": "Check provider",
+        "minutes": 18,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-iowa-seated",
+      "title": "Seated Strength, Cardio and Stretching",
+      "creator": "Iowa State University Extension",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A short routine demonstrating seated and standing options.",
+      "url": "https://spendsmart.extension.iastate.edu/video/seated-strength-cardio-and-stretching/",
+      "source": "https://www.nutrition.gov/topics/exercise-and-fitness/exercise-examples-and-videos",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Seated / standing options",
+        "minutes": 10,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-nhs-chair-pilates",
+      "title": "Chair-based Pilates",
+      "creator": "NHS / InstructorLive",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A chair-supported Pilates class; some movements are seated only. Review the NHS safety advice.",
+      "url": "https://www.nhs.uk/live-well/exercise/pilates-and-yoga/chair-based-pilates-exercise-video/",
+      "source": "https://www.nhs.uk/live-well/exercise/pilates-and-yoga/chair-based-pilates-exercise-video/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Tai Chi & Yoga",
+        "mobility": "Seated / standing options",
+        "minutes": 30,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-freshfield-seated",
+      "title": "Seated Tai Chi for Beginners",
+      "creator": "Freshfield Fitness Tai Chi Active",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A seated Tai Chi session from the instructor’s public channel.",
+      "url": "https://www.youtube.com/watch?v=G2amZq5HvqA",
+      "source": "https://www.youtube.com/watch?v=G2amZq5HvqA",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Tai Chi & Yoga",
+        "mobility": "Seated",
+        "minutes": null,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-freshfield-chair",
+      "title": "Chair Tai Chi",
+      "creator": "Freshfield Fitness Tai Chi Active",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A separate chair-based Tai Chi session.",
+      "url": "https://www.youtube.com/watch?v=FbZ0s7pBYPE",
+      "source": "https://www.youtube.com/watch?v=FbZ0s7pBYPE",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Tai Chi & Yoga",
+        "mobility": "Seated",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-msu-chair-yoga",
+      "title": "How to Practice Chair Yoga",
+      "creator": "Michigan State University Extension",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A short chair-yoga class linked by USDA; preview movements.",
+      "url": "https://www.canr.msu.edu/videos/how-to-practice-chair-yoga",
+      "source": "https://www.nutrition.gov/topics/exercise-and-fitness/exercise-examples-and-videos",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Tai Chi & Yoga",
+        "mobility": "Seated / chair support",
+        "minutes": 5,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-msu-tai-chi",
+      "title": "Tai Chi Warm Ups",
+      "creator": "Michigan State University Extension",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A Tai Chi warm-up session linked by USDA.",
+      "url": "https://www.canr.msu.edu/videos/tai-chi-warm-ups",
+      "source": "https://www.nutrition.gov/topics/exercise-and-fitness/exercise-examples-and-videos",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Tai Chi & Yoga",
+        "mobility": "Check provider",
+        "minutes": 15,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-safe-levels",
+      "title": "SAFE Senior Exercise Library — Start at Level 1",
+      "creator": "SAFE Senior Adult Fitness Exercises",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A four-level collection, not a single video. Level 1 is a light 25–30 minute set; higher levels become vigorous and are not recommended by MEDTells without professional guidance.",
+      "url": "https://safe-seniors.com/exercises",
+      "source": "https://safe-seniors.com/exercises",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Balance & Fall Prevention",
+        "mobility": "Chair / counter support",
+        "minutes": null,
+        "level": "Collection — start with light level",
+        "kind": "collection"
+      }
+    },
+    {
+      "id": "fitness-meredith-walk-abs",
+      "title": "Low Impact Cardio Walking and Seated Abs",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Walking and seated core work, with optional weights.",
+      "url": "https://www.seniorfitnesswithmeredith.com/low-impact-cardio-walking-exercises-and-seated-abs-workout-livestream-class/",
+      "source": "https://www.seniorfitnesswithmeredith.com/low-impact-cardio-walking-exercises-and-seated-abs-workout-livestream-class/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Walking, Dancing & Cardio",
+        "mobility": "Seated / standing options",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-walk-abs-2",
+      "title": "Low Impact Walking Cardio with Seated Abs",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A second recorded walking class with seated modifications.",
+      "url": "https://www.seniorfitnesswithmeredith.com/senior-fitness-low-impact-walking-cardio-workout-with-seated-abs-livestream-class/",
+      "source": "https://www.seniorfitnesswithmeredith.com/senior-fitness-low-impact-walking-cardio-workout-with-seated-abs-livestream-class/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Walking, Dancing & Cardio",
+        "mobility": "Seated / standing options",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-interval-walk",
+      "title": "Low Impact Walking Cardio — Interval Class",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A timed walking class; take breaks and avoid faster intervals if unsuitable.",
+      "url": "https://www.seniorfitnesswithmeredith.com/low-impact-cardio-walking-workout-for-seniors-interval-training-livestream-class/",
+      "source": "https://www.seniorfitnesswithmeredith.com/low-impact-cardio-walking-workout-for-seniors-interval-training-livestream-class/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Walking, Dancing & Cardio",
+        "mobility": "Seated / standing options",
+        "minutes": 30,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-chair-beginner",
+      "title": "Full Body Chair Workout — Beginners",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A chair workout with optional weights.",
+      "url": "https://www.seniorfitnesswithmeredith.com/senior-fitness-chair-workout-for-beginners-full-body-weights-optional/",
+      "source": "https://www.seniorfitnesswithmeredith.com/senior-fitness-chair-workout-for-beginners-full-body-weights-optional/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Seated",
+        "minutes": null,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-mountain",
+      "title": "Low Impact Seated Cardio & Abs",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A seated cardio and core routine.",
+      "url": "https://www.seniorfitnesswithmeredith.com/senior-fitness-20-minute-low-impact-cardio-abs-seated-workout-for-beginners-mountain-cardio/",
+      "source": "https://www.seniorfitnesswithmeredith.com/senior-fitness-20-minute-low-impact-cardio-abs-seated-workout-for-beginners-mountain-cardio/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Walking, Dancing & Cardio",
+        "mobility": "Seated",
+        "minutes": 20,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-seated-weights",
+      "title": "Seated Workout with Weights",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Seated strength exercises using dumbbells.",
+      "url": "https://www.seniorfitnesswithmeredith.com/seated-workout-with-weights-for-seniors-and-beginners-20-min/",
+      "source": "https://www.seniorfitnesswithmeredith.com/seated-workout-with-weights-for-seniors-and-beginners-20-min/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Strength Training",
+        "mobility": "Seated",
+        "minutes": 20,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-mountain-class",
+      "title": "Mountain Cardio with Seated and Core Exercises",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A recorded cardio and core class; check intensity and equipment.",
+      "url": "https://www.seniorfitnesswithmeredith.com/senior-fitness-mountain-cardio-workout-with-seated-and-core-exercises-livestream-class/",
+      "source": "https://www.seniorfitnesswithmeredith.com/senior-fitness-mountain-cardio-workout-with-seated-and-core-exercises-livestream-class/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Walking, Dancing & Cardio",
+        "mobility": "Mixed / check provider",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-airball-walk",
+      "title": "Walk at Home and Air Ball Resistance",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Walking and resistance movements with a soft ball or pillow.",
+      "url": "https://www.seniorfitnesswithmeredith.com/walk-at-home-cardio-workout-air-ball-resistance-training-livestream/",
+      "source": "https://www.seniorfitnesswithmeredith.com/walk-at-home-cardio-workout-air-ball-resistance-training-livestream/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Walking, Dancing & Cardio",
+        "mobility": "Seated / standing options",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-seated-cardio",
+      "title": "Seated Cardio Workout",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A seated cardio routine.",
+      "url": "https://www.seniorfitnesswithmeredith.com/seated-cardio-workout/",
+      "source": "https://www.seniorfitnesswithmeredith.com/seated-cardio-workout/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Walking, Dancing & Cardio",
+        "mobility": "Seated",
+        "minutes": null,
+        "level": "Check provider",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-strap",
+      "title": "Easy Seated Stretches with a Strap",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "An introduction to seated stretching with a stretching strap.",
+      "url": "https://www.seniorfitnesswithmeredith.com/easy-seated-stretches-using-a-stretching-strap-for-seniors-and-beginners-10-min/",
+      "source": "https://www.seniorfitnesswithmeredith.com/easy-seated-stretches-using-a-stretching-strap-for-seniors-and-beginners-10-min/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Seated",
+        "minutes": 10,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-posture",
+      "title": "Everyday Seated Posture Stretches",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A seated posture-stretching routine.",
+      "url": "https://www.seniorfitnesswithmeredith.com/everyday-routine-seated-posture-stretches-for-seniors-and-beginners-10-min/",
+      "source": "https://www.seniorfitnesswithmeredith.com/everyday-routine-seated-posture-stretches-for-seniors-and-beginners-10-min/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Seated",
+        "minutes": 10,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-short-stretch",
+      "title": "Short on Time — Full Body Seated Stretch",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A short all-seated stretch routine.",
+      "url": "https://www.seniorfitnesswithmeredith.com/short-on-time-full-body-seated-stretch-for-seniors-and-beginners-10-min/",
+      "source": "https://www.seniorfitnesswithmeredith.com/short-on-time-full-body-seated-stretch-for-seniors-and-beginners-10-min/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Seated",
+        "minutes": 10,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-range",
+      "title": "Full Body Seated Stretch and Range of Motion",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A seated flexibility and range-of-motion session.",
+      "url": "https://www.seniorfitnesswithmeredith.com/full-body-seated-stretch-and-range-of-motion-workout-for-seniors-and-beginners-21min/",
+      "source": "https://www.seniorfitnesswithmeredith.com/full-body-seated-stretch-and-range-of-motion-workout-for-seniors-and-beginners-21min/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Seated",
+        "minutes": 21,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-cooldown",
+      "title": "Five-minute Seated Cool Down",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Seated stretching after exercise.",
+      "url": "https://www.seniorfitnesswithmeredith.com/5-minute-seated-cool-down-for-seniors-and-beginners-after-workout-stretch/",
+      "source": "https://www.seniorfitnesswithmeredith.com/5-minute-seated-cool-down-for-seniors-and-beginners-after-workout-stretch/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Sit & Get Fit",
+        "mobility": "Seated",
+        "minutes": 5,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-standing-strength",
+      "title": "Standing Resistance Training with Dumbbells",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Standing resistance training; use appropriate support and light loads.",
+      "url": "https://www.seniorfitnesswithmeredith.com/standing-resistance-training-for-seniors-and-beginners-using-dumbbells-25min/",
+      "source": "https://www.seniorfitnesswithmeredith.com/standing-resistance-training-for-seniors-and-beginners-using-dumbbells-25min/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Strength Training",
+        "mobility": "Standing",
+        "minutes": 25,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-standing-cardio",
+      "title": "Beginner Standing Cardio Workout",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A standing cardio class; use a sturdy chair for support if appropriate.",
+      "url": "https://www.seniorfitnesswithmeredith.com/cardio-workout/",
+      "source": "https://www.seniorfitnesswithmeredith.com/cardio-workout/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Walking, Dancing & Cardio",
+        "mobility": "Standing",
+        "minutes": 15,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-everyday",
+      "title": "Everyday Cardio, Abs and Balance",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A beginner multi-component routine; preview balance movements.",
+      "url": "https://www.seniorfitnesswithmeredith.com/everyday-workout-routine-for-seniors-and-beginners-cardio-abs-balance-15-min/",
+      "source": "https://www.seniorfitnesswithmeredith.com/everyday-workout-routine-for-seniors-and-beginners-cardio-abs-balance-15-min/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Balance & Fall Prevention",
+        "mobility": "Check provider",
+        "minutes": 15,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-basics-balance",
+      "title": "Balance Exercises — Basics Series",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Fundamental balance movements; seek help if unsteady.",
+      "url": "https://www.seniorfitnesswithmeredith.com/balance-exercises-for-seniors-and-beginners-basics-series-21-min/",
+      "source": "https://www.seniorfitnesswithmeredith.com/balance-exercises-for-seniors-and-beginners-basics-series-21-min/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Balance & Fall Prevention",
+        "mobility": "Check provider",
+        "minutes": 21,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-bands",
+      "title": "Short on Time — Seated Resistance Bands",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Full-body seated resistance-band routine.",
+      "url": "https://www.seniorfitnesswithmeredith.com/short-on-time-resistance-bands-workout-for-seniors-and-beginners-all-seated-17-min/",
+      "source": "https://www.seniorfitnesswithmeredith.com/short-on-time-resistance-bands-workout-for-seniors-and-beginners-all-seated-17-min/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Strength Training",
+        "mobility": "Seated",
+        "minutes": 17,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-short-balance",
+      "title": "Short on Time — Standing and Seated Balance",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "A short seated and standing balance class.",
+      "url": "https://www.seniorfitnesswithmeredith.com/short-on-time-balance-exercises-for-beginners-and-seniors-standing-and-seated-11-min/",
+      "source": "https://www.seniorfitnesswithmeredith.com/short-on-time-balance-exercises-for-beginners-and-seniors-standing-and-seated-11-min/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Balance & Fall Prevention",
+        "mobility": "Seated / standing options",
+        "minutes": 11,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-standing-balance",
+      "title": "Standing Balance Workout for Beginners",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Standing balance exercises. Keep support available; do not perform alone if at fall risk.",
+      "url": "https://www.seniorfitnesswithmeredith.com/standing-balance-workout-for-seniors-and-beginners-23min/",
+      "source": "https://www.seniorfitnesswithmeredith.com/standing-balance-workout-for-seniors-and-beginners-23min/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Balance & Fall Prevention",
+        "mobility": "Standing",
+        "minutes": 23,
+        "level": "Beginner",
+        "kind": "video"
+      }
+    },
+    {
+      "id": "fitness-meredith-chair-pilates",
+      "title": "Chair Pilates for Seniors and Beginners",
+      "creator": "Senior Fitness With Meredith",
+      "channel": "Senior Fitness and Wellness",
+      "description": "Chair Pilates with gentle stretching.",
+      "url": "https://www.seniorfitnesswithmeredith.com/chair-pilates-workout-for-seniors-and-beginners-18-min/",
+      "source": "https://www.seniorfitnesswithmeredith.com/chair-pilates-workout-for-seniors-and-beginners-18-min/",
+      "rights": "Free original-provider viewing link only. Copyright, provider terms, advertising and privacy policies remain with the original provider; no copying, embedding, rehosting or rebroadcast permission is asserted.",
+      "fitness": {
+        "topic": "Senior Tai Chi & Yoga",
+        "mobility": "Chair-supported",
+        "minutes": 18,
+        "level": "Beginner",
+        "kind": "video"
+      }
     }
   ]
 }
