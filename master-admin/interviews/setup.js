@@ -32,3 +32,30 @@ el('save').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download='MEDTells-interview.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 };
 render();
+
+if(el('finish')){
+ const key='medtells.interview.pending';
+ let pending=false,away=false;
+ function show(value){
+   pending=value;
+   el('finish').classList.toggle('pending',value);
+   el('reminder').hidden=el('dismiss').hidden=!value;
+ }
+ function remember(value){
+   show(value);
+   try{if(value)localStorage.setItem(key,'1');else localStorage.removeItem(key)}catch{}
+ }
+ function read(){try{show(localStorage.getItem(key)==='1')}catch{}}
+ function returned(){
+   if(!away||document.hidden)return;
+   away=false;
+   if(pending)el('finish-title').focus();
+ }
+ el('join').addEventListener('click',()=>{remember(true);away=true});
+ el('finish').querySelector('a.btn').addEventListener('click',()=>remember(true));
+ el('dismiss').onclick=()=>{remember(false);away=false;el('finish-title').focus()};
+ window.addEventListener('focus',returned);
+ document.addEventListener('visibilitychange',returned);
+ window.addEventListener('storage',e=>{if(e.key===key)read()});
+ read();
+}
