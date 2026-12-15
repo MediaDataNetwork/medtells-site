@@ -20,3 +20,5 @@ html,body{background:#101018!important;color:var(--white);overflow-x:clip}body{f
 @media(max-width:980px){.station-header{align-items:flex-start;flex-direction:column;gap:12px}.station-channel-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.station-channel-text strong{font-size:14px}}
 @media(max-width:650px){.station-lineup{padding:18px 0 20px}.station-channel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.station-header h1{font-size:30px}.station-actions{gap:8px;flex-shrink:1}.station-actions a{padding:9px 12px}.station-feature{min-height:350px}.station-feature .stream-hero-content{padding:22px 17px}.station-note{font-size:11px}.station-channel-text{padding:9px 10px}.station-channel-text strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.station-channel{transition:none}.station-channel:hover{transform:none}}
+
+.stream-nav .station-podcast-link{background:#214c59;color:#b7f0e4;border:1px solid #5b999d;white-space:nowrap;font-weight:850}.stream-nav .station-podcast-link:hover{background:#2e6571;color:white}
