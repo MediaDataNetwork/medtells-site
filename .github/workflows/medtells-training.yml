@@ -2,7 +2,7 @@ name: Render MEDTells silent training video
 on:
   push:
     branches: [training-center-20261210]
-    paths: ['.github/workflows/medtells-training.yml']
+    paths: ['.github/workflows/medtells-training.yml', 'training/chapters.json']
   workflow_dispatch:
 permissions:
   contents: write

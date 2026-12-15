@@ -111,25 +111,25 @@
   },
   {
     "time": 150,
-    "title": "Wireless & mobile",
-    "status": "/wireless/",
+    "title": "GreenBridge Mobile",
+    "status": "/greenbridge/",
     "tiles": [
-      "GreenBridge Mobile",
-      "MDN Wireless & Wi-Fi",
-      "Routers, hotspots & IoT"
+      "Compare plans",
+      "Check compatibility",
+      "Activate with Perch Mobile"
     ],
-    "caption": "Review the caregiver plan, check device compatibility and use the mobile provider’s activation process."
+    "caption": "Open GreenBridge Mobile, compare plans and check phone compatibility. Continue to Perch Mobile for enrollment and activation."
   },
   {
     "time": 165,
     "title": "PWAmobile & digital services",
     "status": "Service directory",
     "tiles": [
-      "PWAmobile & PWA Studio",
+      "PWAmobile & Mobile APP (PWA) Studio",
       "SecureVault",
       "MDN digital & social"
     ],
-    "caption": "Explore web development, hosting, PWA tools, social marketing and AI business solutions. Synchronization requires acceptance."
+    "caption": "Explore web development, hosting, Mobile APP (PWA) tools, social marketing and AI business solutions. Synchronization requires acceptance."
   },
   {
     "time": 180,
@@ -199,7 +199,7 @@
   },
   {
     "time": 270,
-    "title": "Master Control Room",
+    "title": "MEDTells Orchestrator",
     "status": "Part two • illustrated training",
     "tiles": [
       "Staff sign-in",
@@ -213,7 +213,7 @@
     "title": "Dashboard orientation",
     "status": "Illustrated • access required",
     "tiles": [
-      "Master Controller",
+      "MEDTells Orchestrator",
       "Sales & commerce",
       "Governance & access"
     ],
