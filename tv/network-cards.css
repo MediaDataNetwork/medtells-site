@@ -1,0 +1,34 @@
+#cards.grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,292px),1fr));gap:20px;align-items:stretch}
+#cards.grid>.card{display:flex;flex-direction:column;overflow:hidden;background:#152337;border:1px solid #34445c;border-radius:16px;padding:0 18px 18px;min-width:0}
+#cards .card .channel-card-art{width:calc(100% + 36px);max-width:none;margin:0 -18px 16px;border-radius:0;aspect-ratio:16/9;object-fit:cover}
+#cards .card h2{font-size:21px;line-height:1.25;margin:0 0 8px}
+#cards .card small{color:#99e3d8}#cards .card p{margin:9px 0 14px;line-height:1.5}
+#cards .card .rights-credit,#cards .card .action~p{font-size:13px;color:#c4d4e0}
+#cards .card>.action,#cards .card>button:not(:disabled),.network-play,.guideShow>button,.guideShow>a,.cardBottom button[data-play]{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;text-align:center;background:#a2edda;color:#092534;font:800 16px/1.3 system-ui;padding:12px 16px;border:0;border-radius:10px;cursor:pointer;text-decoration:none;margin:10px 0;white-space:normal}
+#cards .card>.action,#cards .card>button:not(:disabled){margin-top:auto}
+#player video{width:100%;max-height:76vh;background:black;border-radius:14px}
+.history-card.stream-card{flex-direction:column;align-items:stretch;padding-bottom:16px}
+.history-card .stream-card-open{height:auto;flex:1;text-decoration:none}
+.history-card .stream-card-open .show-action{margin-right:16px}
+.history-card .history-source,.history-card details{margin-inline:16px;font-size:14px}
+.history-card .stream-card-open h4{margin-right:16px}
+.guideShow,.guideChannel{min-width:0;overflow-wrap:anywhere}.guideShow p{font-size:14px;line-height:1.5;color:#cfdeed;margin:8px 0}
+.guideChannel .channel-cover{width:100%;max-width:190px;height:auto;aspect-ratio:16/9;object-fit:cover}
+.guideShow>button,.guideShow>a{max-width:100%;font-size:15px}
+nav.channels:has(.station-summary){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,236px),1fr));gap:15px}
+nav.channels button:has(.station-summary){display:flex;flex-direction:column;align-items:stretch;text-align:left;white-space:normal;padding:0 15px 15px;height:auto;min-width:0;overflow:hidden;color:#f4fafc;background:#152337;border:1px solid #40546a;border-radius:14px}
+nav.channels .station-poster{width:calc(100% + 30px);max-width:none;aspect-ratio:16/9;object-fit:cover;height:auto;margin:0 -15px 12px}
+nav.channels button small{color:#a2edda}nav.channels button strong{font-size:19px;margin:6px 0}
+nav.channels .station-summary{font:400 14px/1.5 system-ui;color:#d3dfec;margin:0 0 16px}
+nav.channels button:has(.station-summary):after{content:"Browse channel →";margin-top:auto;background:#a2edda;color:#092534;text-align:center;padding:14px 8px;border-radius:9px;font:bold 16px system-ui}
+nav.channels button[aria-pressed=true]:has(.station-summary){box-shadow:inset 0 0 0 3px #a2edda}
+nav.channels button[aria-pressed=true]:after{content:"Selected channel"}
+.network-feature{background:#14283d;color:white;border-radius:16px;display:grid;grid-template-columns:1fr 1fr;align-items:center;overflow:hidden;margin:20px 0}
+.network-feature img{height:100%;width:100%;object-fit:cover}.network-feature div{padding:24px}.network-feature h2,.network-feature p{color:white}.network-feature small{color:#a2edda}
+video+.network-play{width:100%;position:relative;z-index:1}
+@media(max-width:760px){.network-feature{grid-template-columns:1fr}.guide .guideHead{display:none}.guide .guideRow{display:grid;grid-template-columns:1fr;padding:10px;gap:6px}.guide .guideShow,.guide .guideChannel{padding:14px;border:0;border-radius:10px}.guide .guideChannel .channel-cover{max-width:100%;width:100%}.guide .guideShow>b{font-size:18px}.guideShow>button,.guideShow>a{width:100%}.cardBottom{flex-wrap:wrap}}
+
+#autism-player,#education-list,#support-season,#voice-list,#news-link{scroll-margin-top:125px}
+.autism-streaming #autism-player .network-play{background:#a2edda;color:#092534;font-size:18px;min-height:52px}
+.autism-streaming .channels button[aria-pressed=true]:has(.station-summary){background:#1c3850;color:white}
+.autism-streaming .channels button:has(.station-summary) small{color:#a2edda}
