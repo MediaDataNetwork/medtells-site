@@ -48,6 +48,12 @@ try{
  await p.setViewportSize({width:1440,height:1000});await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:'/tmp/medtells-tv-desktop.png',fullPage:false});
  await p.locator('.stream-nav a.stream-autism-link[href="/autism-tv/channel-3/"]').click();
  await p.waitForURL('**/autism-tv/channel-3/');
+ // Exercise the real first-visit consent dialog; never bypass or disable it.
+ await p.locator('#mt-cookie[open]').waitFor({state:'visible'});
+ await p.locator('#mt-cookie').getByRole('button',{name:'Necessary only',exact:true}).click();
+ await p.locator('#mt-cookie[open]').waitFor({state:'hidden'});
+ assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('medtells-choice-v1')).allow),false);
+ console.log('PASS first-visit privacy choice: necessary only');
  await p.locator('#autism-shelf-entertainment .stream-card').first().waitFor({state:'visible'});
  assert.equal(await p.locator('nav.channels button').count(),7);
  assert.equal(await p.locator('#autism-shelf-support [data-program-key^="local:astv-s01e"]').count(),12);
