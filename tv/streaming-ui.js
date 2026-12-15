@@ -2,6 +2,10 @@
 (function(){
 const $=id=>document.getElementById(id);
 const node=(tag,txt,cls)=>{const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;};
+const fallbackArt={image(channel,cls='channel-cover'){const img=node('img');img.className=cls;img.alt='';img.src='/tv/studio-1-medtells.svg';img.loading='lazy';img.dataset.channelArt=channel;return img;},cover(art,channel){const img=this.image(channel,'channel-program-art');art.classList.add('has-channel-art');img.onerror=()=>{img.remove();art.classList.remove('has-channel-art')};art.prepend(img);return img;}};
+const artwork=()=>window.TVChannelArt||fallbackArt;
+function stationArt(){for(const a of document.querySelectorAll('[data-station-theme]')){const slot=a.querySelector('.station-channel-image');if(slot&&!slot.querySelector('img'))slot.append(artwork().image(a.dataset.stationTheme,'station-picture'));}}
+stationArt();
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const styles={'Healthy Eating and Nutrition':['#617b36','#244333','✿'],'Senior Fitness and Wellness':['#217a6c','#24354d','✚'],'Ocean and Marine Life':['#126e88','#102b48','≈'],'Autism 360':['#305c72','#162c42','✦'],'Autism Family Support':['#655176','#28263b','♥'],'Senior 360':['#366b66','#1a313f','✦'],'Healthcare':['#1e686d','#172d40','+'],'Children':['#795b45','#403054','★'],'Product Training':['#394e83','#1e243e','▶'],'Commercials':['#4b416b','#19283b','▶'],'Science and Discovery':['#3b4c88','#151e39','◉'],'Travel and Nature':['#3e6e53','#203944','▲'],'Classic Films and History':['#78603f','#302c36','▣'],'Museums and Culture':['#735a88','#2f2944','◇'],'Spanish Language Programming':['#795148','#37273d','ES'],'Original network':['#244e65','#182638','▶']};
 const order=['Autism 360','Senior 360','Senior Fitness and Wellness','Healthy Eating and Nutrition','Classic Films and History','Travel and Nature','Ocean and Marine Life','Science and Discovery','Museums and Culture','Autism Family Support','Healthcare','Children','Spanish Language Programming','Product Training','Commercials','Original network'];
@@ -48,7 +52,7 @@ function card(e){
  const b=node('button',undefined,'stream-card-open');b.type='button';b.setAttribute('aria-label',(e.kind==='free'?'View at original provider: ':'Watch ')+p.title);b.onclick=()=>openProgram(e);
  const art=node('div',undefined,'stream-art');const colors=p.historyStatus?['#69523c','#242333','▣']:(styles[e.channel]||['#3f5271','#1e2538','▶']);art.style.background='linear-gradient(130deg,'+colors[0]+','+colors[1]+')';
  art.append(node('span',colors[2],'stream-art-symbol'),node('span',p.title,'stream-art-title'));
- const imgPath=poster(e);if(imgPath){const img=node('img');img.alt='';img.loading='lazy';img.src=imgPath;img.onload=()=>art.classList.add('has-image');img.onerror=()=>{img.remove();art.classList.remove('has-image');TVChannelArt.cover(art,e.channel)};art.append(img);}else{TVChannelArt.cover(art,e.channel)}
+ const imgPath=poster(e);if(imgPath){const img=node('img');img.alt='';img.loading='lazy';img.src=imgPath;img.onload=()=>art.classList.add('has-image');img.onerror=()=>{img.remove();art.classList.remove('has-image');artwork().cover(art,e.channel)};art.append(img);}else{artwork().cover(art,e.channel)}
  art.append(node('span',e.kind==='free'?(p.fitness?'EXERCISE · SAFETY NOTICE':p.historyStatus==='pd'?'PUBLIC DOMAIN · LINK':p.historyStatus==='review'?'ARCHIVE · RIGHTS REVIEW':'FREE · EXTERNAL'):e.kind==='original'?'ORIGINAL':'ON DEMAND','stream-tag'));
  b.append(art,node('h4',p.title),node('small',e.kind==='free'?p.creator:e.kind==='original'?p.duration+' · MEDTells TV':p.channel+(p.captions?' · CC':'')));
  const save=node('button',undefined,'stream-save');save.type='button';updateSave(save,e);save.onclick=()=>{const k=key(e);favorites.has(k)?favorites.delete(k):favorites.add(k);try{localStorage.setItem(savedKey,JSON.stringify([...favorites]));}catch{}for(const el of document.querySelectorAll('.stream-card'))if(el.dataset.programKey===k)updateSave(el.querySelector('.stream-save'),e);renderList();};
@@ -64,7 +68,7 @@ $('search').addEventListener('input',()=>{const wasHidden=$('stream-results').hi
 $('stream-clear-search').onclick=()=>{$('search').value='';$('search').dispatchEvent(new Event('input'));$('search').focus();};
 function shelf(channel,list){
  const section=node('section',undefined,'stream-shelf');section.id='shelf-'+slug(channel);
- const head=node('div',undefined,'stream-heading');const title=node('div',undefined,'channel-heading-art');title.append(TVChannelArt.image(channel),node('h3',labels[channel]||channel));head.append(title);const controls=node('div',undefined,'stream-shelf-controls');controls.append(node('span',list.length+' selections','stream-muted'));
+ const head=node('div',undefined,'stream-heading');const title=node('div',undefined,'channel-heading-art');title.append(artwork().image(channel),node('h3',labels[channel]||channel));head.append(title);const controls=node('div',undefined,'stream-shelf-controls');controls.append(node('span',list.length+' selections','stream-muted'));
  const track=node('div',undefined,'stream-track');track.setAttribute('aria-label',labels[channel]||channel);track.append(...list.map(card));
  for(const [dir,symbol,label] of [[-1,'‹','Previous'],[1,'›','Next']]){const b=node('button',symbol,'stream-arrow');b.type='button';b.setAttribute('aria-label',label+' '+(labels[channel]||channel)+' programs');b.onclick=()=>track.scrollBy({left:dir*Math.max(180,track.clientWidth*.8),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});controls.append(b);}
  head.append(controls);section.append(head,track);return section;
@@ -73,13 +77,13 @@ async function load(){
  const original=typeof programs!=='undefined'?programs.map(p=>({kind:'original',channel:'Original network',p})):[];
  entries=original;renderList();renderSearch();
  const sources=[['cloud','/tv/cloud-media/catalog.json'],['free','/tv/free-programs/programs.json']];
- const result=await Promise.allSettled(sources.map(async([kind,path])=>{const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error('Catalog unavailable');const c=await r.json();let rows;if(kind==='cloud'){rows=TVCloud.available(c);}else{if(c.version!==1||c.delivery!=='external-links-only'||!Array.isArray(c.programs))throw Error('Invalid directory');rows=c.programs.filter(p=>typeof p.id==='string'&&/^[a-z0-9-]{1,80}$/.test(p.id)&&typeof p.title==='string'&&typeof p.channel==='string');}return rows.map(p=>({kind,channel:p.channel,p}));}));
+ const result=await Promise.allSettled(sources.map(async([kind,path])=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);let r;try{r=await fetch(path,{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('Catalog unavailable');var c=await r.json();}finally{clearTimeout(timer);}let rows;if(kind==='cloud'){rows=TVCloud.available(c);}else{if(c.version!==1||c.delivery!=='external-links-only'||!Array.isArray(c.programs))throw Error('Invalid directory');rows=c.programs.filter(p=>typeof p.id==='string'&&/^[a-z0-9-]{1,80}$/.test(p.id)&&typeof p.title==='string'&&typeof p.channel==='string');}return rows.map(p=>({kind,channel:p.channel,p}));}));
  entries=[...result.flatMap(r=>r.status==='fulfilled'?r.value:[]),...original];loaded=true;
  const grouped=new Map();for(const e of entries){if(!grouped.has(e.channel))grouped.set(e.channel,[]);grouped.get(e.channel).push(e);}
  const channels=[...order.filter(ch=>grouped.has(ch)),...[...grouped.keys()].filter(ch=>!order.includes(ch))];$('stream-shelf-container').replaceChildren(...channels.map(ch=>shelf(ch,grouped.get(ch))));
- $('stream-library-count').textContent=entries.length+' viewing selections'+(result.some(r=>r.status==='rejected')?' · Some sections unavailable':' · On demand');
+ const failed=result.some(r=>r.status==='rejected');$('stream-library-count').textContent=entries.length+' viewing selections'+(failed?' · Some sections unavailable':' · On demand');const fallback=$('station-load-fallback');if(fallback)fallback.hidden=!failed;
  const feature=entries.find(e=>e.kind==='cloud'&&e.p.id==='mdn-ping-voice-01');if(feature){const a=document.querySelector('[data-stream-feature]');a.addEventListener('click',event=>{event.preventDefault();openProgram(feature);});}
  renderList();renderSearch();
 }
-load();
+load().catch(()=>{const status=$('stream-library-count');if(status)status.textContent='Lineup unavailable. Use the channel links above or reload.';const fallback=$('station-load-fallback');if(fallback)fallback.hidden=false;});
 })();
