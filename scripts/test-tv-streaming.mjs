@@ -46,8 +46,13 @@ try{
  assert.equal(await p.locator('#shelf-autism-360 [data-program-key="cloud:mdn-ping-voice-01"] .stream-save').getAttribute('aria-pressed'),'true');
  await p.screenshot({path:'/tmp/medtells-tv-mobile.png',fullPage:false});
  await p.setViewportSize({width:1440,height:1000});await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:'/tmp/medtells-tv-desktop.png',fullPage:false});
- await p.locator('.stream-nav a.stream-autism-link[href="/autism-tv/channel-3/"]').click();
- await p.waitForURL('**/autism-tv/channel-3/');
+ const autismLink=p.locator('.stream-nav a.stream-autism-link');
+ assert.equal(await autismLink.count(),1);
+ const autismDestination=await autismLink.evaluate(a=>a.href);
+ assert.equal(autismDestination,new URL('/autism-tv/channel-3/',base).href,'Autism TV navigation must resolve to the correct network');
+ await autismLink.click();
+ await p.waitForURL(new URL('/autism-tv/channel-3/',base).href);
+ console.log('PASS main TV to Autism TV navigation: '+autismDestination);
  // Exercise the real first-visit consent dialog; never bypass or disable it.
  await p.locator('#mt-cookie[open]').waitFor({state:'visible'});
  await p.locator('#mt-cookie').getByRole('button',{name:'Necessary only',exact:true}).click();
