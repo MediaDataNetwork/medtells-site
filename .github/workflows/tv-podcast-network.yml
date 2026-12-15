@@ -1,0 +1,56 @@
+name: MEDTells podcast network checks
+on:
+  push:
+    branches: [tv-podcast-network-20261214, main]
+    paths: ['tv/podcasts/**','tv/index.html','scripts/test-podcasts.cjs','scripts/test-podcasts-browser.mjs','.github/workflows/tv-podcast-network.yml']
+  pull_request:
+    paths: ['tv/podcasts/**','scripts/test-podcasts*']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tv/podcasts/podcasts.js && node scripts/test-podcasts.cjs
+      - run: npm install --no-save --ignore-scripts @playwright/test@1.51.1
+      - run: python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/podcast-server.log 2>&1 &
+      - run: node scripts/test-podcasts-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: podcast-preview
+          path: /tmp/podcast-mobile.png
+          if-no-files-found: ignore
+  live:
+    if: github.ref == 'refs/heads/main'
+    needs: browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify deployed files
+        run: |
+          set -eu
+          for i in $(seq 1 40); do
+            ok=1
+            for path in tv/index.html tv/podcasts/index.html tv/podcasts/catalog.json tv/podcasts/podcasts.js tv/podcasts/podcasts.css; do
+              if ! curl -fsSL --max-time 15 "https://medtells.com/$path?release=${GITHUB_SHA}&attempt=$i" -o /tmp/podcast-live || ! cmp -s /tmp/podcast-live "$path"; then ok=0; break; fi
+            done
+            if [ "$ok" = 1 ]; then exit 0; fi
+            sleep 8
+          done
+          exit 1
+      - run: npm install --no-save --ignore-scripts @playwright/test@1.51.1
+      - run: node scripts/test-podcasts-browser.mjs
+        env:
+          TV_TEST_BASE: https://medtells.com

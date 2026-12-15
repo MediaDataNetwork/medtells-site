@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs');
+const {validate}=require('../tv/podcasts/podcasts.js');
+const catalog=require('../tv/podcasts/catalog.json');
+assert.equal(validate(catalog),catalog);assert.equal(catalog.series.length,6);assert.equal(catalog.series.filter(s=>s.senior).length,3);assert.ok(catalog.episodes.length>=1);
+const check=(patch)=>assert.throws(()=>validate({...catalog,episodes:[{...catalog.episodes[0],...patch}]}));
+check({publication:'draft'});check({review:'pending'});check({mediaUrl:'https://drive.google.com/file/d/private/view'});check({transcript:''});check({narration:'unknown'});check({id:'new-episode',review:'human-reviewed',mediaUrl:'https://example.org/private.mp3'});check({id:'new-episode',format:'youtube',review:'human-reviewed',youtubeId:'bad',source:'https://www.youtube.com/watch?v=bad'});
+const original=fs.readFileSync('autism-tv/channel-3/index.html','utf8');assert.ok(original.includes(catalog.episodes[0].mediaUrl));
+const transcript=fs.readFileSync('autism-tv/channel-3/podcasts.vtt','utf8').trim().split(/\r?\n\r?\n/).filter(p=>p.includes('-->')).map(p=>p.split(/\r?\n/).slice(1).join('\n')).join('\n\n');
+assert.equal(catalog.episodes[0].transcript,transcript);
+for(const file of ['tv/index.html','master-admin/index.html','autism-tv/channel-3/index.html'])assert.ok(fs.readFileSync(file,'utf8').includes('href="/tv/podcasts/"'));
+assert.ok(!JSON.stringify(catalog).includes('drive.google.com'));console.log('PASS podcast schema, approved-only publication, private-source rejection, exact transcript and navigation');

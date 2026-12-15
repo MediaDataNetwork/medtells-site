@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "publication": "approved-public-episodes-only",
+  "series": [
+    {
+      "id": "autism",
+      "name": "Autism Conversations",
+      "theme": "Autism Podcasts",
+      "description": "Autistic perspectives, respectful family support and educational conversations.",
+      "senior": false
+    },
+    {
+      "id": "senior",
+      "name": "Senior 360 Radio",
+      "theme": "Senior 360",
+      "description": "Everyday senior lifestyles, companionship and community.",
+      "senior": true
+    },
+    {
+      "id": "wellness",
+      "name": "Healthy Living",
+      "theme": "Healthy Eating and Nutrition",
+      "description": "General wellness, nutrition and physical activity education.",
+      "senior": true
+    },
+    {
+      "id": "healthcare",
+      "name": "Connected Healthcare",
+      "theme": "Healthcare",
+      "description": "Healthcare technology and industry conversations.",
+      "senior": false
+    },
+    {
+      "id": "history",
+      "name": "American History Radio",
+      "theme": "American History",
+      "description": "Historical storytelling and archival discussions.",
+      "senior": true
+    },
+    {
+      "id": "business",
+      "name": "MEDTells Business Network",
+      "theme": "Business Services",
+      "description": "Company updates, interviews and product education.",
+      "senior": false
+    }
+  ],
+  "episodes": [
+    {
+      "id": "autism-voices-welcome",
+      "series": "autism",
+      "title": "Welcome to MDN Autism Voices",
+      "description": "A short original editorial welcome, introducing respectful listening to autistic people. This is synthetic narration, not a guest interview.",
+      "durationSeconds": 41,
+      "host": "Media Data Network",
+      "language": "en",
+      "format": "video",
+      "mediaUrl": "https://mediadatanetwork.com/wp-content/plugins/mdn-autism-television/network/podcasts.mp4",
+      "captionUrl": "/autism-tv/channel-3/podcasts.vtt",
+      "source": "/autism-tv/channel-3/#autism-shelf-podcasts",
+      "transcript": "A short editorial welcome. Welcome to MDN Autism Voices. This opening segment uses synthetic narration. It is not a guest interview or the voice of an autistic contributor.\n\nMake space for lived experience. Our starting principle is to listen to autistic people, including people who use communication methods other than speech. Experiences and perspectives differ.\n\nHelp shape future conversations. Future contributors can suggest topics through Media Data Network. Do not submit private health records or identifiable details about children. Thank you for helping us build a respectful space.",
+      "narration": "synthetic",
+      "review": "existing-public-editorial",
+      "publication": "approved",
+      "rights": "Existing original MDN program already publicly listed in MEDTells Autism TV; playback from its existing media host. No new third-party recording copied or licensed by this listing."
+    }
+  ]
+}
