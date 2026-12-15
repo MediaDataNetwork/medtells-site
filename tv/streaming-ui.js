@@ -46,10 +46,10 @@ function updateSave(button,e){const isSaved=favorites.has(key(e));button.textCon
 function card(e){
  const p=e.p,a=node('article',undefined,'stream-card');a.dataset.programKey=key(e);
  const b=node('button',undefined,'stream-card-open');b.type='button';b.setAttribute('aria-label',(e.kind==='free'?'View at original provider: ':'Watch ')+p.title);b.onclick=()=>openProgram(e);
- const art=node('div',undefined,'stream-art');const colors=styles[e.channel]||['#3f5271','#1e2538','▶'];art.style.background='linear-gradient(130deg,'+colors[0]+','+colors[1]+')';
+ const art=node('div',undefined,'stream-art');const colors=p.historyStatus?['#69523c','#242333','▣']:(styles[e.channel]||['#3f5271','#1e2538','▶']);art.style.background='linear-gradient(130deg,'+colors[0]+','+colors[1]+')';
  art.append(node('span',colors[2],'stream-art-symbol'),node('span',p.title,'stream-art-title'));
  const imgPath=poster(e);if(imgPath){const img=node('img');img.alt='';img.loading='lazy';img.src=imgPath;img.onload=()=>art.classList.add('has-image');img.onerror=()=>img.remove();art.append(img);}
- art.append(node('span',e.kind==='free'?'FREE · EXTERNAL':e.kind==='original'?'ORIGINAL':'ON DEMAND','stream-tag'));
+ art.append(node('span',e.kind==='free'?(p.historyStatus==='pd'?'PUBLIC DOMAIN · LINK':p.historyStatus==='review'?'ARCHIVE · RIGHTS REVIEW':'FREE · EXTERNAL'):e.kind==='original'?'ORIGINAL':'ON DEMAND','stream-tag'));
  b.append(art,node('h4',p.title),node('small',e.kind==='free'?p.creator:e.kind==='original'?p.duration+' · MEDTells TV':p.channel+(p.captions?' · CC':'')));
  const save=node('button',undefined,'stream-save');save.type='button';updateSave(save,e);save.onclick=()=>{const k=key(e);favorites.has(k)?favorites.delete(k):favorites.add(k);try{localStorage.setItem(savedKey,JSON.stringify([...favorites]));}catch{}for(const el of document.querySelectorAll('.stream-card'))if(el.dataset.programKey===k)updateSave(el.querySelector('.stream-save'),e);renderList();};
  a.append(b,save);return a;
