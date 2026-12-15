@@ -983,6 +983,279 @@
       "creator": "Library of Congress · archival film",
       "rights": "Library of Congress identifies this selection or collection as public domain. Link-only; verify the precise edition, music and other rights before independent rebroadcast.",
       "historyStatus": "pd"
+    },
+    {
+      "id": "history-house-i-live-in",
+      "title": "The House I Live In",
+      "channel": "Historical Documentaries",
+      "description": "Short film promoting tolerance and understanding.",
+      "url": "https://www.loc.gov/item/mbrs00009167/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Listed by the Library of Congress in its public-domain film collection. Link-only; verify specific edition and underlying rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-modesta",
+      "title": "Modesta",
+      "channel": "Life in America — 1900–1970",
+      "description": "Historic film from the Library's public-domain selection.",
+      "url": "https://www.loc.gov/item/mbrs00045468/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Listed by the Library of Congress in its public-domain film collection. Link-only; verify specific edition and underlying rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "history-hitch-hiker",
+      "title": "The Hitch-Hiker",
+      "channel": "Classic Public Domain Cinema",
+      "description": "Classic suspense film; suitable for mature viewers.",
+      "url": "https://www.loc.gov/item/mbrs00047382/",
+      "source": "https://www.loc.gov/free-to-use/public-domain-films-from-the-national-film-registry/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Listed by the Library of Congress in its public-domain film collection. Link-only; verify specific edition and underlying rights before independent rebroadcast.",
+      "historyStatus": "pd"
+    },
+    {
+      "id": "loc-casey-bat",
+      "title": "Casey at the Bat",
+      "channel": "Classic Films and History",
+      "description": "Early film from the silent cinema era.",
+      "url": "https://www.loc.gov/item/2020600004/",
+      "source": "https://www.loc.gov/item/2020600004/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "loc-gugusse",
+      "title": "Gugusse et l’Automate",
+      "channel": "Classic Films and History",
+      "description": "Historic early French cinema.",
+      "url": "https://www.loc.gov/resource/ntscrm.21201950/",
+      "source": "https://www.loc.gov/resource/ntscrm.21201950/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "loc-making-american",
+      "title": "The Making of an American",
+      "channel": "Classic Films and History",
+      "description": "Silent-era educational drama about an immigrant's experiences.",
+      "url": "https://www.loc.gov/item/2023600540/",
+      "source": "https://www.loc.gov/item/2023600540/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "loc-h2o",
+      "title": "H2O",
+      "channel": "Classic Films and History",
+      "description": "Experimental silent film exploring water and light.",
+      "url": "https://www.loc.gov/item/2023600533/",
+      "source": "https://www.loc.gov/item/2023600533/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "loc-day-after",
+      "title": "The Day After",
+      "channel": "Classic Films and History",
+      "description": "Early silent comedy.",
+      "url": "https://www.loc.gov/item/2015600155/",
+      "source": "https://www.loc.gov/item/2015600155/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "loc-funny-faces",
+      "title": "Humorous Phases of Funny Faces",
+      "channel": "Classic Films and History",
+      "description": "Early animated short.",
+      "url": "https://www.loc.gov/item/00694006/",
+      "source": "https://www.loc.gov/item/00694006/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "loc-animated-luncheon",
+      "title": "An Animated Luncheon",
+      "channel": "Classic Films and History",
+      "description": "Short silent comedy.",
+      "url": "https://www.loc.gov/item/00694145/",
+      "source": "https://www.loc.gov/item/00694145/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "loc-touching-pleading",
+      "title": "A Touching Pleading",
+      "channel": "Classic Films and History",
+      "description": "Historic special-effects comedy.",
+      "url": "https://www.loc.gov/item/2006640663/",
+      "source": "https://www.loc.gov/item/2006640663/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "loc-bobby-bumps",
+      "title": "Bobby Bumps Starts a Lodge",
+      "channel": "Classic Films and History",
+      "description": "Vintage animated short.",
+      "url": "https://www.loc.gov/item/00694011/",
+      "source": "https://www.loc.gov/item/00694011/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "loc-dreamy-dud",
+      "title": "Dreamy Dud — He Resolves Not to Smoke",
+      "channel": "Classic Films and History",
+      "description": "Historical animated comedy from 1915.",
+      "url": "https://www.loc.gov/item/00694009/",
+      "source": "https://www.loc.gov/item/00694009/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "loc-keeping-up-joneses",
+      "title": "Keeping Up with the Joneses: Men's Styles",
+      "channel": "Classic Films and History",
+      "description": "Early domestic comedy; period cultural portrayals.",
+      "url": "https://www.loc.gov/item/00694008/?embed=resources",
+      "source": "https://www.loc.gov/item/00694008/?embed=resources",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "loc-bank-robbery",
+      "title": "The Bank Robbery",
+      "channel": "Classic Films and History",
+      "description": "An early silent Western.",
+      "url": "https://www.loc.gov/item/2016600223/",
+      "source": "https://www.loc.gov/item/2016600223/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "loc-chinese-funeral",
+      "title": "San Francisco Chinese Funeral",
+      "channel": "Classic Films and History",
+      "description": "Historic footage of a funeral procession in San Francisco.",
+      "url": "https://www.loc.gov/item/00694410/",
+      "source": "https://www.loc.gov/item/00694410/",
+      "creator": "Library of Congress · archival film",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "nps-rosie-park-films",
+      "title": "Rosie the Riveter — Home Front Film Collection",
+      "channel": "Travel and Nature",
+      "description": "Documentaries and living-history interviews about the American home front.",
+      "url": "https://www.nps.gov/rori/learn/photosmultimedia/park-films.htm",
+      "source": "https://www.nps.gov/rori/learn/photosmultimedia/park-films.htm",
+      "creator": "National Park Service · official viewing page",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "nps-homestead-stories",
+      "title": "Homestead Stories — Film Collection",
+      "channel": "Travel and Nature",
+      "description": "Stories about homesteading and the history of the American West.",
+      "url": "https://www.nps.gov/home/learn/photosmultimedia/videos-and-podcasts.htm",
+      "source": "https://www.nps.gov/home/learn/photosmultimedia/videos-and-podcasts.htm",
+      "creator": "National Park Service · official viewing page",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "nps-fort-scott",
+      "title": "Dreams and Dilemmas: Fort Scott and the Growth of a Nation",
+      "channel": "Travel and Nature",
+      "description": "Historical film segments with accessibility options.",
+      "url": "https://www.nps.gov/fosc/learn/photosmultimedia/fsmvideos.htm",
+      "source": "https://www.nps.gov/fosc/learn/photosmultimedia/fsmvideos.htm",
+      "creator": "National Park Service · official viewing page",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "nps-first-state",
+      "title": "First State National Historical Park — Park Film",
+      "channel": "Travel and Nature",
+      "description": "Fifteen-minute film about Delaware's historical sites, with English and Spanish versions.",
+      "url": "https://www.nps.gov/frst/learn/park-film.htm",
+      "source": "https://www.nps.gov/frst/learn/park-film.htm",
+      "creator": "National Park Service · official viewing page",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "nps-ste-genevieve",
+      "title": "Ste. Geneviève — Park Film",
+      "channel": "Travel and Nature",
+      "description": "Short documentary about the history of Ste. Geneviève, Missouri.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=9379FFAC-2AC1-421F-971C-A2EFF4B323BE",
+      "source": "https://www.nps.gov/media/video/view.htm?id=9379FFAC-2AC1-421F-971C-A2EFF4B323BE",
+      "creator": "National Park Service · official viewing page",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "nps-minuteman-history",
+      "title": "Beneath the Plains",
+      "channel": "Travel and Nature",
+      "description": "Documentary about Cold War history and nuclear deterrence.",
+      "url": "https://www.nps.gov/mimi/planyourvisit/parkfilm.htm",
+      "source": "https://www.nps.gov/mimi/planyourvisit/parkfilm.htm",
+      "creator": "National Park Service · official viewing page",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "nps-those-ancestors",
+      "title": "Those Are My Ancestors",
+      "channel": "Travel and Nature",
+      "description": "Historical film exploring Hawaiian culture and sanctuary.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=1f834683-cd3b-4d6f-967f-40986469faa8",
+      "source": "https://www.nps.gov/media/video/view.htm?id=1f834683-cd3b-4d6f-967f-40986469faa8",
+      "creator": "National Park Service · official viewing page",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "nps-fort-laramie",
+      "title": "Fort Laramie — Park Film",
+      "channel": "Travel and Nature",
+      "description": "Eighteen-minute historical documentary.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=F30D2957-68B5-4E1A-9AB7-7155DFFE20A1",
+      "source": "https://www.nps.gov/media/video/view.htm?id=F30D2957-68B5-4E1A-9AB7-7155DFFE20A1",
+      "creator": "National Park Service · official viewing page",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "nps-badlands-film",
+      "title": "Badlands National Park — Park Film",
+      "channel": "Travel and Nature",
+      "description": "Documentary about the park and its history.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=7AFD73AE-1C9A-48DC-8C68-15CD5A5DAE1E",
+      "source": "https://www.nps.gov/media/video/view.htm?id=7AFD73AE-1C9A-48DC-8C68-15CD5A5DAE1E",
+      "creator": "National Park Service · official viewing page",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "nps-fort-davis",
+      "title": "Fort Davis — Multimedia Collection",
+      "channel": "Travel and Nature",
+      "description": "Captioned park film and historical video resources.",
+      "url": "https://www.nps.gov/foda/learn/photosmultimedia/multimedia.htm",
+      "source": "https://www.nps.gov/foda/learn/photosmultimedia/multimedia.htm",
+      "creator": "National Park Service · official viewing page",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
+    },
+    {
+      "id": "nps-historic-parks",
+      "title": "Historic National Parks — Silent Archival Film",
+      "channel": "Travel and Nature",
+      "description": "Black-and-white footage of Yellowstone, Yosemite, Rocky Mountain and Grand Canyon.",
+      "url": "https://www.nps.gov/media/video/view.htm?id=D4C18B1D-134B-4744-8E3F-7A8232DEC633",
+      "source": "https://www.nps.gov/media/video/view.htm?id=D4C18B1D-134B-4744-8E3F-7A8232DEC633",
+      "creator": "National Park Service · official viewing page",
+      "rights": "Original-provider viewing link only; no license to copy, embed, rehost or independently rebroadcast is asserted. Provider access and rights notices apply."
     }
   ]
 }
