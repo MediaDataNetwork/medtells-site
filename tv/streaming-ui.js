@@ -55,6 +55,11 @@ function card(e){
  const imgPath=poster(e);if(imgPath){const img=node('img');img.alt='';img.loading='lazy';img.src=imgPath;img.onload=()=>art.classList.add('has-image');img.onerror=()=>{img.remove();art.classList.remove('has-image');artwork().cover(art,e.channel)};art.append(img);}else{artwork().cover(art,e.channel)}
  art.append(node('span',e.kind==='free'?(p.fitness?'EXERCISE · SAFETY NOTICE':p.historyStatus==='pd'?'PUBLIC DOMAIN · LINK':p.historyStatus==='review'?'ARCHIVE · RIGHTS REVIEW':'FREE · EXTERNAL'):e.kind==='original'?'ORIGINAL':'ON DEMAND','stream-tag'));
  b.append(art,node('h4',p.title),node('small',e.kind==='free'?p.creator:e.kind==='original'?p.duration+' · MEDTells TV':p.channel+(p.captions?' · CC':'')));
+ 
+ const summary=node('span',p.description||p.summary||('Explore '+p.title+' on '+(p.channel||'MEDTells TV')+'.'),'show-summary');
+ const action=node('span',e.kind==='free'?'View at provider ↗':'▶  Watch now','show-action');
+ action.setAttribute('aria-hidden','true');
+ b.append(summary,action);
  const save=node('button',undefined,'stream-save');save.type='button';updateSave(save,e);save.onclick=()=>{const k=key(e);favorites.has(k)?favorites.delete(k):favorites.add(k);try{localStorage.setItem(savedKey,JSON.stringify([...favorites]));}catch{}for(const el of document.querySelectorAll('.stream-card'))if(el.dataset.programKey===k)updateSave(el.querySelector('.stream-save'),e);renderList();};
  a.append(b,save);return a;
 }

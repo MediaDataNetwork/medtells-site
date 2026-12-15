@@ -1,0 +1,28 @@
+.stream-track{grid-auto-columns:clamp(268px,24vw,362px);gap:18px;padding:6px 3px 18px}
+.stream-card{background:#152337;border-radius:16px;border:1px solid #34445c;overflow:hidden;display:flex}
+.stream-card .stream-card-open{display:flex;flex-direction:column;align-items:stretch;padding:0 0 16px;height:100%;background:transparent;font:inherit}
+.stream-card:focus-within,.stream-card:hover{border-color:#88dcd2}
+.stream-card .stream-card-open:focus-visible{outline:3px solid #9aebdd;outline-offset:-4px}
+.stream-card .stream-art{aspect-ratio:16/9;border:0;border-radius:0;flex:none}
+.stream-card .stream-art.has-channel-art .stream-art-title,.stream-card .stream-art.has-image .stream-art-symbol{display:none}
+.stream-card .stream-art.has-channel-art:after,.stream-card .stream-art.has-image:after{background:linear-gradient(180deg,#07152455,transparent 40%)}
+.stream-card .stream-tag{font-size:10px;max-width:94%;padding:6px 9px;background:#081424ed}
+.stream-card h4{font-size:19px;line-height:1.23;margin:16px 16px 6px;color:#fff;letter-spacing:-.02em}
+.stream-card small{font-size:13px;margin:0 16px;color:#99e3d8}
+.stream-card .show-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;margin:10px 16px 20px;font-size:14px;line-height:1.5;color:#d4dfeb;overflow-wrap:anywhere}
+.stream-card .show-action,.stream-hero-actions .stream-play{display:flex;align-items:center;justify-content:center;min-height:48px;background:#a2edda;color:#092534;font-size:16px;font-weight:800;border-radius:10px}
+.stream-card .show-action{margin:auto 72px 0 16px;padding:8px}
+.stream-card-open:hover .show-action,.stream-play:hover{background:#d6fff4}
+.stream-card .stream-save{bottom:16px;right:14px;width:48px;height:48px;background:#2a4058;font-size:24px}
+.stream-card .stream-save[aria-pressed=true]{background:#226059}
+.stream-hero-actions .stream-play{min-width:166px;min-height:52px}
+@media(max-width:680px){.stream-track{grid-auto-columns:min(82vw,325px);gap:12px}.stream-card h4{font-size:18px}.stream-card .show-action{font-size:15px}}
+
+.stream-results-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+@media(max-width:760px){
+ .stream-hero.station-feature,.autism-streaming .stream-hero{display:flex;flex-direction:column;align-items:stretch;min-height:0;height:auto;background:#121929}
+ .stream-hero .stream-hero-art{position:relative;inset:auto;z-index:0;aspect-ratio:2/1;width:100%;background-image:linear-gradient(0deg,#121929 0%,transparent 25%),url('/autism-tv/channel-3/01_the_quiet_table.jpg');background-size:cover;background-position:center,center 20%}
+ .stream-hero .stream-hero-content{padding:6px 20px 22px;width:100%;max-width:none}
+ .stream-hero .stream-hero-content h1{font-size:clamp(30px,8vw,42px);line-height:1.08;margin:9px 0}
+ .stream-hero .stream-hero-actions>*{width:100%;justify-content:center}
+}
