@@ -3,7 +3,7 @@
 <meta name="theme-color" content="#08131e">
 <meta name="description" content="MEDTells TV: programs, news, autism television, and on-demand viewing.">
 <title>MEDTells TV</title>
-<meta name="medtells-tv-revision" content="restored-original-studio-20261204">
+<meta name="medtells-tv-revision" content="streaming-ui-20261214">
 <style>
 :root { --globe-opacity: .09; }
 
@@ -25,25 +25,24 @@
 <link rel="stylesheet" href="/assets/medtells-brand-v3.css">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/medtells-favicon-v3.png">
 <link rel="apple-touch-icon" href="/assets/medtells-apple-v3.png">
-</head>
-<body><nav class="network-bar" aria-label="TV networks"><a href="/tv/">MEDTells TV</a><a href="/tv/cloud-media/">Cloud Media Library</a><a href="/tv/free-programs/">Free Educational Videos</a><a href="/autism-tv/channel-3/">MEDTells Autism TV · 7 channels</a></nav><div class="app">
-<aside class="sidebar">
- <div class="brand"><span class="brandbox">▶</span><span class="brandname">MEDTells TV<small>TELEVISION</small></span></div>
- <nav class="nav" aria-label="Network navigation">
- <button class="sideLink active" data-nav="home"><span class="ico">⌂</span><span class="label">Home</span></button>
- <button class="sideLink" data-nav="guide"><span class="ico">▦</span><span class="label">TV Guide</span></button>
- <button class="sideLink" data-nav="channels"><span class="ico">▣</span><span class="label">Channels</span></button>
- <button class="sideLink" data-nav="shows"><span class="ico">▷</span><span class="label">On Demand</span></button>
- <a class="sideLink" href="#training"><span class="ico">▤</span><span class="label">Training &amp; Learning</span></a><button class="sideLink" data-nav="news"><span class="ico">◉</span><span class="label">News</span></button>
- <button class="sideLink" data-nav="saved"><span class="ico">☆</span><span class="label">My List</span></button>
- </nav><p class="sidefoot">MEDTells TV<br>On demand · You choose what plays</p>
-</aside>
-<div class="main">
-<header class="toolbar"><strong><img class="mt-brand-symbol" src="/assets/medtells-symbol-v3.png" alt="" width="40" height="40"> MEDTells <em>TV</em></strong><label class="search">⌕ <input id="search" aria-label="Search MEDTells TV programming" type="search" placeholder="Search shows, commercials, news…"></label><div class="toolbarActions"><a class="topLink" href="https://medtells.com/">MEDTells Home</a><a class="topLink" href="https://mediadatanetwork.com/watch-mdn-tv/" target="_blank" rel="noopener">On-demand Player ↗</a><a class="topLink" href="#watch">Watch TV</a></div></header>
+<link rel="stylesheet" href="/tv/streaming-ui.css"></head>
+<body><div class="app">
+<header class="stream-topbar">
+<a class="stream-brand" href="/tv/" aria-label="MEDTells TV home"><img src="/assets/medtells-symbol-v3.png" alt="" width="44" height="44"><span>MEDTells<b>TV</b><small>THE TELEVISION NETWORK</small></span></a>
+<nav class="stream-nav" aria-label="TV navigation"><button class="sideLink active" data-nav="home">Home</button><button class="sideLink" data-nav="stream-shelves">Browse</button><button class="sideLink" data-nav="guide">TV Guide</button><button class="sideLink" data-nav="stream-list">My List</button><button class="sideLink" data-nav="news">News</button><a class="sideLink" href="https://medtells.com/">MEDTells</a></nav>
+<label class="search"><span aria-hidden="true">⌕</span><input id="search" aria-label="Search MEDTells TV programming" type="search" placeholder="Search movies, shows, channels…"></label>
+</header><div class="main">
 <main class="content" id="home">
-<div class="pills" aria-label="Explore network"><button class="pill active" data-nav="home">Featured</button><button class="pill" data-nav="shows">TV Shows</button><button class="pill" data-nav="guide">TV Guide</button><button class="pill" data-channel="news">News</button><button class="pill" data-channel="ai">AI Platforms</button><button class="pill" data-filter="commercials">Commercials</button><button class="pill" data-channel="autism">Autism TV</button></div>
+<nav class="stream-genres" aria-label="Browse by genre"><a href="#stream-shelves">All programming</a><a href="#shelf-autism-360">Autism TV</a><a href="#shelf-senior-360">Senior 360</a><a href="#shelf-classic-films-and-history">Classic Films</a><a href="#shelf-travel-and-nature">Travel &amp; Nature</a><a href="#shelf-science-and-discovery">Science</a><a href="#shelf-museums-and-culture">Culture</a><a href="#shelf-spanish-language-programming">Español</a><a href="#training">Training</a></nav>
+<section class="stream-hero" aria-labelledby="stream-feature-title">
+<div class="stream-hero-art"></div><div class="stream-hero-content"><span class="stream-kicker">MEDTells TV ORIGINALS <span aria-hidden="true">✦</span> FEATURED</span><h1 id="stream-feature-title">The Quiet Table</h1><p class="stream-meta">Autism TV Originals · Illustrated story · On demand</p><p>Discover an original story from our Autism Television network, with narration and English captions.</p><div class="stream-hero-actions"><a class="stream-play" href="/tv/cloud-media/?program=mdn-ping-voice-01" data-stream-feature="mdn-ping-voice-01">▶ Watch now</a><a class="stream-secondary" href="/autism-tv/channel-3/">Explore Autism TV</a></div></div><div class="stream-hero-caption">Featured program · MEDTells Autism TV</div>
+</section>
+<nav class="stream-network-links" aria-label="TV networks"><a href="/tv/cloud-media/">Cloud Media Library</a><a href="/tv/free-programs/">Free Educational Videos</a><a href="/autism-tv/channel-3/">Autism Television</a><a href="/tv/cloud-media/?network=senior">GIGANZO Senior 360</a><a href="#watch">Original TV player</a></nav>
+<section id="stream-results" class="stream-section" hidden aria-labelledby="stream-results-heading"><div class="stream-heading"><h2 id="stream-results-heading">Search results</h2><button id="stream-clear-search" class="stream-text-button" type="button">Clear search</button></div><div id="stream-results-grid" class="stream-results-grid"></div><p id="stream-search-status" role="status"></p></section>
+<section id="stream-list" class="stream-section" hidden aria-labelledby="stream-list-heading"><div class="stream-heading"><h2 id="stream-list-heading">My List</h2><a href="#shows" data-nav="saved">Original saved shows</a></div><p class="stream-muted">Saved on this device only.</p><div id="stream-list-grid" class="stream-track"></div><p id="stream-list-status"></p></section>
+<section id="stream-shelves" class="stream-section" aria-label="Streaming program shelves"><div class="stream-heading"><h2>Explore the network</h2><span id="stream-library-count" class="stream-muted" role="status">Loading programming…</span></div><div id="stream-shelf-container"></div><noscript>Explore the <a href="/tv/cloud-media/">MEDTells library</a> or <a href="/tv/free-programs/">free viewing directory</a>.</noscript></section>
 <section id="watch" class="watch-screen" aria-label="Television player"><div id="screen"></div><div class="watch-meta"><span id="watch-mode" class="eyebrow">ON DEMAND</span><h1 id="watch-title">MEDTells TV · Featured program</h1><p id="watch-description">Choose Play to begin.</p><p id="watch-status" role="status">Choose a program below.</p><div class="watch-actions"><button id="next-program">Next program ▷</button><label><input type="checkbox" id="auto-next" checked> Play next automatically</label><button data-channel="station">YouTube station</button><button data-nav="guide">TV Guide</button></div></div></section>
-<section id="shows" class="section"><div class="sectionHead"><div><h2>Featured on MEDTells TV</h2><p>Original shows and commercials from the existing program guide.</p></div><a href="#watch">Back to player ↑</a></div>
+<section id="shows" class="section"><div class="sectionHead"><div><h2>Original network shows &amp; commercials</h2><p>Original shows and commercials from the existing program guide.</p></div><a href="#watch">Back to player ↑</a></div>
 <div class="filterControls"><button class="pill active filter" data-filter="all">All programming</button><button class="pill filter" data-filter="shows">Shows</button><button class="pill filter" data-filter="commercials">Commercials</button><button class="pill filter" data-filter="saved">My List</button></div><div class="cardGrid" id="cards"></div><p id="empty" class="empty hidden">No programs match your search. Try another title or category.</p></section>
 <section id="channels" class="section"><div class="sectionHead"><div><h2>Explore MEDTells TV channels</h2><p>Browse television, news, autism programming and business technology.</p></div></div>
 <div class="channels">
@@ -127,7 +126,7 @@ function modal(title,text,url){
 }
 function navigate(id){
  if(id==="saved"){filter="saved";q="";byId("search").value="";render();id="shows"}
- const target=byId(id);if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+ const target=byId(id);if(target&&id==="stream-list")target.hidden=false;if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
  document.querySelectorAll(".sideLink").forEach(b=>b.classList.toggle("active",b.dataset.nav===id));
 }
 document.addEventListener("click",e=>{
@@ -138,7 +137,7 @@ document.addEventListener("click",e=>{
  const play=e.target.closest("[data-play]");if(play){const p=programs.find(x=>x.id===play.dataset.play);if(p){playProgram(p.id,true);navigate("watch");}return}
  const ch=e.target.closest("[data-modal]");if(ch){const data=linkMap[ch.dataset.modal];if(data)modal(...data)}
 });
-byId("search").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render();if(q)navigate("shows")});
+byId("search").addEventListener("input",e=>{q=e.target.value.trim().toLowerCase();render();if(q)navigate("stream-results")});
 byId("closeModal").addEventListener("click",()=>byId("modal").close());
 byId("modal").addEventListener("click",e=>{if(e.target===byId("modal"))byId("modal").close()});
 byId("guideRows").innerHTML=programs.map((p,i)=>`<div class="guideRow"><div class="guideChannel"><b>MEDTells ${String(i+1).padStart(2,"0")}</b><small>${escapeHTML(p.label)} · On demand</small></div><div class="guideShow"><b>${escapeHTML(p.title)}</b><small>${escapeHTML(p.duration)}</small><button data-play="${p.id}">▶ Watch here</button></div><div class="guideShow"><b>${escapeHTML(programs[(i+1)%programs.length].title)}</b><small>Up next in library</small></div></div>`).join("");
@@ -150,4 +149,6 @@ render();
   <a class="mt-contact-action" href="tel:+18332633835">Call Toll-Free 833-263-3835</a>
   <a class="mt-contact-action" href="mailto:team@medtells.com">Email team@medtells.com</a>
 </div>
-<script src="/tv/cloud-media/catalog.js"></script><script src="/tv/expanded-guide.js"></script></body></html>
+<script src="/tv/cloud-media/catalog.js"></script><script src="/tv/expanded-guide.js"></script>
+<dialog id="stream-player-dialog" class="stream-player-dialog" aria-labelledby="stream-player-title"><div class="stream-player-head"><h2 id="stream-player-title"></h2><button type="button" id="stream-player-close" aria-label="Close program player">✕ Close</button></div><div id="stream-player-media"></div><div id="stream-player-details"></div></dialog>
+<script src="/tv/streaming-ui.js"></script></body></html>
