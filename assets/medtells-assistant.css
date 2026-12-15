@@ -70,3 +70,8 @@
 .mt-hero-copy .mt-strengths li {display:flex;align-items:center;gap:7px;margin:0;padding:0;font-size:16px;font-weight:700;line-height:1.2}
 .mt-hero-copy .mt-strengths path {fill:#efac00!important}
 .medtells-saas-hero .mt-hero-copy .mt-strengths + .mt-actions {margin-top:12px!important}
+
+.mt-guide-portrait button.mt-character {display:block;width:100%;max-width:300px;margin:0;padding:0;background:transparent;border:0;box-shadow:none;cursor:pointer}
+.mt-character .mt-assistant-portrait {margin:auto}
+.mt-character:focus-visible {outline:3px solid #087e77;outline-offset:3px;border-radius:16px}
+.mt-character:hover .mt-assistant-portrait {filter:drop-shadow(0 0 10px #0ca99c66)}
