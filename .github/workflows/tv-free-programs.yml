@@ -1,7 +1,7 @@
 name: Free educational programming checks
 on:
   push:
-    branches: [tv-free-programming-20261214, main]
+    branches: [tv-free-programming-20261214, tv-more-free-programming-20261214, main]
     paths: ['tv/free-programs/**','tv/cloud-media/**','tv/index.html','autism-tv/channel-3/index.html','scripts/test-free-programs.cjs','.github/workflows/tv-free-programs.yml']
   pull_request:
     paths: ['tv/free-programs/**','tv/cloud-media/**','scripts/test-free-programs.cjs']
