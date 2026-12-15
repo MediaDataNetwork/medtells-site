@@ -52,7 +52,7 @@ function card(e){
  const b=node('button',undefined,'stream-card-open');b.type='button';b.setAttribute('aria-label',(e.kind==='free'?'View at original provider: ':'Watch ')+p.title);b.onclick=()=>openProgram(e);
  const art=node('div',undefined,'stream-art');const colors=p.historyStatus?['#69523c','#242333','▣']:(styles[e.channel]||['#3f5271','#1e2538','▶']);art.style.background='linear-gradient(130deg,'+colors[0]+','+colors[1]+')';
  art.append(node('span',colors[2],'stream-art-symbol'),node('span',p.title,'stream-art-title'));
- const imgPath=poster(e);if(imgPath){const img=node('img');img.alt='';img.loading='lazy';img.src=imgPath;img.onload=()=>art.classList.add('has-image');img.onerror=()=>{img.remove();art.classList.remove('has-image');artwork().cover(art,e.channel)};art.append(img);}else{artwork().cover(art,e.channel)}
+ const imgPath=poster(e);if(imgPath){const img=node('img');img.alt='';img.loading='lazy';img.src=imgPath;img.onload=()=>art.classList.add('has-image');img.onerror=()=>{img.remove();art.classList.remove('has-image');artwork().cover(art,e.channel,e.p.id)};art.append(img);}else{artwork().cover(art,e.channel,e.p.id)}
  art.append(node('span',e.kind==='free'?(p.fitness?'EXERCISE · SAFETY NOTICE':p.historyStatus==='pd'?'PUBLIC DOMAIN · LINK':p.historyStatus==='review'?'ARCHIVE · RIGHTS REVIEW':'FREE · EXTERNAL'):e.kind==='original'?'ORIGINAL':'ON DEMAND','stream-tag'));
  b.append(art,node('h4',p.title),node('small',e.kind==='free'?p.creator:e.kind==='original'?p.duration+' · MEDTells TV':p.channel+(p.captions?' · CC':'')));
  
