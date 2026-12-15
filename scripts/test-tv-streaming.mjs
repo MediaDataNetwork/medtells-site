@@ -29,6 +29,9 @@ try{
  const distinct=await p.locator('#stream-shelf-container .channel-heading-art img').evaluateAll(async imgs=>{for(const i of imgs)i.loading='eager';await Promise.all(imgs.map(i=>i.decode()));return {count:new Set(imgs.map(i=>i.src)).size,valid:imgs.every(i=>i.naturalWidth===640&&i.naturalHeight===360),channels:imgs.map(i=>i.dataset.channelArt)}});
  assert.equal(distinct.count,expectedChannels.size);assert.ok(distinct.valid);assert.deepEqual(new Set(distinct.channels),expectedChannels);
  assert.equal(await p.locator('#stream-shelf-container [data-program-key^="free:"] .channel-program-art').count(),free.length);
+ const individual=await p.locator('#stream-shelf-container [data-program-cover]').evaluateAll(async imgs=>{for(const img of imgs)img.loading='eager';await Promise.all(imgs.map(img=>img.decode()));return imgs.map(img=>({id:img.dataset.programCover,url:new URL(img.src).pathname,w:img.naturalWidth,h:img.naturalHeight}));});
+ assert.equal(individual.length,25);assert.equal(new Set(individual.map(x=>x.id)).size,25);assert.ok(individual.every(x=>x.url.startsWith('/tv/covers/programs/')&&x.w>0&&x.h>0));
+ console.log('PASS 25 individual program covers decoded');
  console.log('PASS illustrated channel covers: '+expectedChannels.size+' distinct shelf images, '+(additional+4)+' guide images, '+free.length+' external poster fallbacks, decoded local artwork');
  assert.ok(await p.locator('#shelf-travel-and-nature').count());assert.ok(await p.locator('#shelf-classic-films-and-history').count());
  const overflow=()=>p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
@@ -52,6 +55,14 @@ try{
  assert.equal(await p.locator('#cards article').count(),1);
  assert.equal(await p.locator('#cards article .channel-card-art').count(),1);
  assert.ok((await p.locator('#cards article a.action').getAttribute('href')).startsWith('https://www.nps.gov/'));
+ await p.setViewportSize({width:390,height:844});
+ await open('/tv/free-programs/?network=senior');
+ await p.waitForFunction(()=>document.querySelectorAll('#cards [data-program-cover]').length===25);
+ const seniorCovers=await p.locator('#cards [data-program-cover]').evaluateAll(async imgs=>{for(const img of imgs)img.loading='eager';await Promise.all(imgs.map(img=>img.decode()));return imgs.map(img=>({id:img.dataset.programCover,url:new URL(img.src).pathname,w:img.naturalWidth}));});
+ assert.deepEqual(new Set(seniorCovers.map(x=>x.id)),new Set(individual.map(x=>x.id)));
+ assert.ok(seniorCovers.every(x=>x.w>0&&individual.some(y=>y.id===x.id&&y.url===x.url)));
+ assert.equal(await overflow(),false,'Senior directory mobile overflow');
+ console.log('PASS Senior 360 mobile: same 25 program covers decoded');
  await p.setViewportSize({width:390,height:844});await open('/tv/?mobile='+Date.now());
  await p.waitForFunction(n=>document.querySelectorAll('#stream-shelf-container .stream-card').length===n,count,{timeout:25000});
  assert.equal(await overflow(),false,'Mobile page overflows');
@@ -78,7 +89,7 @@ try{
  assert.equal(await p.locator('nav.channels button').count(),7);
  assert.equal(await p.locator('#autism-shelf-support [data-program-key^="local:astv-s01e"]').count(),12);
  assert.ok(await p.locator('#autism-shelf-support .channel-heading-art img').count());
- assert.equal(await p.locator('link[href="/tv/streaming-ui.css"]').count(),1);
+ assert.equal(await p.locator('link[rel="stylesheet"]').evaluateAll(links=>links.filter(l=>new URL(l.href).pathname==='/tv/streaming-ui.css'&&l.sheet).length),1);
  assert.equal(await overflow(),false,'Autism desktop overflow');
  await p.locator('#autism-feature-play').click();
  await p.waitForFunction(()=>document.querySelector('#title').textContent==='The Quiet Table');
