@@ -86,10 +86,10 @@
 <script>
 const TV="studio-1-medtells.svg", NEWS="studio-2-medtells.svg", viewer=new URLSearchParams(location.search).get("player") || "https://securevault.host/tv";
 const programs=[
-{id:"intro",title:"Meet Media Data Network",type:"shows",label:"Show",description:"Introduction to Media Data Network's AI and business solutions.",duration:"1:01",img:TV},
-{id:"ai",title:"AI in Action",type:"shows",label:"Show",description:"Explore MDN's AI solution overview.",duration:"0:08",img:NEWS},
-{id:"services",title:"Media Data Network Services Showcase",type:"shows",label:"Show",description:"Visual overview of MDN services, without voiceover.",duration:"2:16",img:TV},
-{id:"promo",title:"Your next idea starts here",type:"commercials",label:"Commercial",description:"15-second network promotion. On-screen text without audio.",duration:"0:15",img:NEWS}
+{id:"intro",title:"Meet Media Data Network",type:"shows",label:"Show",description:"Introduction to Media Data Network's AI and business solutions.",duration:"1:01",img:"covers/mdn0.webp"},
+{id:"ai",title:"AI in Action",type:"shows",label:"Show",description:"Explore MDN's AI solution overview.",duration:"0:08",img:"covers/mdn1.webp"},
+{id:"services",title:"Media Data Network Services Showcase",type:"shows",label:"Show",description:"Visual overview of MDN services, without voiceover.",duration:"2:16",img:"covers/mdn2.webp"},
+{id:"promo",title:"Your next idea starts here",type:"commercials",label:"Commercial",description:"15-second network promotion. On-screen text without audio.",duration:"0:15",img:"covers/mdn3.webp"}
 ];
 const media={intro:"https://mediadatanetwork.com/wp-content/uploads/2026/10/MDN-AI-mp4.mp4",ai:"https://mediadatanetwork.com/wp-content/uploads/2026/10/MDN_AI_Action_Video.mp4",services:"https://mediadatanetwork.com/wp-content/uploads/2026/06/Media_Data_Network_All_Services_No_Voiceover.mp4",promo:"https://securevault.host/tv/mdn-network-promo.mp4"};
 let current=0,channel="tv";
@@ -112,7 +112,7 @@ const byId=id=>document.getElementById(id);
 const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function render(){
  const items=programs.filter(p=>(filter==="all"||(filter==="saved"?saved.has(p.id):p.type===filter))&&(`${p.title} ${p.label} ${p.description}`).toLowerCase().includes(q));
- byId("cards").innerHTML=items.map(p=>`<article class="card"><div class="poster"><img src="${p.img}" alt="MEDTells TV broadcast studio artwork" loading="lazy"><span class="kind">${escapeHTML(p.label.toUpperCase())}</span></div><div class="cardBody"><h3>${escapeHTML(p.title)}</h3><p>${escapeHTML(p.description)}</p><div class="cardBottom"><span class="tiny">${escapeHTML(p.duration)} · On demand</span><span><button data-save="${p.id}" class="fav ${saved.has(p.id)?"on":""}" aria-label="${saved.has(p.id)?"Remove from":"Add to"} My List: ${escapeHTML(p.title)}" title="Save to My List">${saved.has(p.id)?"★":"☆"}</button><button data-play="${p.id}" aria-label="Play ${escapeHTML(p.title)}">▶ Watch</button></span></div></div></article>`).join("");
+ byId("cards").innerHTML=items.map(p=>`<article class="card"><div class="poster"><img src="${p.img}" alt="" loading="lazy"><span class="kind">${escapeHTML(p.label.toUpperCase())}</span></div><div class="cardBody"><h3>${escapeHTML(p.title)}</h3><p>${escapeHTML(p.description)}</p><div class="cardBottom"><span class="tiny">${escapeHTML(p.duration)} · On demand</span><span><button data-save="${p.id}" class="fav ${saved.has(p.id)?"on":""}" aria-label="${saved.has(p.id)?"Remove from":"Add to"} My List: ${escapeHTML(p.title)}" title="Save to My List">${saved.has(p.id)?"★":"☆"}</button><button data-play="${p.id}" aria-label="Play ${escapeHTML(p.title)}">▶ Watch</button></span></div></div></article>`).join("");
  byId("empty").classList.toggle("hidden",items.length!==0);
  document.querySelectorAll(".filter").forEach(el=>el.classList.toggle("active",el.dataset.filter===filter));
 }
@@ -153,4 +153,4 @@ render();
 </div>
 <script src="/tv/channel-art.js?v=station-20261214b"></script><script src="/tv/cloud-media/catalog.js?v=station-20261214b"></script><script src="/tv/expanded-guide.js?v=network1"></script>
 <dialog id="stream-player-dialog" class="stream-player-dialog" aria-labelledby="stream-player-title"><div class="stream-player-head"><h2 id="stream-player-title"></h2><button type="button" id="stream-player-close" aria-label="Close program player">✕ Close</button></div><div id="stream-player-media"></div><div id="stream-player-details"></div></dialog>
-<script src="/tv/streaming-ui.js?v=shows1"></script><script>(function(){const status=document.getElementById("stream-library-count");setTimeout(function(){if(status&&status.textContent.includes("Loading programming")){status.textContent="Lineup could not load. Use the channel links above or reload.";document.getElementById("station-load-fallback").hidden=false;}},16000);})();</script></body></html>
+<script src="/tv/streaming-ui.js?v=cover2"></script><script>(function(){const status=document.getElementById("stream-library-count");setTimeout(function(){if(status&&status.textContent.includes("Loading programming")){status.textContent="Lineup could not load. Use the channel links above or reload.";document.getElementById("station-load-fallback").hidden=false;}},16000);})();</script></body></html>

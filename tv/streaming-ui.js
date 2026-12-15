@@ -19,9 +19,9 @@ function poster(e){
  if(/^\/autism-tv\/channel-3\/media\/Ping_Voice_\d{2}_[a-z0-9_]+\.mp4$/.test(p.mediaPath||''))return '/autism-tv/channel-3/'+p.mediaPath.split('/').pop().replace('Ping_Voice_','').replace('.mp4','.jpg');
  if(/^\/marketing\/media\/[a-z0-9-]+\.mp4$/.test(p.mediaPath||''))return p.mediaPath.replace('/media/','/media/posters/').replace('.mp4','.jpg');
  if(p.id==='agn-2026-12-04')return '/autism-tv/news/briefing.jpg';
- if(p.id==='medtells-coming-soon')return '/autism-tv/channel-3/10_a_seat_at_the_table.jpg';
+ if(p.id==='medtells-coming-soon')return '/tv/covers/art1.webp';
  if(p.channel==='Product Training')return '/training/master-controller-poster.svg';
- if(p.id==='astv-family-special')return '/tv/studio-1-medtells.svg';
+ if(p.id==='astv-family-special')return '/tv/covers/art0.webp';
  return '';
 }
 function programHref(e){return (e.kind==='free'?'/tv/free-programs/':'/tv/cloud-media/')+'?program='+encodeURIComponent(e.p.id);}

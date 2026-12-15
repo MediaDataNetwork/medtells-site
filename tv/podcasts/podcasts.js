@@ -1,6 +1,6 @@
 'use strict';
 (function(root){
-const LEGACY='https://mediadatanetwork.com/wp-content/plugins/mdn-autism-television/network/podcasts.mp4';
+const LEGACY='/tv/podcasts/media/autism-voices-intro.mp4';
 const safeLocal=(s,pattern)=>typeof s==='string'&&pattern.test(s);
 function validate(c){
  if(!c||c.version!==1||c.publication!=='approved-public-episodes-only'||!Array.isArray(c.series)||!Array.isArray(c.episodes))throw Error('Invalid catalog');
