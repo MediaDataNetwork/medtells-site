@@ -37,9 +37,11 @@ function openProgram(e){
   dialog.showModal();if(player.tagName==='VIDEO'){player.addEventListener('error',()=>info.append(node('p','Video unavailable. Use the library link to try again.')),{once:true});player.play().catch(()=>{});}
  }catch(err){media.replaceChildren();location.href=programHref(e);}
 }
-$('stream-player-close').addEventListener('click',()=>$('stream-player-dialog').close());
-$('stream-player-dialog').addEventListener('close',()=>$('stream-player-media').replaceChildren());
-$('stream-player-dialog').addEventListener('click',event=>{if(event.target===$('stream-player-dialog'))$('stream-player-dialog').close();});
+function closePlayer(){const player=$('stream-player-media').querySelector('video');if(player)player.pause();$('stream-player-media').replaceChildren();if($('stream-player-dialog').open)$('stream-player-dialog').close();}
+$('stream-player-close').addEventListener('click',closePlayer);
+$('stream-player-dialog').addEventListener('close',()=>{if(!$('stream-player-dialog').open)closePlayer();});
+$('stream-player-dialog').addEventListener('cancel',event=>{event.preventDefault();closePlayer();});
+$('stream-player-dialog').addEventListener('click',event=>{if(event.target===$('stream-player-dialog'))closePlayer();});
 function updateSave(button,e){const isSaved=favorites.has(key(e));button.textContent=isSaved?'✓':'+';button.setAttribute('aria-pressed',String(isSaved));button.setAttribute('aria-label',(isSaved?'Remove from':'Add to')+' My List: '+e.p.title);button.title=isSaved?'Remove from My List':'Add to My List';}
 function card(e){
  const p=e.p,a=node('article',undefined,'stream-card');a.dataset.programKey=key(e);
