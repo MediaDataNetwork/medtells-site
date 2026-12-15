@@ -16,6 +16,13 @@ try{
  assert.equal(await p.locator('#guideRows .guideRow').count(),4);
  const additional=new Set(cloud.map(x=>x.channel)).size+new Set(free.map(x=>x.channel)).size;
  await p.waitForFunction(n=>document.querySelectorAll('#expandedGuideRows .guideRow').length===n,additional,{timeout:20000});
+ const expectedChannels=new Set([...cloud.map(x=>x.channel),...free.map(x=>x.channel),'Original network']);
+ assert.equal(await p.locator('#stream-shelf-container .channel-heading-art .channel-cover').count(),expectedChannels.size);
+ assert.equal(await p.locator('#guideRows .channel-cover,#expandedGuideRows .channel-cover').count(),additional+4);
+ const distinct=await p.locator('#stream-shelf-container .channel-heading-art img').evaluateAll(async imgs=>{for(const i of imgs)i.loading='eager';await Promise.all(imgs.map(i=>i.decode()));return {count:new Set(imgs.map(i=>i.src)).size,valid:imgs.every(i=>i.naturalWidth===640&&i.naturalHeight===360),channels:imgs.map(i=>i.dataset.channelArt)}});
+ assert.equal(distinct.count,expectedChannels.size);assert.ok(distinct.valid);assert.deepEqual(new Set(distinct.channels),expectedChannels);
+ assert.equal(await p.locator('#stream-shelf-container [data-program-key^="free:"] .channel-program-art').count(),free.length);
+ console.log('PASS illustrated channel covers: '+expectedChannels.size+' distinct shelf images, '+(additional+4)+' guide images, '+free.length+' external poster fallbacks, decoded local artwork');
  assert.ok(await p.locator('#shelf-travel-and-nature').count());assert.ok(await p.locator('#shelf-classic-films-and-history').count());
  const overflow=()=>p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
  assert.equal(await overflow(),false,'Desktop page overflows');
@@ -36,6 +43,7 @@ try{
  await p.waitForURL('**/tv/free-programs/?program=nps-old-faithful');
  await p.locator('#cards article').waitFor({state:'visible'});
  assert.equal(await p.locator('#cards article').count(),1);
+ assert.equal(await p.locator('#cards article .channel-card-art').count(),1);
  assert.ok((await p.locator('#cards article a.action').getAttribute('href')).startsWith('https://www.nps.gov/'));
  await p.setViewportSize({width:390,height:844});await open('/tv/?mobile='+Date.now());
  await p.waitForFunction(n=>document.querySelectorAll('#stream-shelf-container .stream-card').length===n,count,{timeout:25000});
@@ -62,6 +70,7 @@ try{
  await p.locator('#autism-shelf-entertainment .stream-card').first().waitFor({state:'visible'});
  assert.equal(await p.locator('nav.channels button').count(),7);
  assert.equal(await p.locator('#autism-shelf-support [data-program-key^="local:astv-s01e"]').count(),12);
+ assert.ok(await p.locator('#autism-shelf-support .channel-heading-art img').count());
  assert.equal(await p.locator('link[href="/tv/streaming-ui.css"]').count(),1);
  assert.equal(await overflow(),false,'Autism desktop overflow');
  await p.locator('#autism-feature-play').click();
@@ -146,6 +155,7 @@ try{
  await historyLink.click();await p.waitForURL(new URL('/tv/history/',base).href);
  await p.waitForFunction(n=>document.querySelectorAll('#history-content .history-card').length===n,historyEntries.length);
  assert.equal(await p.locator('#history-content .stream-shelf').count(),10);
+ assert.equal(await p.locator('#history-content .channel-heading-art .channel-cover').count(),10);
  assert.equal(await p.locator('#history-guide-links a').count(),10);
  assert.equal(await p.locator('#history-content video,#history-content iframe').count(),0);
  const memphis=p.locator('[data-history-id="history-memphis-belle"] a.stream-card-open');
