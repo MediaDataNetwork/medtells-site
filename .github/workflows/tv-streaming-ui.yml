@@ -1,7 +1,7 @@
 name: MEDTells streaming interface checks
 on:
   push:
-    branches: [tv-streaming-ui-20261214, tv-history-network-20261214, tv-ocean-channel-20261214, tv-us-history-20261214, tv-senior-fitness-20261214, tv-nutrition-20261214, main]
+    branches: [tv-streaming-ui-20261214, tv-history-network-20261214, tv-ocean-channel-20261214, tv-us-history-20261214, tv-senior-fitness-20261214, tv-nutrition-20261214, tv-channel-artwork-20261214, main]
     paths: ['tv/**','scripts/test-tv-streaming.mjs','.github/workflows/tv-streaming-ui.yml']
   pull_request:
     paths: ['tv/**','scripts/test-tv-streaming.mjs']
@@ -19,7 +19,7 @@ jobs:
         with:
           node-version: '22'
       - name: Check streaming scripts and existing guide
-        run: node --check tv/streaming-ui.js && node --check tv/history/history.js && node --check tv/free-programs/free.js && node scripts/test-expanded-guide.cjs && node scripts/test-free-programs.cjs && python3 scripts/audit_site.py
+        run: node --check tv/channel-art.js && node --check tv/streaming-ui.js && node --check tv/history/history.js && node --check tv/free-programs/free.js && node scripts/test-expanded-guide.cjs && node scripts/test-free-programs.cjs && python3 scripts/audit_site.py
       - name: Install browser test
         run: npm install --no-save --ignore-scripts @playwright/test@1.51.1
       - name: Start preview
@@ -46,7 +46,7 @@ jobs:
         run: |
           set -eu
           for i in $(seq 1 40); do
-            if curl -fsSL --max-time 15 "https://medtells.com/tv/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/tv.html && grep -Fq 'streaming-ui-20261214' /tmp/tv.html && curl -fsSL --max-time 15 "https://medtells.com/tv/streaming-ui.js?release=${GITHUB_SHA}" -o /tmp/tv.js && cmp -s /tmp/tv.js tv/streaming-ui.js && curl -fsSL --max-time 15 "https://medtells.com/tv/streaming-ui.css?release=${GITHUB_SHA}" -o /tmp/tv.css && cmp -s /tmp/tv.css tv/streaming-ui.css && grep -Fq '/tv/history/' /tmp/tv.html && curl -fsSL --max-time 15 "https://medtells.com/tv/history/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/history.html && cmp -s /tmp/history.html tv/history/index.html && curl -fsSL --max-time 15 "https://medtells.com/tv/history/history.js?release=${GITHUB_SHA}&attempt=$i" -o /tmp/history.js && cmp -s /tmp/history.js tv/history/history.js && curl -fsSL --max-time 15 "https://medtells.com/tv/free-programs/programs.json?release=${GITHUB_SHA}&attempt=$i" -o /tmp/history-catalog.json && cmp -s /tmp/history-catalog.json tv/free-programs/programs.json && curl -fsSL --max-time 15 "https://medtells.com/tv/free-programs/free.js?release=${GITHUB_SHA}" -o /tmp/free.js && cmp -s /tmp/free.js tv/free-programs/free.js && curl -fsSL --max-time 15 "https://medtells.com/tv/free-programs/?release=${GITHUB_SHA}" -o /tmp/free.html && cmp -s /tmp/free.html tv/free-programs/index.html; then exit 0; fi
+            if curl -fsSL --max-time 15 "https://medtells.com/tv/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/tv.html && grep -Fq 'streaming-ui-20261214' /tmp/tv.html && curl -fsSL --max-time 15 "https://medtells.com/tv/streaming-ui.js?release=${GITHUB_SHA}" -o /tmp/tv.js && cmp -s /tmp/tv.js tv/streaming-ui.js && curl -fsSL --max-time 15 "https://medtells.com/tv/streaming-ui.css?release=${GITHUB_SHA}" -o /tmp/tv.css && cmp -s /tmp/tv.css tv/streaming-ui.css && grep -Fq '/tv/history/' /tmp/tv.html && curl -fsSL --max-time 15 "https://medtells.com/tv/history/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/history.html && cmp -s /tmp/history.html tv/history/index.html && curl -fsSL --max-time 15 "https://medtells.com/tv/history/history.js?release=${GITHUB_SHA}&attempt=$i" -o /tmp/history.js && cmp -s /tmp/history.js tv/history/history.js && curl -fsSL --max-time 15 "https://medtells.com/tv/free-programs/programs.json?release=${GITHUB_SHA}&attempt=$i" -o /tmp/history-catalog.json && cmp -s /tmp/history-catalog.json tv/free-programs/programs.json && curl -fsSL --max-time 15 "https://medtells.com/tv/free-programs/free.js?release=${GITHUB_SHA}" -o /tmp/free.js && cmp -s /tmp/free.js tv/free-programs/free.js && curl -fsSL --max-time 15 "https://medtells.com/tv/free-programs/?release=${GITHUB_SHA}" -o /tmp/free.html && cmp -s /tmp/free.html tv/free-programs/index.html && curl -fsSL --max-time 15 "https://medtells.com/tv/channel-art.js?release=${GITHUB_SHA}" -o /tmp/channel-art.js && cmp -s /tmp/channel-art.js tv/channel-art.js && curl -fsSL --max-time 15 "https://medtells.com/tv/expanded-guide.js?release=${GITHUB_SHA}" -o /tmp/expanded-guide.js && cmp -s /tmp/expanded-guide.js tv/expanded-guide.js; then exit 0; fi
             sleep 8
           done
           exit 1
