@@ -53,5 +53,5 @@ export default {async fetch(request,env){
   const html=await asset.text();
   if(!html.includes('<body>'))return reply(503);
   out.set('Content-Security-Policy',"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
-  return new Response(html.replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>').replace('<body>','<body data-storage="d1">'),{headers:out});
+  return new Response(html.replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>').replace('<body>','<body data-storage="d1">'),{headers:out});
 }};

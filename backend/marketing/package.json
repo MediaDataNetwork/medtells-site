@@ -1,1 +1,1 @@
-{"name":"medtells-marketing","private":true,"type":"module","dependencies":{"@simplewebauthn/server":"13.2.2"}}
+{"name":"medtells-marketing","private":true,"type":"module","dependencies":{"@simplewebauthn/server":"14.2.1"}}
