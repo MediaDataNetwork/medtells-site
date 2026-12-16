@@ -45,3 +45,4 @@ article{overflow-wrap:anywhere}article button{font-size:14px}
 #queue{max-height:520px;overflow:auto}#queue:has(.empty){background:#f5f9fb;border:1px dashed #aac2ce;padding:30px;text-align:center;border-radius:10px}
 #feedback:not(:empty){background:#12364a;color:white;position:fixed;bottom:18px;left:5%;padding:14px;border-radius:8px;max-width:90%}
 @media(max-width:850px){.panes{display:grid;grid-template-columns:100%}main,.wrap{padding:14px}section{padding:14px}.metric b{font-size:21px}nav button{font-size:14px}}
+#message{overflow-wrap:anywhere}

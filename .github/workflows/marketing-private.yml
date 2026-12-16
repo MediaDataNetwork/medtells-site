@@ -14,18 +14,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Check hosting authorization
-        env:
-          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test private workspace
+        working-directory: backend/marketing
+        run: npm ci --ignore-scripts --no-audit && node test.mjs
+      - name: Build isolated Worker
+        working-directory: backend/marketing
         run: |
-          if [ -z "$TOKEN" ]; then
-            echo "::warning::Cloudflare deployment token unavailable. No release."
-          else
-            echo "HOSTING_READY=yes" >> "$GITHUB_ENV"
-          fi
-      - name: Confirm dedicated database access
-        if: env.HOSTING_READY == 'yes'
+          npm install --no-save --ignore-scripts --no-audit wrangler@4.59.2
+          npx --no-install wrangler deploy --dry-run
+      - name: Deploy only the dedicated marketing Worker
+        working-directory: backend/marketing
         env:
-          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: |
-          curl --fail --silent --show-error -H "Authorization: Bearer $TOKEN" https://api.cloudflare.com/client/v4/accounts/6a686fbf2c90bc7f14864fe77f9e1ca1/d1/database/415f6e40-22d5-4bc7-b4c9-04fc45ee1bff | jq -e '.result.name=="medtells-marketing-db"'
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --no-install wrangler deploy

@@ -1,29 +1,19 @@
+import {origin,auth,executive} from './auth.mjs';
 // This entry point must run before every static asset and API request.
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'};
 const reply=(status,data={})=>Response.json(data,{status,headers});
-async function authorized(request,env){
-  const issuer=env.ACCESS_ISSUER;
-  if(!/^https:\/\/[a-z0-9-]+\.cloudflareaccess\.com$/.test(issuer)||!env.ACCESS_AUD||!env.EXECUTIVE_EMAILS||!env.DB)return false;
-  const token=request.headers.get('Cf-Access-Jwt-Assertion');
-  if(!token||token.length>16384)return false;
-  const parts=token.split('.');
-  if(parts.length!==3)return false;
-  const bytes=s=>Uint8Array.from(atob(s.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0));
-  const decode=s=>JSON.parse(new TextDecoder().decode(bytes(s)));
-  const h=decode(parts[0]),p=decode(parts[1]),now=Date.now()/1000;
-  if(h.alg!=='RS256'||typeof h.kid!=='string'||!h.kid||p.iss!==issuer||!Array.isArray(p.aud)||!p.aud.includes(env.ACCESS_AUD)||
-     !Number.isFinite(p.exp)||p.exp<=now||(p.nbf!==undefined&&(!Number.isFinite(p.nbf)||p.nbf>now))||
-     !p.sub||typeof p.email!=='string'||!p.email.trim()||!env.EXECUTIVE_EMAILS.toLowerCase().split(',').map(x=>x.trim()).includes(p.email.toLowerCase()))return false;
-  const certs=await fetch(issuer+'/cdn-cgi/access/certs',{redirect:'error',cf:{cacheEverything:true,cacheTtl:300}});
-  if(!certs.ok)return false;
-  const jwk=(await certs.json()).keys.find(k=>k.kid===h.kid&&k.kty==='RSA');
-  if(!jwk)return false;
-  const key=await crypto.subtle.importKey('jwk',jwk,{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['verify']);
-  return crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,bytes(parts[2]),new TextEncoder().encode(parts[0]+'.'+parts[1]));
-}
 export default {async fetch(request,env){
-  if(!await authorized(request,env).catch(()=>false))return reply(403);
   const url=new URL(request.url);
+  if(url.origin!==origin||!env.DB)return reply(403);
+  if(url.pathname.startsWith('/auth/'))return auth(request,env,url.pathname);
+  const publicAsset=['/signin.js','/planner.css'].includes(url.pathname);
+  const user=!publicAsset&&await executive(request,env.DB);
+  if(!user&&!publicAsset){
+    if(request.method!=='GET'||url.pathname!=='/')return reply(403);
+    const res=await env.ASSETS.fetch(new Request(origin+'/signin.html'));
+    if(!res.ok||!res.headers.get('content-type')?.includes('text/html'))return reply(503);
+    return new Response(await res.text(),{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'"}});
+  }
   if(url.pathname==='/api/planner'){
     if(request.method==='GET'){
       const row=await env.DB.prepare('SELECT revision,body FROM planner WHERE id=1').first();
@@ -49,11 +39,12 @@ export default {async fetch(request,env){
     for(const [k,p] of Object.entries(body.performance)){
       if(!/^[0-4]$/.test(k)||!p||!['visits','leads','sales','revenue'].every(f=>Number.isFinite(p[f])&&p[f]>=0&&(f==='revenue'||Number.isInteger(p[f]))))return reply(400);
     }
-    const result=await env.DB.prepare('UPDATE planner SET body=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=1 AND revision=?').bind(JSON.stringify(body),Number(version)).run();
+    const [result]=await env.DB.batch([env.DB.prepare('UPDATE planner SET body=?,revision=revision+1,updated_at=CURRENT_TIMESTAMP WHERE id=1 AND revision=?').bind(JSON.stringify(body),Number(version)),
+      env.DB.prepare("INSERT INTO marketing_events(fingerprint,action) SELECT ?,'save' WHERE changes()=1").bind(user.fingerprint)]);
     return result.meta.changes===1?reply(200,{revision:Number(version)+1}):reply(409);
   }
-  if(request.method!=='GET'||!['/','/planner.css','/planner.js'].includes(url.pathname))return reply(404);
-  const asset=await env.ASSETS.fetch(request);
+  if(request.method!=='GET'||!['/','/planner.css','/planner.js','/signin.js'].includes(url.pathname))return reply(404);
+  const asset=await env.ASSETS.fetch(url.pathname==='/'?new Request(origin+'/index.html'):request);
   if(!asset.ok)return reply(404);
   const out=new Headers(asset.headers);
   for(const [k,v] of Object.entries(headers))out.set(k,v);
@@ -61,5 +52,6 @@ export default {async fetch(request,env){
   out.delete('Content-Length');out.delete('ETag');out.delete('Content-Encoding');
   const html=await asset.text();
   if(!html.includes('<body>'))return reply(503);
-  return new Response(html.replace('<body>','<body data-storage="d1">'),{headers:out});
+  out.set('Content-Security-Policy',"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
+  return new Response(html.replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>').replace('<body>','<body data-storage="d1">'),{headers:out});
 }};

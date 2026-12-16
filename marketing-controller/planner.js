@@ -142,6 +142,8 @@ $('restore').onchange=async e=>{
   }catch{alert('Invalid backup or file larger than 1 MB. Nothing changed.')}
 };
 async function init(){
+  if(shared)window.addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+  if(shared) $("logout").onclick=async()=>{try{const r=await fetch("/auth/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});if(!r.ok)throw Error();location.replace("/")}catch{alert("Sign-out failed. Retry before leaving this device.")}};
   const main=document.querySelector('main');main.inert=true;
   try{
     if(shared){
