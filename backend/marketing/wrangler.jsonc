@@ -30,5 +30,10 @@
       }
     }
   ],
-  "account_id": "6a686fbf2c90bc7f14864fe77f9e1ca1"
+  "account_id": "6a686fbf2c90bc7f14864fe77f9e1ca1",
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
+  }
 }

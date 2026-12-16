@@ -1,8 +1,9 @@
+import {manage,dispatch} from './dispatch.mjs';
 import {origin,auth,executive} from './auth.mjs';
 // This entry point must run before every static asset and API request.
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'};
 const reply=(status,data={})=>Response.json(data,{status,headers});
-export default {async fetch(request,env){
+export default {async scheduled(event,env){await dispatch(env)},async fetch(request,env){
   const url=new URL(request.url);
   if(url.origin!==origin||!env.DB)return reply(403);
   if(url.pathname.startsWith('/auth/'))return auth(request,env,url.pathname);
@@ -14,6 +15,7 @@ export default {async fetch(request,env){
     if(!res.ok||!res.headers.get('content-type')?.includes('text/html'))return reply(503);
     return new Response(await res.text(),{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'"}});
   }
+  if(url.pathname==='/api/deliveries')return manage(request,env,user);
   if(url.pathname==='/api/planner'){
     if(request.method==='GET'){
       const row=await env.DB.prepare('SELECT revision,body FROM planner WHERE id=1').first();
@@ -43,7 +45,7 @@ export default {async fetch(request,env){
       env.DB.prepare("INSERT INTO marketing_events(fingerprint,action) SELECT ?,'save' WHERE changes()=1").bind(user.fingerprint)]);
     return result.meta.changes===1?reply(200,{revision:Number(version)+1}):reply(409);
   }
-  if(request.method!=='GET'||!['/','/planner.css','/planner.js','/signin.js'].includes(url.pathname))return reply(404);
+  if(request.method!=='GET'||!['/','/planner.css','/planner.js','/signin.js','/publishing.js'].includes(url.pathname))return reply(404);
   const asset=await env.ASSETS.fetch(url.pathname==='/'?new Request(origin+'/index.html'):request);
   if(!asset.ok)return reply(404);
   const out=new Headers(asset.headers);
@@ -53,5 +55,5 @@ export default {async fetch(request,env){
   const html=await asset.text();
   if(!html.includes('<body>'))return reply(503);
   out.set('Content-Security-Policy',"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
-  return new Response(html.replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>').replace('<body>','<body data-storage="d1">'),{headers:out});
+  return new Response(html.replace('</head>','<script defer src="/publishing.js"></script></head>').replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>').replace('<body>','<body data-storage="d1">'),{headers:out});
 }};

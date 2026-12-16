@@ -1,0 +1,91 @@
+(()=>{
+  if(!shared)return;
+  const section=document.createElement('section');
+  section.id='outbox';
+  document.querySelector('.panes').after(section);
+  const hint=document.querySelector('#queue').previousElementSibling;
+  hint.textContent='Monday, Wednesday and Friday • Pacific time. Save and approve, then review delivery. Edits cancel queued posts. Sending cannot be recalled.';
+  let data=null,requestNumber=0;
+  const dateText=due=>new Date(due*1000).toLocaleString('en-US',{timeZone:'America/Los_Angeles',weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  const read=async (body)=>{
+    const r=await fetch('/api/deliveries',{cache:'no-store',redirect:'error',...body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}});
+    if(!r.ok)throw Error();
+    return r.json();
+  };
+  const update=async payload=>{
+    try{await read(payload);notify('Delivery queue updated.')}
+    catch{alert('Could not confirm this change. Refresh the queue before trying again. Check your sign-in, saved campaign, destination and time.')}
+    await refreshDelivery();
+  };
+  window.refreshDelivery=async()=>{
+    const n=++requestNumber;
+    let value=null;
+    try{value=await read()}catch{}
+    if(n!==requestNumber)return;
+    data=value;render();
+  };
+  window.showDelivery=()=>{
+    section.replaceChildren();
+    const top=el('div','',section);top.className='bar';
+    el('h2','Delivery queue • '+businesses[brand][0],top);
+    button('Refresh queue',top,()=>refreshDelivery()).className='secondary';
+    if(!data){el('p','Delivery information unavailable. Refresh the queue or sign in again.',section);return}
+    const targets=data.targets[brand];
+    el('p',data.enabled?'Only confirmed posts to configured accounts can be sent.':'Automatic delivery is off. An administrator must configure accounts and enable delivery. TikTok stays manual.',section);
+    const accounts=el('div','',section);accounts.className='grid';
+    for(const [name,target] of Object.entries(targets)){
+      const item=el('div','',accounts);item.className='metric';
+      el('strong',name,item);el('div',target?.id||'Not connected',item);
+    }
+    el('p','Check Review items on the network before attempting a new post. Accepted means uploaded to YouTube, with processing and visibility still to verify.',section);
+    const list=data.rows.filter(j=>j.brand===brand);
+    if(!list.length)el('small','No scheduled deliveries for this business.',section);
+    for(const j of list){
+      const row=el('article','',section);
+      el('strong',j.title+' • '+j.state,row);
+      el('p',j.channel+' · '+j.target+' · '+dateText(j.due),row);
+      if(j.receipt)el('p','Network receipt '+j.receipt,row);
+      if(j.media)el('p',j.media,row);
+      if(['Scheduled','Manual'].includes(j.state))button('Cancel delivery',row,()=>{if(confirm('Cancel this queued delivery?'))update({action:'cancel',id:j.id})}).className='secondary';
+      if(j.state==='Manual'){
+        const c=db.campaigns.find(x=>x.id===j.campaign);
+        el('p','Publish in TikTok yourself, then mark this item complete.',row);
+        if(c)button('Copy caption',row,async()=>{try{await navigator.clipboard.writeText(c.content);notify('Caption copied.')}catch{alert('Copy the caption from the saved campaign.')}});
+        button('Mark manually posted',row,()=>{if(confirm('Have you posted this in TikTok?'))update({action:'complete',id:j.id})});
+      }
+    }
+  };
+  window.offerDelivery=(n,c)=>{
+    if(!data)return;
+    const target=data.targets[brand][c.channel],manual=c.channel==='TikTok';
+    if(!target||(!manual&&!data.enabled)){
+      el('p',!Object.hasOwn(data.targets[brand],c.channel)?'Manual export only.':!target?'Account not connected.':'Automatic delivery is off.',n);
+      return;
+    }
+    if(data.rows.some(j=>j.campaign===c.id&&!['Cancelled','Expired','Blocked'].includes(j.state))){
+      el('p','See delivery queue below.',n);return;
+    }
+    const panel=el('details','',n);
+    el('summary',manual?'Review manual reminder':'Review delivery',panel);
+    const form=el('form','',panel);
+    el('p',businesses[brand][0]+' • '+c.channel+' • '+target.id,form);
+    const clock=el('input','',el('label','Pacific time • 5-minute increments',form));
+    clock.type='time';clock.step='300';clock.required=true;clock.value='08:00';
+    let media;
+    if(target.mediaHost){
+      el('p','Use an immutable public '+(c.channel==='YouTube'?'MP4':'JPEG')+' up to 24 MiB on '+target.mediaHost+'. The filename must end in the SHA-256 digest before the extension.',form);
+      media=el('input','',el('label','Media URL',form));media.type='url';media.required=true;
+    }
+    el('p','Choose a Monday, Wednesday or Friday within 90 days, at least one minute ahead. The scheduler checks every five minutes.',form);
+    const approve=el('button',manual?'Schedule manual reminder':'Authorize public post',form);
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const asset=media?.value.trim()||'';
+      const details=[businesses[c.brand][0],c.channel,target.id,c.date+' '+clock.value+' Pacific',c.title,c.content,asset].filter(Boolean).join('\n\n');
+      if(!confirm((manual?'Add a manual reminder?':'Authorize this public post?')+'\n\n'+details))return;
+      approve.disabled=true;
+      await update({id:c.id,action:'authorize',confirm:true,revision,target:target.id,time:clock.value,media:asset});
+    };
+  };
+  refreshDelivery();
+})();

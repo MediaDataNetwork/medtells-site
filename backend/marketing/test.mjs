@@ -67,3 +67,4 @@ assert.equal(db.prepare("SELECT COUNT(*) n FROM marketing_events WHERE action='s
 assert.equal(db.prepare("SELECT COUNT(*) n FROM marketing_sessions").get().n,0);
 assert.equal((await call('/auth/login/finish',{})).status,403);
 console.log('Access boundary and audit tests passed');
+await import('./publishing.test.mjs');

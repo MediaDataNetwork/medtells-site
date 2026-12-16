@@ -35,7 +35,7 @@ async function save(next,message,reset=false){
     }else localStorage.setItem(key,data);
     db=next;
     if(reset)clearEditor();
-    render();notify(message);
+    render();notify(message);if(shared)window.refreshDelivery?.();
   }catch{
     alert('Save failed. Check your inputs and storage. If another session made changes, copy your draft before reloading.');
   }finally{document.querySelector('main').inert=false}
@@ -48,11 +48,12 @@ function button(label,parent,action){
 }
 function clearEditor(){
   editing=null;$('form').reset();$('editor').textContent='Campaign creator';
-  const day=new Date();
+  const day=shared?new Date(new Date().toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'})+'T12:00'):new Date();
   while(![1,3,5].includes(day.getDay()))day.setDate(day.getDate()+1);
   $('date').value=[day.getFullYear(),day.getMonth()+1,day.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
 }
 function render(){
+  if(shared)window.showDelivery?.();
   $('brands').replaceChildren();
   businesses.forEach(([name],i)=>{
     const b=button(name,$('brands'),()=>{
@@ -86,6 +87,7 @@ function render(){
       const status=c.status==='Draft'?'Approved':'Draft';
       save({...db,campaigns:db.campaigns.map(x=>x.id===c.id?{...x,status}:x)},status+' • No messages sent');
     });
+    if(shared&&c.status==='Approved')window.offerDelivery?.(n,c);
     button('Delete',n,()=>{
       if(confirm('Delete this campaign?'))save({...db,campaigns:db.campaigns.filter(x=>x.id!==c.id)},'Campaign deleted',editing===c.id);
     }).className='secondary';
@@ -151,11 +153,11 @@ async function init(){
       if(!res.ok)throw Error();
       const state=await res.json();db=validate(state.data);revision=state.revision;
       $('mode').textContent='Executive workspace • Shared storage';
-      $('notice').textContent='Shared campaign planning. No automatic publishing. Do not enter patient information, passwords or contact lists.';
+      $('notice').textContent='Approval alone never sends a post. Use Review delivery to authorize a specific destination and time. Do not enter patient information, passwords or contact lists.';
     }else{
       const raw=localStorage.getItem(key);if(raw)db=validate(JSON.parse(raw));
     }
-    clearEditor();render();main.inert=false;
+    clearEditor();render();main.inert=false;if(shared)window.refreshDelivery?.();
   }catch{main.textContent='Workspace unavailable. Check your sign-in or browser storage and reload. No data has been replaced.'}
 }
 init();

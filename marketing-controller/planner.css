@@ -46,3 +46,10 @@ article{overflow-wrap:anywhere}article button{font-size:14px}
 #feedback:not(:empty){background:#12364a;color:white;position:fixed;bottom:18px;left:5%;padding:14px;border-radius:8px;max-width:90%}
 @media(max-width:850px){.panes{display:grid;grid-template-columns:100%}main,.wrap{padding:14px}section{padding:14px}.metric b{font-size:21px}nav button{font-size:14px}}
 #message{overflow-wrap:anywhere}
+#outbox .bar{align-items:center;flex-wrap:wrap;margin-bottom:8px}
+#outbox .metric{font-size:14px}
+#outbox .metric strong{display:block;margin-bottom:6px}
+#outbox article{padding:14px 0}
+#queue summary{cursor:pointer;font-weight:650;color:#075f65;margin:12px 0}
+#queue details{background:#f1f7f8;padding:0 12px;border-radius:8px}
+#queue form{padding-bottom:14px}

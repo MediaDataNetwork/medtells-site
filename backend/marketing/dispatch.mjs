@@ -1,0 +1,70 @@
+import {channels,account,valid,deliver} from './networks.mjs';
+import {origin} from './auth.mjs';
+const response=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'no-store'}});
+const invalid=()=>response({error:'Check your saved campaign, channel, approved account, time and media, then refresh the queue.'},409);
+const pacific=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+export function slots(date,time){
+  if(!/^\d{4}-\d\d-\d\d$/.test(date)||![1,3,5].includes(new Date(date+'T12:00Z').getUTCDay())||!/^([01]\d|2[0-3]):[0-5][05]$/.test(time))return null;
+  for(const offset of ['-08:00','-07:00']){
+    const ts=Date.parse(date+'T'+time+offset);
+    const p=Object.fromEntries(pacific.formatToParts(ts).map(x=>[x.type,x.value]));
+    if(date===p.year+'-'+p.month+'-'+p.day&&time===p.hour+':'+p.minute)return ts/1000;
+  }
+  return null;
+}
+export async function manage(req,env,user){
+  const db=env.DB;
+  if(req.method==='GET'){
+    const targets=Array.from({length:5},(_,i)=>Object.fromEntries(channels.map(ch=>{
+      const a=account(env,i,ch);
+      return [ch,a?{id:a.id,mediaHost:['Instagram','YouTube'].includes(ch)?a.mediaHost:null}:null];
+    })));
+    const rows=await db.prepare("SELECT id,campaign,brand,channel,target,due,media,state,receipt,json_extract(snapshot,'$.title') title FROM deliveries ORDER BY state IN ('Scheduled','Manual','Sending','Review') DESC,due DESC LIMIT 500").all();
+    return response({targets,rows:rows.results,enabled:env.DELIVERY_ENABLED==='yes'});
+  }
+  if(req.method!=='POST'||req.headers.get('Origin')!==origin||req.headers.get('Content-Type')!=='application/json')return response({},403);
+  const len=Number(req.headers.get('Content-Length'));
+  if(!len||len>20000)return invalid();
+  const b=await req.json().catch(()=>null);
+  if(!b||typeof b.id!=='string'||!b.id||b.id.length>180)return invalid();
+  if(['cancel','complete'].includes(b.action)){
+    const cond=b.action==='cancel'?"state IN ('Scheduled','Manual')":"state='Manual'";
+    const r=await db.prepare("UPDATE deliveries SET state=?,updated=unixepoch() WHERE id=? AND "+cond).bind(b.action==='cancel'?'Cancelled':'Completed',b.id).run();
+    return r.meta.changes===1?response({ok:true}):invalid();
+  }
+  if(b.action!=='authorize'||b.confirm!==true||typeof b.time!=='string')return invalid();
+  const current=await db.prepare('SELECT revision,body FROM planner WHERE id=1').first();
+  if(current.revision!==b.revision)return invalid();
+  const c=JSON.parse(current.body).campaigns.find(x=>x.id===b.id);
+  if(!c)return invalid();
+  const a=account(env,c.brand,c.channel),due=slots(c.date,b.time);
+  if(!valid(c,a,b.media)||a.id!==b.target||(!a.manual&&env.DELIVERY_ENABLED!=='yes')||!due||due<Date.now()/1000+60||due>Date.now()/1000+90*86400)return invalid();
+  const id=crypto.randomUUID();
+  const inserted=await db.prepare(`INSERT OR IGNORE INTO deliveries(id,campaign,brand,channel,target,snapshot,media,due,owner,state)
+    SELECT ?,?,?,?,?,?,?,?,?, 'Scheduled' FROM planner WHERE id=1 AND revision=? AND EXISTS(SELECT 1 FROM marketing_keys WHERE fingerprint=? AND role='executive')`)
+    .bind(id,c.id,c.brand,c.channel,a.id,JSON.stringify(c),b.media,due,user.fingerprint,b.revision,user.fingerprint).run();
+  return inserted.meta.changes===1?response({id},201):invalid();
+}
+export async function dispatch(env){
+  const db=env.DB;
+  await db.batch([
+   db.prepare("UPDATE deliveries SET state='Review',updated=unixepoch() WHERE state='Sending' AND updated<unixepoch()-900"),
+   db.prepare("UPDATE deliveries SET state='Expired',updated=unixepoch() WHERE state='Scheduled' AND due<unixepoch()-1800"),
+   db.prepare("UPDATE deliveries SET state='Manual',updated=unixepoch() WHERE state='Scheduled' AND due<=unixepoch() AND channel='TikTok'")
+  ]);
+  const due=await db.prepare("SELECT * FROM deliveries WHERE state='Scheduled' AND channel!='TikTok' AND due<=unixepoch() ORDER BY due LIMIT 10").all();
+  for(const j of due.results){
+    const a=account(env,j.brand,j.channel),c=JSON.parse(j.snapshot);
+    if(env.DELIVERY_ENABLED!=='yes'||!a||a.id!==j.target||!valid(c,a,j.media)){
+      await db.prepare("UPDATE deliveries SET state='Blocked',updated=unixepoch() WHERE id=? AND state='Scheduled'").bind(j.id).run();continue;
+    }
+    const claimed=await db.prepare(`UPDATE deliveries SET state='Sending',updated=unixepoch()
+      WHERE id=? AND state='Scheduled' AND due BETWEEN unixepoch()-1800 AND unixepoch()
+      AND EXISTS(SELECT 1 FROM marketing_keys WHERE fingerprint=owner AND role='executive')
+      AND EXISTS(SELECT 1 FROM planner,json_each(planner.body,'$.campaigns') c WHERE planner.id=1 AND c.value=deliveries.snapshot)`).bind(j.id).run();
+    if(claimed.meta.changes!==1)continue;
+    let outcome;
+    try{outcome=await deliver(c,a,j.media)}catch{outcome={state:'Review',receipt:null}}
+    await db.prepare("UPDATE deliveries SET state=?,receipt=?,updated=unixepoch() WHERE id=? AND state='Sending'").bind(outcome.state,outcome.receipt,j.id).run();
+  }
+}
