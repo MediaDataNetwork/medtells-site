@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/marketing-private.yml','backend/marketing/**']
+    paths: ['.github/workflows/marketing-private.yml','backend/marketing/**','marketing-controller/**']
 permissions:
   contents: read
 concurrency: marketing-workspace-deploy
@@ -25,8 +25,3 @@ jobs:
         run: |
           npm install --no-save --ignore-scripts --no-audit wrangler@4.59.2
           npx --no-install wrangler deploy --dry-run
-      - name: Deploy only the dedicated marketing Worker
-        working-directory: backend/marketing
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx --no-install wrangler deploy
