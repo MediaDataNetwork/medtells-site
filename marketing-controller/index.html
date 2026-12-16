@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEDTells Marketing Orchestrator</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<link rel="stylesheet" href="./planner.css">
+<script defer src="./planner.js">
+</script>
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="bar">
+<a href="/master-admin/">← Master Controller</a>
+<a href="/marketing-center/">MEDTells campaign studio ↗</a>
+</div>
+<h1>MEDTells Marketing Orchestrator</h1>
+<p id="mode">Local planning • Five business workspaces</p>
+</div>
+</header>
+<main>
+<aside id="notice">Public planning tool. Drafts and totals stay in this browser. Approval is a local label only. No sending or publishing. Use sample data only. Keep patient information, passwords and confidential records out.</aside>
+<nav aria-label="Business" id="brands">
+</nav>
+<section>
+<h2 id="brandTitle">
+</h2>
+<p id="goal">
+</p>
+<div class="grid" id="metrics">
+</div>
+</section>
+<div class="panes">
+<section>
+<h2 id="editor">Campaign creator</h2>
+<form id="form">
+<div class="grid">
+<label>Campaign title<input id="title" maxlength="160" required>
+</label>
+<label>Channel<select id="channel">
+<option>Facebook</option>
+<option>Instagram</option>
+<option>TikTok</option>
+<option>LinkedIn</option>
+<option>YouTube</option>
+<option>Email</option>
+<option>X</option>
+</select>
+</label>
+<label>Planned date<input type="date" id="date" required>
+</label>
+</div>
+<label>Campaign content<textarea id="content" maxlength="12000" required>
+</textarea>
+</label>
+<button type="button" id="template">Use template</button>
+<button type="submit">Save draft</button>
+<button type="button" class="secondary" id="cancel">Clear</button>
+</form>
+</section>
+<section>
+<h2>Campaign calendar & approval queue</h2>
+<p>
+<small>Monday / Wednesday / Friday is the recommended cadence. Dates are planning dates, not automatic publishing jobs.</small>
+</p>
+<div aria-live="polite" id="queue">
+</div>
+</section>
+</div>
+<section>
+<h2>Manual performance tracking</h2>
+<form id="performance">
+<div class="grid">
+<label>Website visits<input id="visits" type="number" min="0" required>
+</label>
+<label>Leads<input id="leads" type="number" min="0" required>
+</label>
+<label>Sales<input id="sales" type="number" min="0" required>
+</label>
+<label>Revenue ($)<input id="revenue" type="number" min="0" step="0.01" required>
+</label>
+</div>
+<button>Save totals</button>
+</form>
+</section>
+<section>
+<h2>Data management</h2>
+<button id="export">Export all data (JSON)</button>
+<button id="approved">Export approved campaigns (CSV)</button>
+<label>Restore JSON backup<input id="restore" type="file" accept="application/json">
+</label>
+<p>
+<small>To move drafts from the original Worker, export JSON there and restore it here. Restore replaces all five workspaces. Exports include all five businesses. Keep backups secure.</small>
+</p>
+</section>
+</main>
+<div id="feedback" role="status">
+</div>
+</body>
+</html>
