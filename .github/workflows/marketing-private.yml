@@ -1,0 +1,31 @@
+name: MEDTells private marketing workspace
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/marketing-private.yml','backend/marketing/**']
+permissions:
+  contents: read
+concurrency: marketing-workspace-deploy
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check hosting authorization
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::warning::Cloudflare deployment token unavailable. No release."
+          else
+            echo "HOSTING_READY=yes" >> "$GITHUB_ENV"
+          fi
+      - name: Confirm dedicated database access
+        if: env.HOSTING_READY == 'yes'
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          curl --fail --silent --show-error -H "Authorization: Bearer $TOKEN" https://api.cloudflare.com/client/v4/accounts/6a686fbf2c90bc7f14864fe77f9e1ca1/d1/database/415f6e40-22d5-4bc7-b4c9-04fc45ee1bff | jq -e '.result.name=="medtells-marketing-db"'
