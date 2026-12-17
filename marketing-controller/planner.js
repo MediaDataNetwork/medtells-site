@@ -240,19 +240,35 @@ const themes=[
   ['Answer questions','Is this a fit for you?','What should you compare before deciding?','Still weighing your options?'],
   ['Invite a decision','What would make this worth trying?','Here’s the offer in one place.','Ready for the next step?']
 ];
-function draftSeries(p,start,channels){
+const autismPlan=[
+ ['Who owns the first call?', 'A referral arrives just before closing. Can the morning team see who promised to call the family and when?'],
+ ['What happens after an autism referral?', 'Watch the 30-second Autism 360 overview. Follow the steps from intake to visit preparation and follow-up. Which handoff would your clinic like to see in detail?'],
+ ['Try a five-minute intake check', 'Give two staff members the same fictional referral. Ask each to identify the next task, its owner and its due date. Do their answers match?'],
+ ['When a form is missing', 'A family has already completed part of intake. How would your team tell them exactly what remains without asking them to start over? Bring that scenario to a MEDTells walkthrough.'],
+ ['Before the first visit', 'Imagine receiving one clear message with where to go, what to bring and whom to call. What would your clinic include for families preparing for a first visit?'],
+ ['After the visit', 'A follow-up is due in two weeks. Who checks whether it happened? Ask us to walk through that question using a fictional clinic visit.'],
+ ['Where does the referral go next?', 'Draw the route from your front desk to the intake coordinator. Mark every place someone has to enter the same information twice. Start your demo there.'],
+ ['When the coordinator is away', 'A caregiver calls for an update while the usual contact is out. What does the covering teammate need to know to give a clear answer?'],
+ ['What would you measure?', 'Pick one measure for a small pilot. For example, count how many open referrals have a named owner and a follow-up date at the end of each week.'],
+ ['Bring one handoff to a demo', 'Choose a fictional example of a delayed callback or incomplete intake. We’ll use it to discuss how Autism 360 could fit your clinic’s routine.'],
+ ['Who should join the walkthrough?', 'Invite the person who takes the first call and the person who schedules the visit. Ask each to bring one question about the handoff.'],
+ ['Plan a clinic walkthrough', 'Would your team start with referral intake, visit preparation or follow-up? Tell MEDTells which step to focus on when you request an Autism 360 demo.']
+];
+const isAutism=p=>p.brand===0&&/autism\s*360\b/i.test(p.name);
+function draftSeries(p,start,channels,clinic=false){
   const d=new Date(start+'T12:00Z');
   if(!Number.isFinite(+d)||d.getUTCDay()!==1||d.toISOString().slice(0,10)!==start||start<nextMonday())throw Error('Choose a future Monday.');
   return Array.from({length:12},(_,i)=>{
     const day=i%3,week=Math.floor(i/3),channel=channels[day];
     const date=new Date(+d+(week*7+day*2)*86400000).toISOString().slice(0,10);
-    const hook=themes[week][day+1];
+    const custom=clinic&&isAutism(p);
+    const [hook,body]=custom?autismPlan[i]:[themes[week][day+1],p.benefit];
     const opening=channel==='Email'?'Subject: '+p.name+' • '+hook:
       channel==='TikTok'||channel==='YouTube'?'Video script • '+hook:
       channel==='LinkedIn'&&p.audience?p.audience+' — '+hook:hook;
-    const content=[opening,p.name,p.benefit,p.price,p.action+' → '+p.url].filter(Boolean).join('\n\n');
+    const content=[opening,p.name,body,p.price,p.action+' → '+p.url,custom?'Please leave patient details out of replies and messages.':''].filter(Boolean).join('\n\n');
     return {id:crypto.randomUUID(),brand:p.brand,productId:p.id,status:'Draft',channel,date,
-      suggestedTime:day===1?'12:00':'10:00',title:p.name+' • '+themes[week][0],content};
+      suggestedTime:day===1?'12:00':'10:00',title:p.name+' • '+(custom?hook:themes[week][0]),content};
   });
 }
 function planProduct(p,row){
@@ -260,6 +276,12 @@ function planProduct(p,row){
   el('summary','Plan four weeks • 12 drafts',panel);
   el('p','Choose a future Monday and one channel per day. Times are Pacific suggestions. Review holidays, media and copy before approval. No deliveries will be scheduled.',panel);
   const form=el('form','',panel);
+  let clinic;
+  if(isAutism(p)){
+    clinic=el('input','',el('label','Use Autism 360 clinic outreach copy',form));
+    clinic.type='checkbox';clinic.checked=true;
+    el('p','Week 1 Wednesday needs the 30-second Reel. Attach it separately before sharing. Uncheck for standard product copy.',form);
+  }
   const start=el('input','',el('label','First Monday',form));
   start.type='date';start.required=true;start.value=start.min=nextMonday();start.step='7';
   const grid=el('div','',form);grid.className='grid';
@@ -275,7 +297,7 @@ function planProduct(p,row){
   form.onsubmit=e=>{
     e.preventDefault();preview.replaceChildren();
     let series;
-    try{series=draftSeries(p,start.value,picks.map(n=>n.value))}
+    try{series=draftSeries(p,start.value,picks.map(n=>n.value),clinic?.checked)}
     catch(err){el('p',err.message,preview);return}
     let overlap=false;
     for(const c of series){
@@ -293,6 +315,13 @@ function renderProducts(){
   const items=(db.products||[]).filter(p=>p.brand===brand);
   heading.textContent=businesses[brand][0]+' products & services ('+items.length+')';
   list.replaceChildren();
+  if(brand===0&&!items.some(isAutism)){
+    button('Set up Autism 360 clinic outreach',list,()=>openProduct({
+      name:'MEDTells Autism 360',audience:'Autism clinic leaders',
+      benefit:'Explore referral intake, visit preparation and follow-up in a clinic walkthrough.',
+      action:'Request a clinic demo',url:'https://medtells.com/'
+    }));
+  }
   for(const p of items){
     const row=el('article','',list);
     el('strong',[p.name,p.price].filter(Boolean).join(' · '),row);
