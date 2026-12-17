@@ -24,7 +24,9 @@
     if(n!==requestNumber)return;
     data=value;render();
   };
+  let releaseVideo=()=>{};
   window.showDelivery=()=>{
+    releaseVideo();
     section.replaceChildren();
     const top=el('div','',section);top.className='bar';
     el('h2','Delivery queue • '+businesses[brand][0],top);
@@ -44,7 +46,46 @@
       el('p',!data?'Checking Facebook authorization…':data.targets[0].Facebook?
         'Page credentials configured. Review the destination before authorizing any post.':
         'Page saved. Automatic posting requires a matching MEDTells Page authorization.',card);
-      el('small','Facebook delivery supports text only. Review video separately in Meta Business Suite.',card);
+      const review=el('details','',card);
+      el('summary','Review Autism 360 Reel • 30 seconds',review);
+      el('p','Choose MEDTells_Autism360_Test.mp4 from your device. Playback stays in this browser. No upload or Facebook login is required.',review);
+      const picker=el('input','',el('label','Choose saved Reel',review));
+      picker.type='file';picker.accept='video/mp4';
+      const status=el('p','',review);status.setAttribute('role','status');
+      const player=el('video','',review);
+      player.width=260;player.controls=true;player.playsInline=true;player.hidden=true;
+      let url=null;
+      releaseVideo=()=>{
+        if(url){
+          player.pause();player.removeAttribute('src');player.load();
+          URL.revokeObjectURL(url);url=null;
+        }
+        player.hidden=true;
+      };
+      player.onerror=()=>{if(url)status.textContent='This video could not play. Choose the original MP4.'};
+      picker.onchange=async()=>{
+        releaseVideo();
+        const file=picker.files[0];status.textContent='';
+        if(!file)return;
+        if(file.size!==891537){status.textContent='Choose the original 30-second Autism 360 MP4.';return}
+        try{
+          const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
+          if(!review.isConnected||picker.files[0]!==file)return;
+          if(Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')!=='fa3cfd6e05abbdcaa0edf8100250f1c1291d2310a9b9e4b344fa93a57df7a9a7'){
+            status.textContent='File differs from the original Reel. Check the download.';return;
+          }
+          url=URL.createObjectURL(file);player.src=url;player.hidden=false;
+          status.textContent='Original video verified. Press Play to review.';
+        }catch{status.textContent='Unable to check this file. Open the downloaded MP4 directly.'}
+      };
+      const caption=el('textarea','',el('label','Facebook Reel caption',review));
+      caption.readOnly=true;caption.rows=7;
+      caption.value='A family calls about an autism referral. Who follows up, and when?\\n\\nWalk through intake, visit preparation and follow-up with MEDTells Autism 360. Request a clinic demo at https://medtells.com/ or email team@medtells.com.\\n\\nPlease keep patient details out of comments and email.\\n\\n#Autism360 #CareCoordination #MEDTells';
+      button('Copy Reel caption',review,async()=>{
+        try{await navigator.clipboard.writeText(caption.value);notify('Caption copied.')}
+        catch{caption.select();notify('Copy the selected caption.')}
+      });
+      el('p','To find the existing draft in Meta Business Suite, choose Content → Drafts. Facebook delivery from this planner supports text only.',card);
       button('Draft Autism 360 Facebook post',card,()=>{
         if(brand!==0||(($('title').value||$('content').value)&&!confirm('Replace the campaign editor contents?')))return;
         clearEditor();

@@ -54,6 +54,6 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
   out.delete('Content-Length');out.delete('ETag');out.delete('Content-Encoding');
   const html=await asset.text();
   if(!html.includes('<body>'))return reply(503);
-  out.set('Content-Security-Policy',"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
-  return new Response(html.replace('</head>','<script defer src="/publishing.js"></script></head>').replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>').replace('<body>','<body data-storage="d1">'),{headers:out});
+  out.set('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
+  return new Response(html.replace("default-src 'self'; object-src", "default-src 'self'; media-src 'self' blob:; object-src").replace('</head>','<script defer src="/publishing.js"></script></head>').replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>').replace('<body>','<body data-storage="d1">'),{headers:out});
 }};
