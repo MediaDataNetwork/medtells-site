@@ -80,7 +80,7 @@ function render(){
   for(const c of cs.sort((a,b)=>a.date.localeCompare(b.date))){
     const n=el('article','',$('queue'));
     el('strong',c.title,n);
-    el('p',new Date(c.date+'T12:00').toLocaleDateString('en-US',{dateStyle:'full'})+' · '+c.channel+' · '+c.status,n);
+    el('p',new Date(c.date+'T12:00').toLocaleDateString('en-US',{dateStyle:'full'})+' · '+c.channel+' · '+c.status+(c.suggestedTime?' · Suggested '+c.suggestedTime+' PT':''),n);
     el('p',c.content,n);
     button('Edit',n,()=>{
       if(($('title').value||$('content').value)&&!confirm('Discard unsaved campaign edits?'))return;
@@ -99,7 +99,7 @@ function render(){
 }
 $('form').onsubmit=e=>{
   e.preventDefault();
-  const c={id:editing||crypto.randomUUID(),brand,status:'Draft'};
+  const c={...db.campaigns.find(x=>x.id===editing),id:editing||crypto.randomUUID(),brand,status:'Draft'};
   fields.forEach(k=>c[k]=$(k).value.trim());
   if(!c.title||!c.content)return notify('Enter a campaign title and content.');
   save({...db,campaigns:[...db.campaigns.filter(x=>x.id!==c.id),c]},'Draft saved',true);
@@ -133,8 +133,8 @@ function csv(v){
   return '"'+v.replaceAll('"','""')+'"';
 }
 $('approved').onclick=()=>{
-  const rows=db.campaigns.filter(c=>c.status==='Approved').map(c=>[businesses[c.brand][0],c.title,c.channel,c.date,c.content]);
-  download('approved-campaigns.csv',[['Business','Title','Channel','Date','Content'],...rows].map(r=>r.map(csv).join(',')).join('\r\n'),'text/csv');
+  const rows=db.campaigns.filter(c=>c.status==='Approved').map(c=>[businesses[c.brand][0],c.title,c.channel,c.date,c.suggestedTime||'',c.content]);
+  download('approved-campaigns.csv',[['Business','Title','Channel','Date','Suggested time PT','Content'],...rows].map(r=>r.map(csv).join(',')).join('\r\n'),'text/csv');
 };
 $('restore').onchange=async e=>{
   const file=e.target.files[0];if(!file)return;
@@ -195,7 +195,7 @@ function closeProduct(){
 function openProduct(p){
   if(!productForm.hidden&&!confirm('Discard unsaved product changes?'))return;
   productId=p?.id;
-  subtitle.textContent=(p?'Edit product for ':'Add product for ')+businesses[brand][0];
+  subtitle.textContent=(p?.id?'Edit product for ':'Add product for ')+businesses[brand][0];
   for(const [k,input] of Object.entries(inputs)){
     input.setCustomValidity('');
     input.value=p?.[k]??({url:businesses[brand][2],action:'Learn more'}[k]||'');
@@ -203,7 +203,7 @@ function openProduct(p){
   add.hidden=true;productForm.hidden=false;inputs.name.focus();
 }
 function validProduct(p){
-  if(!p||typeof p.id!=='string'||!p.id.trim()||!Number.isInteger(p.brand)||!businesses[p.brand])return false;
+  if(!p||!['Active','Inactive','Archived'].includes(p.state??'Active')||typeof p.id!=='string'||!p.id.trim()||!Number.isInteger(p.brand)||!businesses[p.brand])return false;
   for(const [k,input] of Object.entries(inputs)){
     if(typeof p[k]!=='string'||p[k].length>input.maxLength||(input.required&&!p[k].trim()))return false;
   }
@@ -214,7 +214,7 @@ function validProduct(p){
 }
 productForm.onsubmit=async e=>{
   e.preventDefault();
-  const p={brand,id:productId||crypto.randomUUID()};
+  const p={brand,state:db.products?.find(x=>x.id===productId)?.state||'Active',id:productId||crypto.randomUUID()};
   for(const [k,input] of Object.entries(inputs)){
     p[k]=input.value.trim();
     if(input.required&&!p[k]){input.setCustomValidity('Enter a value.');input.reportValidity();return}
@@ -229,6 +229,66 @@ productForm.onsubmit=async e=>{
   await save(next,'Product saved');
   if(db===next)closeProduct();
 };
+function nextMonday(now=new Date()){
+  const d=new Date(now.toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'})+'T12:00Z');
+  d.setUTCDate(d.getUTCDate()+7-(d.getUTCDay()+6)%7);
+  return d.toISOString().slice(0,10);
+}
+const themes=[
+  ['Identify the problem','What would you like to simplify?','Where does your current process slow down?','Which task would you change first?'],
+  ['Show the product','What does getting started look like?','Here’s what you get.','Ready to take a closer look?'],
+  ['Answer questions','Is this a fit for you?','What should you compare before deciding?','Still weighing your options?'],
+  ['Invite a decision','What would make this worth trying?','Here’s the offer in one place.','Ready for the next step?']
+];
+function draftSeries(p,start,channels){
+  const d=new Date(start+'T12:00Z');
+  if(!Number.isFinite(+d)||d.getUTCDay()!==1||d.toISOString().slice(0,10)!==start||start<nextMonday())throw Error('Choose a future Monday.');
+  return Array.from({length:12},(_,i)=>{
+    const day=i%3,week=Math.floor(i/3),channel=channels[day];
+    const date=new Date(+d+(week*7+day*2)*86400000).toISOString().slice(0,10);
+    const hook=themes[week][day+1];
+    const opening=channel==='Email'?'Subject: '+p.name+' • '+hook:
+      channel==='TikTok'||channel==='YouTube'?'Video script • '+hook:
+      channel==='LinkedIn'&&p.audience?p.audience+' — '+hook:hook;
+    const content=[opening,p.name,p.benefit,p.price,p.action+' → '+p.url].filter(Boolean).join('\n\n');
+    return {id:crypto.randomUUID(),brand:p.brand,productId:p.id,status:'Draft',channel,date,
+      suggestedTime:day===1?'12:00':'10:00',title:p.name+' • '+themes[week][0],content};
+  });
+}
+function planProduct(p,row){
+  const panel=el('details','',row);
+  el('summary','Plan four weeks • 12 drafts',panel);
+  el('p','Choose a future Monday and one channel per day. Times are Pacific suggestions. Review holidays, media and copy before approval. No deliveries will be scheduled.',panel);
+  const form=el('form','',panel);
+  const start=el('input','',el('label','First Monday',form));
+  start.type='date';start.required=true;start.value=start.min=nextMonday();start.step='7';
+  const grid=el('div','',form);grid.className='grid';
+  const picks=['Monday • 10 am','Wednesday • noon','Friday • 10 am'].map((label,i)=>{
+    const select=el('select','',el('label',label,grid));
+    for(const name of ['LinkedIn','Facebook','Instagram','TikTok','Email','YouTube'])el('option',name,select);
+    select.value=[p.brand===0||p.brand===4?'LinkedIn':'Facebook','Instagram','Email'][i];
+    return select;
+  });
+  el('button','Preview calendar',form).type='submit';
+  const preview=el('div','',panel);
+  form.oninput=()=>preview.replaceChildren();
+  form.onsubmit=e=>{
+    e.preventDefault();preview.replaceChildren();
+    let series;
+    try{series=draftSeries(p,start.value,picks.map(n=>n.value))}
+    catch(err){el('p',err.message,preview);return}
+    let overlap=false;
+    for(const c of series){
+      const duplicate=db.campaigns.some(x=>x.brand===p.brand&&x.productId===p.id&&x.date===c.date&&x.channel===c.channel);
+      overlap ||= duplicate;
+      const item=el('details','',preview);
+      el('summary',[c.date,c.suggestedTime+' PT',c.channel,c.title,duplicate?'Already planned':'',/-(12-25|01-01)$/.test(c.date)?'Holiday • review date':''].filter(Boolean).join(' · '),item);
+      el('p',c.content,item);
+    }
+    if(overlap)return el('p','Choose a different start or channel to avoid duplicate drafts.',preview);
+    button('Save 12 drafts',preview,()=>save({...db,campaigns:[...db.campaigns,...series]},'12 drafts saved. No deliveries scheduled.'));
+  };
+}
 function renderProducts(){
   const items=(db.products||[]).filter(p=>p.brand===brand);
   heading.textContent=businesses[brand][0]+' products & services ('+items.length+')';
@@ -239,6 +299,21 @@ function renderProducts(){
     if(p.audience)el('p','Audience • '+p.audience,row);
     el('p',p.benefit,row);
     el('p',p.action+' • '+p.url,row);
+    button('Duplicate',row,()=>{
+      openProduct({...p,id:undefined,name:(p.name.slice(0,112)+' copy')});
+    }).className='secondary';
+    const status=p.state||'Active';
+    el('small',status,row);
+    for(const state of ['Active','Inactive','Archived']){
+      if(status===state)continue;
+      button(({Active:'Activate',Inactive:'Deactivate',Archived:'Archive'})[state],row,()=>{
+        if(state!=='Active'&&!confirm('Existing campaigns and deliveries will remain unchanged. Continue?'))return;
+        save({...db,products:db.products.map(x=>x.id===p.id?{...x,state}:x)},'Product updated');
+      }).className='secondary';
+    }
+    button('Edit product',row,()=>openProduct(p)).className='secondary';
+    if(status!=='Active')continue;
+    planProduct(p,row);
     button('Start campaign',row,()=>{
       if(($('title').value||$('content').value)&&!confirm('Replace the editor contents with a new campaign?'))return;
       const channel=$('channel').value;
@@ -248,7 +323,6 @@ function renderProducts(){
       $('editor').scrollIntoView();$('content').focus();
       notify('Review the channel, date and copy, then save your draft.');
     });
-    button('Edit product',row,()=>openProduct(p)).className='secondary';
     button('Remove',row,async()=>{
       if(!confirm('Remove '+p.name+'? Existing campaigns and scheduled posts will remain unchanged.'))return;
       const next={...db,products:db.products.filter(x=>x.id!==p.id)};
