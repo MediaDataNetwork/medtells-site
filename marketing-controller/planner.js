@@ -21,6 +21,7 @@ function validate(d){
   for(const [k,p] of Object.entries(d.performance)){
     if(!validBrand(+k)||String(+k)!==k||!totals.every(f=>Number.isFinite(p[f])&&p[f]>=0&&(f==='revenue'||Number.isInteger(p[f]))))throw Error();
   }
+  if(d.products!==undefined&&(!Array.isArray(d.products)||d.products.some(p=>!validProduct(p))||new Set(d.products.map(p=>p.id)).size!==d.products.length))throw Error();
   return d;
 }
 async function save(next,message,reset=false){
@@ -28,6 +29,7 @@ async function save(next,message,reset=false){
   try{
     validate(next);
     const data=JSON.stringify(next);
+    if(new Blob([data]).size>1000000)throw Error();
     if(shared){
       const res=await fetch('/api/planner',{method:'PUT',headers:{'Content-Type':'application/json','If-Match':String(revision)},body:data,redirect:'error'});
       if(!res.ok)throw Error();
@@ -53,13 +55,15 @@ function clearEditor(){
   $('date').value=[day.getFullYear(),day.getMonth()+1,day.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
 }
 function render(){
+  renderProducts();
   if(shared)window.showDelivery?.();
   $('brands').replaceChildren();
   businesses.forEach(([name],i)=>{
     const b=button(name,$('brands'),()=>{
       if(i===brand)return;
       if(($('content').value||$('title').value)&&!confirm('Discard unsaved campaign edits?'))return;
-      brand=i;clearEditor();render();
+      if(!productForm.hidden&&!confirm('Discard unsaved product changes?'))return;
+      closeProduct();brand=i;clearEditor();render();
     });
     b.setAttribute('aria-pressed',String(brand===i));
     if(brand===i)b.className='active';
@@ -138,8 +142,8 @@ $('restore').onchange=async e=>{
   try{
     if(file.size>1000000)throw Error();
     const d=validate(JSON.parse(await file.text()));
-    if(confirm('Replace all five workspaces with this backup? Existing drafts and totals will be replaced. Imported campaigns return to Draft.')){
-      d.campaigns.forEach(c=>c.status='Draft');await save(d,'Backup restored',true);
+    if(confirm('Replace all five workspaces with this backup? Existing products, drafts and totals will be replaced. Imported campaigns return to Draft.')){
+      d.campaigns.forEach(c=>c.status='Draft');await save(d,'Backup restored',true);if(db===d)closeProduct();
     }
   }catch{alert('Invalid backup or file larger than 1 MB. Nothing changed.')}
 };
@@ -160,4 +164,98 @@ async function init(){
     clearEditor();render();main.inert=false;if(shared)window.refreshDelivery?.();
   }catch{main.textContent='Workspace unavailable. Check your sign-in or browser storage and reload. No data has been replaced.'}
 }
+const catalog=el('section','',document.querySelector('main'));
+document.querySelector('.panes').before(catalog);
+const heading=el('h2','',catalog);
+el('small','Use public sales copy only. Each campaign gets a separate copy of the offer.',catalog);
+const add=button('+ Add product',el('div','',catalog),()=>openProduct());
+const productForm=el('form','',catalog), inputs={};
+const subtitle=el('h3','',productForm);
+const grid=el('div','',productForm);
+grid.className='grid';
+let productId;
+for(const [key,label,max] of [
+  ['name','Product or service name',120],['audience','Target audience (optional)',150],
+  ['price','Price or offer (optional)',80],['action','Call to action',80],
+  ['url','Landing page (https://)',1000],['benefit','What does the customer get?',1500]
+]){
+  const parent=el('label',label,['url','benefit'].includes(key)?productForm:grid);
+  const input=inputs[key]=el(key==='benefit'?'textarea':'input','',parent);
+  input.maxLength=max;
+  input.required=!['price','audience'].includes(key);
+  if(key==='url')input.type='url';
+  input.oninput=()=>input.setCustomValidity('');
+}
+el('button','Save product',productForm).type='submit';
+button('Cancel',productForm,closeProduct).className='secondary';
+const list=el('div','',catalog);
+function closeProduct(){
+  productId=null;add.hidden=false;productForm.hidden=true;
+}
+function openProduct(p){
+  if(!productForm.hidden&&!confirm('Discard unsaved product changes?'))return;
+  productId=p?.id;
+  subtitle.textContent=(p?'Edit product for ':'Add product for ')+businesses[brand][0];
+  for(const [k,input] of Object.entries(inputs)){
+    input.setCustomValidity('');
+    input.value=p?.[k]??({url:businesses[brand][2],action:'Learn more'}[k]||'');
+  }
+  add.hidden=true;productForm.hidden=false;inputs.name.focus();
+}
+function validProduct(p){
+  if(!p||typeof p.id!=='string'||!p.id.trim()||!Number.isInteger(p.brand)||!businesses[p.brand])return false;
+  for(const [k,input] of Object.entries(inputs)){
+    if(typeof p[k]!=='string'||p[k].length>input.maxLength||(input.required&&!p[k].trim()))return false;
+  }
+  try{
+    const url=new URL(p.url);
+    return /^https:\/\//i.test(p.url)&&!url.username&&!url.password;
+  }catch{return false}
+}
+productForm.onsubmit=async e=>{
+  e.preventDefault();
+  const p={brand,id:productId||crypto.randomUUID()};
+  for(const [k,input] of Object.entries(inputs)){
+    p[k]=input.value.trim();
+    if(input.required&&!p[k]){input.setCustomValidity('Enter a value.');input.reportValidity();return}
+  }
+  if(!validProduct(p)){
+    inputs.url.setCustomValidity('Use a public HTTPS address without login details.');
+    inputs.url.reportValidity();return;
+  }
+  const products=db.products||[];
+  if(products.some(x=>x.id!==p.id&&x.brand===brand&&x.name.toLowerCase()===p.name.toLowerCase()))return notify('This product already exists. Edit it or use another name.');
+  const next={...db,products:productId?products.map(x=>x.id===p.id?p:x):[...products,p]};
+  await save(next,'Product saved');
+  if(db===next)closeProduct();
+};
+function renderProducts(){
+  const items=(db.products||[]).filter(p=>p.brand===brand);
+  heading.textContent=businesses[brand][0]+' products & services ('+items.length+')';
+  list.replaceChildren();
+  for(const p of items){
+    const row=el('article','',list);
+    el('strong',[p.name,p.price].filter(Boolean).join(' · '),row);
+    if(p.audience)el('p','Audience • '+p.audience,row);
+    el('p',p.benefit,row);
+    el('p',p.action+' • '+p.url,row);
+    button('Start campaign',row,()=>{
+      if(($('title').value||$('content').value)&&!confirm('Replace the editor contents with a new campaign?'))return;
+      const channel=$('channel').value;
+      clearEditor();$('channel').value=channel;
+      $('title').value=p.name;
+      $('content').value=[(channel==='Email'?'Subject: ':'')+p.name,p.benefit,p.price,p.action+' → '+p.url].filter(Boolean).join('\n\n');
+      $('editor').scrollIntoView();$('content').focus();
+      notify('Review the channel, date and copy, then save your draft.');
+    });
+    button('Edit product',row,()=>openProduct(p)).className='secondary';
+    button('Remove',row,async()=>{
+      if(!confirm('Remove '+p.name+'? Existing campaigns and scheduled posts will remain unchanged.'))return;
+      const next={...db,products:db.products.filter(x=>x.id!==p.id)};
+      await save(next,'Product removed');
+      if(db===next&&productId===p.id)closeProduct();
+    }).className='secondary';
+  }
+}
+closeProduct();
 init();
