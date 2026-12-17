@@ -70,7 +70,7 @@
     const form=el('form','',panel);
     el('p',businesses[brand][0]+' • '+c.channel+' • '+target.id,form);
     const clock=el('input','',el('label','Pacific time • 5-minute increments',form));
-    clock.type='time';clock.step='300';clock.required=true;clock.value='08:00';
+    clock.type='time';clock.step='300';clock.required=true;clock.value=c.suggestedTime||'08:00';
     let media;
     if(target.mediaHost){
       el('p','Use an immutable public '+(c.channel==='YouTube'?'MP4':'JPEG')+' up to 24 MiB on '+target.mediaHost+'. The filename must end in the SHA-256 digest before the extension.',form);
