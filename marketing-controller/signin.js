@@ -28,3 +28,36 @@ async function start(action){
   }
 }
 document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>start(b.dataset.action));
+
+const byId=id=>document.getElementById(id);
+byId('passwordAccess').onclick=()=>{
+  const panel=byId('passwordPanel');
+  panel.hidden=!panel.hidden;
+  byId('passwordAccess').setAttribute('aria-expanded',String(!panel.hidden));
+  if(!panel.hidden)byId('accessPassword').focus();
+  else {byId('issuedPassword').type='password';byId('reveal').textContent='Show password'}
+};
+byId('requestPassword').onclick=async e=>{
+  const button=e.currentTarget;
+  button.disabled=true;
+  try{
+    const result=await post('password/request');
+    byId('issuedPassword').value=result.password;
+    byId('requestId').textContent=result.fingerprint;
+    byId('issued').hidden=false;
+    button.hidden=true;
+    message.textContent='Password issued. Owner approval pending.';
+  }catch{button.disabled=false;message.textContent='Could not issue a password. Wait a minute and try again.'}
+};
+byId('reveal').onclick=e=>{
+  const field=byId('issuedPassword');
+  field.type=field.type==='password'?'text':'password';
+  e.currentTarget.textContent=field.type==='password'?'Show password':'Hide password';
+};
+byId('passwordLogin').onsubmit=async e=>{
+  e.preventDefault();
+  try{
+    await post('password/login',{password:byId('accessPassword').value.trim()});
+    location.replace('/');
+  }catch{message.textContent='Sign-in failed. Check the password and owner approval, then try again in a minute.'}
+};

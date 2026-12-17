@@ -21,6 +21,32 @@ export async function auth(req,env,path){
     await db.prepare('DELETE FROM marketing_sessions WHERE digest=?').bind(await digest(req,'session')).run();
     return json({},200,cookie('session','',0));
   }
+  // Only server-issued 256-bit random passwords. Never accept a user-selected registration secret.
+  if(path==='/auth/password/request'||path==='/auth/password/login'){
+    if(!env.LIMIT||!(await env.LIMIT.limit({key:'password:'+ (req.headers.get('CF-Connecting-IP')||'unknown')})).success)return json({},429);
+    if(Number(req.headers.get('Content-Length')||Infinity)>256)return deny();
+    try{
+      const enroll=path.endsWith('/request');
+      const password=enroll?random():(await req.json()).password;
+      if(typeof password!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(password))return deny();
+      const id='pw:'+await hash('marketing-password-v1:'+password);
+      if(enroll){
+        const fingerprint=(await hash('request:'+id)).slice(0,32);
+        await db.batch([
+          db.prepare("DELETE FROM marketing_keys WHERE role='pending' AND created<unixepoch()-86400"),
+          db.prepare("INSERT INTO marketing_keys(id,public_key,counter,fingerprint,created) VALUES(?,'password-v1',0,?,unixepoch())").bind(id,fingerprint)
+        ]);
+        return json({password,fingerprint});
+      }
+      const key=await db.prepare("SELECT fingerprint FROM marketing_keys WHERE id=? AND public_key='password-v1' AND role='executive'").bind(id).first();
+      if(!key)return deny();
+      const token=random();
+      await db.batch([db.prepare('DELETE FROM marketing_sessions WHERE expires<=unixepoch()'),
+        db.prepare('INSERT INTO marketing_sessions VALUES(?,?,unixepoch()+3600)').bind(await hash(token),id),
+        db.prepare("INSERT INTO marketing_events(fingerprint,action) VALUES(?,'password-login')").bind(key.fingerprint)]);
+      return json({},200,cookie('session',token,3600));
+    }catch{return deny()}
+  }
   const match=/^\/auth\/(register|login)\/(begin|finish)$/.exec(path);
   if(!match)return deny();
   const [,purpose,stage]=match;
@@ -50,7 +76,7 @@ export async function auth(req,env,path){
       return json({fingerprint});
     }
     const key=await db.prepare("SELECT * FROM marketing_keys WHERE id=? AND role='executive'").bind(response.id).first();
-    if(!key)return deny();
+    if(!key||key.id.startsWith("pw:"))return deny();
     const result=await verifyAuthenticationResponse({...opts,credential:{id:key.id,publicKey:Buffer.from(key.public_key,'base64url'),counter:key.counter}});
     if(!result.verified)return deny();
     const ok=await db.prepare("UPDATE marketing_keys SET counter=? WHERE id=? AND role='executive' AND counter=?").bind(result.authenticationInfo.newCounter,key.id,key.counter).run();

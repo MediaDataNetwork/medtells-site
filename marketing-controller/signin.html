@@ -1,6 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Executive sign-in | MEDTells</title><link rel="stylesheet" href="/planner.css"><script defer src="/signin.js"></script></head>
 <body><header><div class="wrap"><h1>MEDTells Marketing Orchestrator</h1><p>Executive sign-in</p></div></header>
-<main><section><h2>Open the shared workspace</h2><p>Use your approved passkey to review campaigns and totals across all five businesses.</p>
+<main><section><h2>Open the shared workspace</h2><p>Use your approved passkey or access password to review campaigns and totals across all five businesses.</p>
 <button data-action="login">Sign in with a passkey</button>
+<button id="passwordAccess" aria-expanded="false" aria-controls="passwordPanel">Password access</button>
+<section id="passwordPanel" hidden>
+<h3>Sign in with an access password</h3>
+<form id="passwordLogin" method="post">
+<label>Approved access password<input id="accessPassword" type="password" autocomplete="current-password" required maxlength="43"></label>
+<button>Sign in with password</button></form>
+<p>First time? Request a unique password for this workspace. The owner must approve your request before you can sign in.</p>
+<button type="button" id="requestPassword" class="secondary">Request an access password</button>
+<div id="issued" hidden><p>Save this password in your password manager now. It cannot be recovered after leaving this page. Never share it.</p>
+<label>Your new password<input type="password" id="issuedPassword" readonly autocomplete="off"></label>
+<button type="button" id="reveal">Show password</button>
+<p>Share only this public request ID with the owner for approval within 24 hours.</p><code id="requestId"></code></div>
+</section>
 <details><summary>First time on this device?</summary><p>Register a passkey and request approval. Registration alone grants no access. Your device handles the PIN or biometric check.</p><button class="secondary" data-action="register">Request executive access</button></details>
 <p id="message" role="status"></p></section><a href="https://medtells.com/master-admin/">Return to Master Controller</a></main></body></html>
