@@ -6,6 +6,8 @@ export function account(env,brand,channel){
   try{
     const a=JSON.parse(env['SOCIAL_'+brand+'_'+channel.toUpperCase()]);
     if(typeof a.id!=='string'||!a.id||typeof a.token!=='string'||!a.token)return null;
+    // Meta Business Suite Page ID, distinct from the public profile URL.
+    if(channel==='Facebook' && (brand===0)!==(a.id==='1533072333220260'))return null;
     if(channel==='LinkedIn'?!/^urn:li:(organization|person):[\w-]+$/.test(a.id):
       channel==='YouTube'?!/^UC[\w-]{22}$/.test(a.id):!/^\d+$/.test(a.id))return null;
     if(['Instagram','YouTube'].includes(channel)&&!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(a.mediaHost||''))return null;
