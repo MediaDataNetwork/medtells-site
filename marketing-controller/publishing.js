@@ -29,6 +29,31 @@
     const top=el('div','',section);top.className='bar';
     el('h2','Delivery queue • '+businesses[brand][0],top);
     button('Refresh queue',top,()=>refreshDelivery()).className='secondary';
+    if(brand===0){
+      const card=el('article','',section);
+      el('strong','MEDTells, Inc. • Facebook',card);
+      const links=el('p','',card);
+      for(const [label,url] of [
+        ['View Facebook Page','https://www.facebook.com/profile.php?id=61597352296810'],
+        ['Open Meta Business Suite','https://business.facebook.com/latest/home?page_id=1533072333220260&asset_id=1533072333220260']
+      ]){
+        const link=el('a',label,links);
+        link.href=url;link.target='_blank';link.rel='noopener noreferrer';
+        el('span','  ',links);
+      }
+      el('p',!data?'Checking Facebook authorization…':data.targets[0].Facebook?
+        'Page credentials configured. Review the destination before authorizing any post.':
+        'Page saved. Automatic posting requires a matching MEDTells Page authorization.',card);
+      el('small','Facebook delivery supports text only. Review video separately in Meta Business Suite.',card);
+      button('Draft Autism 360 Facebook post',card,()=>{
+        if(brand!==0||(($('title').value||$('content').value)&&!confirm('Replace the campaign editor contents?')))return;
+        clearEditor();
+        $('channel').value='Facebook';
+        $('title').value='Autism 360 • Clinic walkthrough';
+        $('content').value='When a family calls about an autism referral, who takes the next step? Explore how MEDTells Autism 360 can help your clinic organize intake and follow-up. Request a walkthrough at https://medtells.com/ or email team@medtells.com. Please leave patient details out of comments and email.';
+        $('editor').scrollIntoView();$('content').focus();
+      });
+    }
     if(!data){el('p','Delivery information unavailable. Refresh the queue or sign in again.',section);return}
     const targets=data.targets[brand];
     el('p',data.enabled?'Only confirmed posts to configured accounts can be sent.':'Automatic delivery is off. An administrator must configure accounts and enable delivery. TikTok stays manual.',section);
