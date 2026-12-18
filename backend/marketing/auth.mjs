@@ -12,7 +12,7 @@ async function digest(req,name){
 const json=(body,status=200,c='')=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...(c?{'Set-Cookie':c}:{})}});
 export async function executive(req,db){
   const d=await digest(req,'session');
-  return d&&db.prepare("SELECT fingerprint FROM marketing_sessions s JOIN marketing_keys k ON k.id=s.key_id WHERE s.digest=? AND s.expires>unixepoch() AND k.role='executive'").bind(d).first();
+  return d&&db.prepare("SELECT fingerprint,s.key_id,CASE WHEN k.public_key='master-owner-v1' THEN 'master-owner-v1' ELSE 'direct' END AS kind FROM marketing_sessions s JOIN marketing_keys k ON k.id=s.key_id WHERE s.digest=? AND s.expires>unixepoch() AND k.role='executive'").bind(d).first();
 }
 export async function auth(req,env,path){
   const db=env.DB,deny=()=>json({error:'Not authorized'},403);
