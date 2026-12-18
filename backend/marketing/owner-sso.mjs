@@ -9,6 +9,21 @@ function redirect(url,value){
   h.append('Set-Cookie',value);
   return new Response(null,{status:303,headers:h});
 }
+async function confirmOwner(action,body,env){
+  if(!valid(env.MARKETING_OWNER_SUBJECT))return false;
+  try{
+    const r=await fetch(staff+'/marketing/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(5000)});
+    if(!r.ok)return false;
+    const claim=await r.json();
+    return claim.aud===site&&claim.role==='owner'&&claim.subject===env.MARKETING_OWNER_SUBJECT;
+  }catch{return false}
+}
+export async function ownerActive(req,env,user){
+  if(!user||user.kind!=='master-owner-v1')return !!user;
+  if(user.key_id!=='master:'+env.MARKETING_OWNER_SUBJECT)return false;
+  const session=(req.headers.get('Cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-mt_session='))?.split('=')[1];
+  return valid(session)&&confirmOwner('check',{binding:await hash('master-check:'+session)},env);
+}
 export async function ownerSSO(req,env){
   const u=new URL(req.url);
   const fail=()=>redirect(site+'/?access=separate',cookie('',0));
@@ -21,13 +36,12 @@ export async function ownerSSO(req,env){
   const verifier=(req.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-mt_bridge='))?.split('=')[1];
   if(u.pathname!=='/sso/finish'||!valid(code)||!valid(verifier))return fail();
   try{
-    const r=await fetch(staff+'/marketing/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,verifier}),redirect:'error',signal:AbortSignal.timeout(5000)});
-    if(!r.ok)return fail();
-    const claim=await r.json();
-    if(claim.aud!==site||claim.role!=='owner'||claim.subject!==env.MARKETING_OWNER_SUBJECT)return fail();
-    const id='master:'+claim.subject, fp=await hash(id),session=random();
+    const session=random(),binding=await hash('master-check:'+session);
+    if(!await confirmOwner('redeem',{code,verifier,binding},env))return fail();
+    const id='master:'+env.MARKETING_OWNER_SUBJECT, fp=await hash(id);
     const db=env.DB;
-    const [,created]=await db.batch([
+    const [,,created]=await db.batch([
+      db.prepare('DELETE FROM marketing_sessions WHERE expires<=unixepoch()'),
       db.prepare("INSERT OR IGNORE INTO marketing_keys(id,public_key,counter,fingerprint,role,created) VALUES(?,'master-owner-v1',0,?,'pending',unixepoch())").bind(id,fp),
       db.prepare("INSERT INTO marketing_sessions SELECT ?,id,unixepoch()+900 FROM marketing_keys WHERE id=? AND fingerprint=? AND public_key='master-owner-v1' AND role='executive'").bind(await hash(session),id,fp),
       db.prepare("INSERT INTO marketing_events(fingerprint,action) SELECT fingerprint,'master-login' FROM marketing_keys WHERE id=? AND fingerprint=? AND role='executive'").bind(id,fp)
