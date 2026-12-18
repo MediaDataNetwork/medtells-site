@@ -372,6 +372,16 @@ function renderProducts(){
       action:'Request a clinic demo',url:'https://medtells.com/'
     }));
   }
+  const starters=[null,
+    ['GIGANZO Senior 360','Older adults and families','Explore games and activities to enjoy on your own or with someone you love.','Explore Senior 360','https://senior.giganzo.com/'],
+    ['GreenBridge Mobile','Households comparing wireless plans','Compare wireless plans and explore the GREEN wrAPP tools for your family.','Compare plans','https://greenbridgemobile.com/'],
+    ['The Relationship Entrepreneur™','Entrepreneurs and business owners','Use the interactive digital book to plan follow-ups and strengthen business relationships.','Explore the book','https://stevencoryell.com/'],
+    ['Media Data Network Business Orchestrator','Small business owners','Choose a business task and explore how AI tools can support your team’s workflow.','Explore business solutions','https://mediadatanetwork.com/']
+  ];
+  if(brand!==0&&!items.length){
+    const [name,audience,benefit,action,url]=starters[brand];
+    button('Set up '+name,list,()=>openProduct({name,audience,benefit,action,url}));
+  }
   for(const p of items){
     const row=el('article','',list);
     el('strong',[p.name,p.price].filter(Boolean).join(' · '),row);

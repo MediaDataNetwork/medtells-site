@@ -13,12 +13,12 @@ async function confirmOwner(action,body,env,report=()=>{}){
   if(!valid(env.MARKETING_OWNER_SUBJECT))return false;
   try{
     // Owner redemption and live session checks must reach the production staff Worker.
-    const r=await env.MASTER_AUTH.fetch(staff+'/marketing/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(5000)});
-    if(!r.ok){report(r.status===403?'expired':'service');return false;}
+    const r=await env.MASTER_AUTH.fetch(staff+'/marketing/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'manual'});
+    if(r.status!==200){report(r.status===403?'expired':'service-'+r.status);return false;}
     const claim=await r.json();
     report('account');
     return claim.aud===site&&claim.role==='owner'&&claim.subject===env.MARKETING_OWNER_SUBJECT;
-  }catch{report('service');return false}
+  }catch(err){report(err instanceof TypeError?'transport':'service');return false}
 }
 export async function ownerActive(req,env,user){
   if(!user||user.kind!=='master-owner-v1')return !!user;

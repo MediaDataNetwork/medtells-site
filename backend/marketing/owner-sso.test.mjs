@@ -22,7 +22,7 @@ globalThis.fetch=async()=>{throw Error('Public network must not be used for owne
 env.MASTER_AUTH={};
 env.MASTER_AUTH.fetch=async(url,o)=>{
  assert.equal(new URL(url).origin,'https://medtells-api-preview8c73.scoryell.workers.dev');
- assert.equal(o.redirect,'error');
+ assert.equal(o.redirect,'manual');
  assert(!o.body.includes(sid));
  return staff(new Request(url,{...o,headers:{...o.headers,'Content-Length':String(o.body.length)}}));
 };
@@ -69,6 +69,8 @@ try{
    staffDB.exec("UPDATE master_password_accounts SET role='owner',must_change=0,active=1");
  }
  const real=env.MASTER_AUTH.fetch;
+ env.MASTER_AUTH.fetch=async()=>new Response(null,{status:302,headers:{Location:site}});
+ assert(!await ownerActive(authReq,env,user));
  env.MASTER_AUTH.fetch=async()=>{throw Error('offline')};
  assert(!await ownerActive(authReq,env,user));
  assert(await ownerActive(authReq,env,{kind:'direct'}));

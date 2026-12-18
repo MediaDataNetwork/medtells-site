@@ -72,6 +72,6 @@ if(new URLSearchParams(location.search).get('access')==='separate'){
     ['account','This Master account does not match the configured Marketing owner.'],
     ['approval','Your Master session was verified. Marketing access still requires active executive enrollment.']
   ]);
-  const tip=notices.get(location.hash.slice(1));
+  const tip=notices.get(/^#(service-\d+|transport)$/.test(location.hash)?'service':location.hash.slice(1));
   if(tip)message.textContent=tip;
 }
