@@ -6,59 +6,15 @@
 
   const library=document.createElement('section');
   section.before(library);
-  let libraryGeneration=0, previewUrls=[];
-  const openLibrary=()=>new Promise((resolve,reject)=>{
-    const req=indexedDB.open('medtells-marketing-media-v1',1);
-    req.onupgradeneeded=()=>req.result.createObjectStore('media',{keyPath:'id'});
-    req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
-  });
-  const mediaOperation=async(mode,operation)=>{
-    const database=await openLibrary();
-    try{return await new Promise((resolve,reject)=>{
-      const tx=database.transaction('media',mode),req=operation(tx.objectStore('media'));
-      tx.oncomplete=()=>resolve(req.result);tx.onabort=tx.onerror=()=>reject(tx.error||req.error);
-    })}finally{database.close()}
-  };
-  const renderLibrary=async()=>{
-    const generation=++libraryGeneration, selectedBrand=brand;
-    previewUrls.forEach(u=>URL.revokeObjectURL(u));previewUrls=[];
+  const renderLibrary=()=>{
+    const selectedBrand=brand;
+    const driveFolders=['1YxyRWUdD4qJssUi24wIlJJO77ljV4KMq','14QFoo4P0VTph9V2gWHAxqLXjTPFPggbq','1Dkun9OCY0Ekw6_r54D2pPSrHiRxtrV3L','1S7sVokyq86Cv34wGVEog_zqDxnMGLlEE','1xFHJvlfwKg-SV8YVFoTdvb4DolvkIhgL'];
     library.replaceChildren();
     el('h2','Media library • '+businesses[selectedBrand][0],library);
-    const driveFolders=['1YxyRWUdD4qJssUi24wIlJJO77ljV4KMq','14QFoo4P0VTph9V2gWHAxqLXjTPFPggbq','1Dkun9OCY0Ekw6_r54D2pPSrHiRxtrV3L','1S7sVokyq86Cv34wGVEog_zqDxnMGLlEE','1xFHJvlfwKg-SV8YVFoTdvb4DolvkIhgL'];
-    el('p','Google Drive is the primary media library. Open your business folder to upload, preview or download originals using your Google account. No additional MEDTells file size limit applies in Drive. Do not add patient or confidential information.',library);
-    const drive=el('a','Open '+businesses[selectedBrand][0]+' Google Drive media',library);
-    drive.href='https://drive.google.com/drive/folders/'+driveFolders[selectedBrand];drive.target='_blank';drive.rel='noopener noreferrer';
-    const master=el('p','',library);
-    const all=el('a','Open all business media folders',master);
-    all.href='https://drive.google.com/drive/folders/1GIJJDjaeTqe6VSYQCh2u_EOQ_3XElfiD';all.target='_blank';all.rel='noopener noreferrer';
-    el('p','Optional local copies below remain on this device only and are subject to browser storage capacity. Drive files are not automatically attached to campaigns or published.',library);
-    const picker=el('input','',el('label','Add media from your device',library));
-    picker.type='file';picker.accept='image/jpeg,image/png,image/webp,video/mp4';picker.multiple=true;
-    const status=el('p','',library);status.setAttribute('role','status');
-    const items=el('div','',library);
-    picker.onchange=async()=>{
-      const files=Array.from(picker.files);picker.disabled=true;
-      let saved=0,failed=0;
-      for(const file of files){
-        if(!['image/jpeg','image/png','image/webp','video/mp4'].includes(file.type)||!file.size){failed++;continue}
-        try{await mediaOperation('readwrite',store=>store.put({id:crypto.randomUUID(),brand:selectedBrand,name:file.name,type:file.type,file,created:Date.now()}));saved++}catch{failed++}
-      }
-      if(generation===libraryGeneration){await renderLibrary();const current=library.querySelector('[role=status]');if(current)current.textContent=saved+' saved; '+failed+' rejected or failed. Check file format and available browser storage. Use Google Drive for large originals.'}
-    };
-    try{
-      const records=await mediaOperation('readonly',store=>store.getAll());
-      if(generation!==libraryGeneration)return;
-      for(const item of records.filter(x=>x.brand===selectedBrand).sort((a,b)=>b.created-a.created)){
-        const row=el('article','',items);
-        el('strong',item.name,row);el('p',(item.file.size/1048576).toFixed(2)+' MiB',row);
-        const url=URL.createObjectURL(item.file);previewUrls.push(url);
-        if(item.type==='video/mp4'){const video=el('video','',row);video.src=url;video.controls=true;video.preload='metadata';video.width=240}
-        else{const img=el('img','',row);img.src=url;img.alt=item.name;img.width=160;img.loading='lazy'}
-        const download=el('a','Download for manual posting',row);download.href=url;download.download=item.name;
-        button('Remove from this device',row,async()=>{if(!confirm('Remove this local media file?'))return;try{await mediaOperation('readwrite',store=>store.delete(item.id));if(generation===libraryGeneration)renderLibrary()}catch{notify('Media could not be removed.')}}).className='secondary';
-      }
-      if(!items.children.length)el('p','No media saved for this business on this device.',items);
-    }catch{if(generation===libraryGeneration)status.textContent='Local media storage unavailable in this browser.'}
+    el('p','All marketing media is managed in your Google Drive. Upload, preview and download files there using your Google account. No additional MEDTells file size limit applies in Drive.',library);
+    const drive=el('a','Download / Select Media from Google Drive',library);
+    drive.className='btn primary';drive.href='https://drive.google.com/drive/folders/'+driveFolders[selectedBrand];drive.target='_blank';drive.rel='noopener noreferrer';
+    el('p','Opens the selected business folder in Google Drive. Files are not automatically attached to campaigns. Existing local copies have not been deleted.',library);
   };
   const hint=document.querySelector('#queue').previousElementSibling;
   hint.textContent='Monday, Wednesday and Friday • Pacific time. Save and approve, then review delivery. Edits cancel queued posts. Sending cannot be recalled.';
