@@ -1,4 +1,4 @@
-import {ownerSSO} from './owner-sso.mjs';
+import {ownerSSO,ownerActive} from './owner-sso.mjs';
 import {manage,dispatch} from './dispatch.mjs';
 import {origin,auth,executive} from './auth.mjs';
 // This entry point must run before every static asset and API request.
@@ -10,12 +10,20 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
   if(['/sso/start','/sso/finish'].includes(url.pathname))return ownerSSO(request,env);
   if(url.pathname.startsWith('/auth/'))return auth(request,env,url.pathname);
   const publicAsset=['/signin.js','/planner.css'].includes(url.pathname);
-  const user=!publicAsset&&await executive(request,env.DB);
+  const identity=!publicAsset&&await executive(request,env.DB);
+  const user=await ownerActive(request,env,identity)?identity:null;
   if(!user&&!publicAsset){
     if(request.method!=='GET'||url.pathname!=='/')return reply(403);
     const res=await env.ASSETS.fetch(new Request(origin+'/signin.html'));
     if(!res.ok||!res.headers.get('content-type')?.includes('text/html'))return reply(503);
-    return new Response(await res.text(),{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'"}});
+    let login=await res.text();
+    if(!/^[a-f0-9]{64}$/.test(env.MARKETING_OWNER_SUBJECT||'')){
+      login=login.replace('<p><a href="/sso/start">Continue with an approved Master Controller session</a></p>','');
+    }
+    if(url.searchParams.get('access')==='separate'){
+      login=login.replace('<main>', '<main><p role="status">Master Controller access could not be verified. Use an approved marketing sign-in below or <a href="https://medtells-api-preview8c73.scoryell.workers.dev/master-admin/sign-in/">sign in to the Master Controller</a> and try again.</p>');
+    }
+    return new Response(login,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'"}});
   }
   if(url.pathname==='/api/deliveries')return manage(request,env,user);
   if(url.pathname==='/api/planner'){
@@ -59,3 +67,4 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
   out.set('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
   return new Response(html.replace("default-src 'self'; object-src", "default-src 'self'; media-src 'self' blob:; object-src").replace('</head>','<script defer src="/publishing.js"></script></head>').replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>').replace('<body>','<body data-storage="d1">'),{headers:out});
 }};
+
