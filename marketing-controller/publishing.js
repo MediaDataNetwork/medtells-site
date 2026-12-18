@@ -6,15 +6,13 @@
 
   const library=document.createElement('section');
   section.before(library);
+  const mediaDrive='https://drive.google.com/drive/folders/1GIJJDjaeTqe6VSYQCh2u_EOQ_3XElfiD';
   const renderLibrary=()=>{
-    const selectedBrand=brand;
-    const driveFolders=['1YxyRWUdD4qJssUi24wIlJJO77ljV4KMq','14QFoo4P0VTph9V2gWHAxqLXjTPFPggbq','1Dkun9OCY0Ekw6_r54D2pPSrHiRxtrV3L','1S7sVokyq86Cv34wGVEog_zqDxnMGLlEE','1xFHJvlfwKg-SV8YVFoTdvb4DolvkIhgL'];
     library.replaceChildren();
-    el('h2','Media library • '+businesses[selectedBrand][0],library);
-    el('p','All marketing media is managed in your Google Drive. Upload, preview and download files there using your Google account. No additional MEDTells file size limit applies in Drive.',library);
-    const drive=el('a','Download / Select Media from Google Drive',library);
-    drive.className='btn primary';drive.href='https://drive.google.com/drive/folders/'+driveFolders[selectedBrand];drive.target='_blank';drive.rel='noopener noreferrer';
-    el('p','Opens the selected business folder in Google Drive. Files are not automatically attached to campaigns. Existing local copies have not been deleted.',library);
+    el('h2','Marketing Orchestrator • Media Library',library);
+    const drive=el('a','Download / Select Media',library);
+    drive.className='btn primary';drive.href=mediaDrive;drive.target='_blank';drive.rel='noopener noreferrer';
+    el('p','All businesses, vendors, products and services use this one Google Drive library. Open it to upload, preview or download original media. No additional MEDTells size limit applies. Campaign attachment is not automatic.',library);
   };
   const hint=document.querySelector('#queue').previousElementSibling;
   hint.textContent='Monday, Wednesday and Friday • Pacific time. Save and approve, then review delivery. Edits cancel queued posts. Sending cannot be recalled.';
@@ -62,36 +60,8 @@
         'Page saved. Automatic posting requires a matching MEDTells Page authorization.',card);
       const review=el('details','',card);
       el('summary','Review Autism 360 Reel • 30 seconds',review);
-      el('p','Choose MEDTells_Autism360_Test.mp4 from your device. Playback stays in this browser. No upload or Facebook login is required.',review);
-      const picker=el('input','',el('label','Choose saved Reel',review));
-      picker.type='file';picker.accept='video/mp4';
-      const status=el('p','',review);status.setAttribute('role','status');
-      const player=el('video','',review);
-      player.width=260;player.controls=true;player.playsInline=true;player.hidden=true;
-      let url=null;
-      releaseVideo=()=>{
-        if(url){
-          player.pause();player.removeAttribute('src');player.load();
-          URL.revokeObjectURL(url);url=null;
-        }
-        player.hidden=true;
-      };
-      player.onerror=()=>{if(url)status.textContent='This video could not play. Choose the original MP4.'};
-      picker.onchange=async()=>{
-        releaseVideo();
-        const file=picker.files[0];status.textContent='';
-        if(!file)return;
-        if(file.size!==891537){status.textContent='Choose the original 30-second Autism 360 MP4.';return}
-        try{
-          const hash=await crypto.subtle.digest('SHA-256',await file.arrayBuffer());
-          if(!review.isConnected||picker.files[0]!==file)return;
-          if(Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('')!=='fa3cfd6e05abbdcaa0edf8100250f1c1291d2310a9b9e4b344fa93a57df7a9a7'){
-            status.textContent='File differs from the original Reel. Check the download.';return;
-          }
-          url=URL.createObjectURL(file);player.src=url;player.hidden=false;
-          status.textContent='Original video verified. Press Play to review.';
-        }catch{status.textContent='Unable to check this file. Open the downloaded MP4 directly.'}
-      };
+      const reelLink=el('a','Open Marketing Media Library to review Reel',review);
+      reelLink.href=mediaDrive;reelLink.target='_blank';reelLink.rel='noopener noreferrer';
       const caption=el('textarea','',el('label','Facebook Reel caption',review));
       caption.readOnly=true;caption.rows=7;
       caption.value='A family calls about an autism referral. Who follows up, and when?\\n\\nWalk through intake, visit preparation and follow-up with MEDTells Autism 360. Request a clinic demo at https://medtells.com/ or email team@medtells.com.\\n\\nPlease keep patient details out of comments and email.\\n\\n#Autism360 #CareCoordination #MEDTells';
