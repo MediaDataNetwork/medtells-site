@@ -1,3 +1,4 @@
+import {ownerSSO} from './owner-sso.mjs';
 import {manage,dispatch} from './dispatch.mjs';
 import {origin,auth,executive} from './auth.mjs';
 // This entry point must run before every static asset and API request.
@@ -6,6 +7,7 @@ const reply=(status,data={})=>Response.json(data,{status,headers});
 export default {async scheduled(event,env){await dispatch(env)},async fetch(request,env){
   const url=new URL(request.url);
   if(url.origin!==origin||!env.DB)return reply(403);
+  if(['/sso/start','/sso/finish'].includes(url.pathname))return ownerSSO(request,env);
   if(url.pathname.startsWith('/auth/'))return auth(request,env,url.pathname);
   const publicAsset=['/signin.js','/planner.css'].includes(url.pathname);
   const user=!publicAsset&&await executive(request,env.DB);
