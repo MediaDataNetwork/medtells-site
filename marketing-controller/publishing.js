@@ -14,6 +14,40 @@
     drive.className='btn primary';drive.href=mediaDrive;drive.target='_blank';drive.rel='noopener noreferrer';
     el('p','All businesses, vendors, products and services use this one Google Drive library. Open it to upload, preview or download original media. No additional MEDTells size limit applies. Campaign attachment is not automatic.',library);
   };
+  const scheduler=document.createElement('section');
+  section.before(scheduler);
+  const renderScheduler=()=>{
+    scheduler.replaceChildren();
+    el('h2','Campaign Scheduler • '+businesses[brand][0],scheduler);
+    el('p','Create a recurring Monday, Wednesday and Friday campaign. Review the saved drafts before authorizing delivery. Automatic delivery requires connected accounts.',scheduler);
+    const form=el('form','',scheduler);
+    const product=el('select','',el('label','Product or service',form));
+    product.add(new Option('Choose product',''));
+    for(const p of db.products||[])if(p.brand===brand&&(p.state||'Active')==='Active')product.add(new Option(p.name,p.id));
+    product.required=true;
+    const start=el('input','',el('label','First Monday',form));start.type='date';start.required=true;start.min=start.value=nextMonday();start.step='7';
+    const time=el('input','',el('label','Publishing time (Pacific)',form));time.type='time';time.required=true;time.step='300';time.value='08:00';
+    const weeks=el('select','',el('label','Duration',form));for(const n of [1,2,3,4])weeks.add(new Option(n+' week(s)',String(n)));weeks.value='4';
+    const picks=[];
+    for(const ch of Array.from($('channel').options,o=>o.value)){
+      const label=el('label',ch,form),input=el('input','',label);input.type='checkbox';input.checked=ch==='Facebook';picks.push([ch,input]);
+    }
+    const media=el('a','Open Google Drive Media Library',form);media.href=mediaDrive;media.target='_blank';media.rel='noopener noreferrer';
+    el('button','Create scheduled campaign drafts',form).type='submit';
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      const p=db.products?.find(x=>x.id===product.value&&x.brand===brand&&(x.state||'Active')==='Active');
+      const channels=picks.filter(([,input])=>input.checked).map(([ch])=>ch);
+      if(!p||!channels.length)return notify('Select a product and at least one channel.');
+      let drafts=[];
+      try{for(const ch of channels)drafts.push(...draftSeries(p,start.value,[ch,ch,ch]).slice(0,Number(weeks.value)*3).map(x=>({...x,suggestedTime:time.value})))}
+      catch(err){return notify(err.message)}
+      if(drafts.some(c=>db.campaigns.some(x=>x.brand===c.brand&&x.productId===c.productId&&x.channel===c.channel&&x.date===c.date)))return notify('A campaign already exists for one of these dates and channels.');
+      if(!confirm('Save '+drafts.length+' campaign drafts? No posts will be sent until approved and authorized.'))return;
+      queueFilters.reset();
+      await save({...db,campaigns:[...db.campaigns,...drafts]},'Campaign calendar saved. Approve and review delivery.');
+    };
+  };
   const hint=document.querySelector('#queue').previousElementSibling;
   hint.textContent='Monday, Wednesday and Friday • Pacific time. Save and approve, then review delivery. Edits cancel queued posts. Sending cannot be recalled.';
   let data=null,requestNumber=0;
@@ -39,6 +73,7 @@
   window.showDelivery=()=>{
     releaseVideo();
     renderLibrary();
+    renderScheduler();
     section.replaceChildren();
     const top=el('div','',section);top.className='bar';
     el('h2','Delivery queue • '+businesses[brand][0],top);
