@@ -34,7 +34,7 @@ async function start(){
  const url=loc(await staff(new Request(new URL(href,loc(r)))));
  return new Request(url,{headers:{cookie:r.headers.get('set-cookie').split(';')[0]}});
 }
-const deny=async req=>assert.equal(loc(await ownerSSO(req,env)),site+'/?access=separate');
+const deny=async req=>assert.equal(loc(await ownerSSO(req,env)).split('#')[0],site+'/?access=separate');
 try{
  for(const i of [null,{id:owner,role:'staff',sid},{id:'other',role:'owner',sid},{id:owner,role:'owner',sid,mustChange:true}]){
    current=i;assert.equal((await start()).url,site+'/?access=separate');

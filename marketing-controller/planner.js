@@ -2,6 +2,7 @@
 
 const businesses=[['MEDTells','Autism services, clinic acquisition and healthcare integration','https://medtells.com'],['GIGANZO','Senior 360 customer acquisition','https://giganzo.com'],['GreenBridge Mobile','Wireless subscriptions and GREEN wrAPP','https://greenbridgemobile.com'],['StevenCoryell.com','The Relationship Entrepreneur book sales','https://stevencoryell.com'],['Media Data Network','Commercial AI business solutions','https://mediadatanetwork.com']];const $=id=>document.getElementById(id);
 const key='medtellsMarketingV1', fields=['title','channel','date','content'], totals=['visits','leads','sales','revenue'];
+let selectedOffer=null;
 let db={campaigns:[],performance:{}},brand=0,editing=null,timer,revision=0;
 const shared=document.body.dataset.storage==='d1';
 function notify(message){
@@ -49,7 +50,7 @@ function button(label,parent,action){
   const b=el('button',label,parent);b.type='button';b.onclick=action;return b;
 }
 function clearEditor(){
-  editing=null;$('form').reset();$('editor').textContent='Campaign creator';
+  editing=null;selectedOffer=null;$('form').reset();$('editor').textContent='Campaign creator';
   const day=shared?new Date(new Date().toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'})+'T12:00'):new Date();
   while(![1,3,5].includes(day.getDay()))day.setDate(day.getDate()+1);
   $('date').value=[day.getFullYear(),day.getMonth()+1,day.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
@@ -63,7 +64,7 @@ function render(){
       if(i===brand)return;
       if(($('content').value||$('title').value)&&!confirm('Discard unsaved campaign edits?'))return;
       if(!productForm.hidden&&!confirm('Discard unsaved product changes?'))return;
-      closeProduct();brand=i;clearEditor();render();
+      closeProduct();queueFilters.reset();brand=i;clearEditor();render();
     });
     b.setAttribute('aria-pressed',String(brand===i));
     if(brand===i)b.className='active';
@@ -75,16 +76,27 @@ function render(){
     const n=el('div','',$('metrics'));n.className='metric';el('small',k,n);el('b',v,n);
   }
   totals.forEach(k=>$(k).value=p[k]??'');
+  const previous=offerFilter.value;
+  offerFilter.replaceChildren(new Option('All products',''));
+  for(const p of db.products||[])if(p.brand===brand)offerFilter.add(new Option(p.name,p.id));
+  offerFilter.value=previous;
+  if(offerFilter.selectedIndex<0)offerFilter.selectedIndex=0;
   $('queue').replaceChildren();
   if(!cs.length)el('p','No campaigns planned for '+businesses[brand][0]+'. Save a draft to start the calendar.',$('queue')).className='empty';
   for(const c of cs.sort((a,b)=>a.date.localeCompare(b.date))){
     const n=el('article','',$('queue'));
+    const offer=db.products?.find(x=>x.id===c.productId&&x.brand===brand);
+    n.dataset.offer=offer?.id||'';
+    n.dataset.status=c.status;
+    n.dataset.channel=c.channel;
+    n.dataset.search=[c.title,c.content,offer?.name,c.date].join(' ').toLowerCase();
+    if(offer)el('small',offer.name,n).className='offerTag';
     el('strong',c.title,n);
     el('p',new Date(c.date+'T12:00').toLocaleDateString('en-US',{dateStyle:'full'})+' · '+c.channel+' · '+c.status+(c.suggestedTime?' · Suggested '+c.suggestedTime+' PT':''),n);
     el('p',c.content,n);
     button('Edit',n,()=>{
       if(($('title').value||$('content').value)&&!confirm('Discard unsaved campaign edits?'))return;
-      editing=c.id;fields.forEach(k=>$(k).value=c[k]);
+      editing=c.id;selectedOffer=c.productId;fields.forEach(k=>$(k).value=c[k]);
       $('editor').textContent='Edit campaign • Saves as draft';$('title').focus();
     }).className='secondary';
     button(c.status==='Approved'?'Revoke approval':'Approve',n,()=>{
@@ -96,12 +108,50 @@ function render(){
       if(confirm('Delete this campaign?'))save({...db,campaigns:db.campaigns.filter(x=>x.id!==c.id)},'Campaign deleted',editing===c.id);
     }).className='secondary';
   }
+  filterQueue();
+}
+const queueFilters=document.createElement('form');
+queueFilters.className='queueFilters';
+queueFilters.setAttribute('aria-label','Filter campaigns');
+const search=el('input','',el('label','Search campaigns',queueFilters));
+search.type='search';search.placeholder='Title, product, text or date';
+const choices=el('div','',queueFilters);
+choices.className='grid';
+function choose(label,all,options){
+  const field=el('select','',el('label',label,choices));
+  field.add(new Option(all,''));
+  for(const value of options)field.add(new Option(value,value));
+  return field;
+}
+const offerFilter=choose('Product','All products',[]);
+const statusFilter=choose('Approval','All statuses',['Draft','Approved']);
+const channelFilter=choose('Channel','All channels',Array.from($('channel').options,o=>o.value));
+const count=el('small','',queueFilters);count.setAttribute('role','status');
+button('Clear filters',queueFilters,()=>{queueFilters.reset();filterQueue()}).className='secondary';
+const noMatches=el('p','No matching campaigns. Try clearing the filters.',queueFilters);
+$('queue').previousElementSibling.before(queueFilters);
+queueFilters.oninput=filterQueue;
+queueFilters.onsubmit=e=>e.preventDefault();
+function filterQueue(){
+  const rows=$('queue').querySelectorAll(':scope > article');
+  const term=search.value.trim().toLowerCase();
+  let shown=0;
+  for(const row of rows){
+    const d=row.dataset;
+    row.hidden=!!((offerFilter.value&&d.offer!==offerFilter.value)||(channelFilter.value&&d.channel!==channelFilter.value)||(statusFilter.value&&d.status!==statusFilter.value)||!d.search.includes(term));
+    if(!row.hidden)shown++;
+  }
+  count.textContent=shown+' of '+rows.length+' campaigns';
+  noMatches.hidden=shown!==0||!rows.length;
+  queueFilters.hidden=!rows.length;
 }
 $('form').onsubmit=e=>{
   e.preventDefault();
   const c={...db.campaigns.find(x=>x.id===editing),id:editing||crypto.randomUUID(),brand,status:'Draft'};
+  if(selectedOffer)c.productId=selectedOffer;
   fields.forEach(k=>c[k]=$(k).value.trim());
   if(!c.title||!c.content)return notify('Enter a campaign title and content.');
+  queueFilters.reset();
   save({...db,campaigns:[...db.campaigns.filter(x=>x.id!==c.id),c]},'Draft saved',true);
 };
 $('cancel').onclick=clearEditor;
@@ -340,13 +390,18 @@ function renderProducts(){
         save({...db,products:db.products.map(x=>x.id===p.id?{...x,state}:x)},'Product updated');
       }).className='secondary';
     }
+    const linked=db.campaigns.filter(c=>c.brand===brand&&c.productId===p.id);
+    if(linked.length)button('View campaigns ('+linked.length+')',row,()=>{
+      queueFilters.reset();offerFilter.value=p.id;filterQueue();
+      queueFilters.scrollIntoView({block:'center'});search.focus({preventScroll:true});
+    }).className='secondary';
     button('Edit product',row,()=>openProduct(p)).className='secondary';
     if(status!=='Active')continue;
     planProduct(p,row);
     button('Start campaign',row,()=>{
       if(($('title').value||$('content').value)&&!confirm('Replace the editor contents with a new campaign?'))return;
       const channel=$('channel').value;
-      clearEditor();$('channel').value=channel;
+      clearEditor();selectedOffer=p.id;$('channel').value=channel;
       $('title').value=p.name;
       $('content').value=[(channel==='Email'?'Subject: ':'')+p.name,p.benefit,p.price,p.action+' → '+p.url].filter(Boolean).join('\n\n');
       $('editor').scrollIntoView();$('content').focus();
@@ -362,3 +417,4 @@ function renderProducts(){
 }
 closeProduct();
 init();
+

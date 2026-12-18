@@ -9,15 +9,16 @@ function redirect(url,value){
   h.append('Set-Cookie',value);
   return new Response(null,{status:303,headers:h});
 }
-async function confirmOwner(action,body,env){
+async function confirmOwner(action,body,env,report=()=>{}){
   if(!valid(env.MARKETING_OWNER_SUBJECT))return false;
   try{
     // Owner redemption and live session checks must reach the production staff Worker.
     const r=await env.MASTER_AUTH.fetch(staff+'/marketing/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(5000)});
-    if(!r.ok)return false;
+    if(!r.ok){report(r.status===403?'expired':'service');return false;}
     const claim=await r.json();
+    report('account');
     return claim.aud===site&&claim.role==='owner'&&claim.subject===env.MARKETING_OWNER_SUBJECT;
-  }catch{return false}
+  }catch{report('service');return false}
 }
 export async function ownerActive(req,env,user){
   if(!user||user.kind!=='master-owner-v1')return !!user;
@@ -27,18 +28,22 @@ export async function ownerActive(req,env,user){
 }
 export async function ownerSSO(req,env){
   const u=new URL(req.url);
-  const fail=()=>redirect(site+'/?access=separate',cookie('',0));
+  let reason='';
+  const fail=()=>redirect(site+'/?access=separate'+(reason?'#'+reason:''),cookie('',0));
   if(req.method!=='GET'||u.origin!==site||!valid(env.MARKETING_OWNER_SUBJECT))return fail();
   if(u.pathname==='/sso/start'){
     const verifier=random();
     return redirect(staff+'/marketing/authorize?challenge='+await hash(verifier),cookie(verifier,90));
   }
+  reason='browser';
   const code=u.searchParams.get('code');
   const verifier=(req.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('__Host-mt_bridge='))?.split('=')[1];
   if(u.pathname!=='/sso/finish'||!valid(code)||!valid(verifier))return fail();
   try{
+    reason='service';
     const session=random(),binding=await hash('master-check:'+session);
-    if(!await confirmOwner('redeem',{code,verifier,binding},env))return fail();
+    if(!await confirmOwner('redeem',{code,verifier,binding},env,r=>{reason=r}))return fail();
+    reason='workspace';
     const id='master:'+env.MARKETING_OWNER_SUBJECT, fp=await hash(id);
     const db=env.DB;
     const [,,created]=await db.batch([
@@ -47,7 +52,7 @@ export async function ownerSSO(req,env){
       db.prepare("INSERT INTO marketing_sessions SELECT ?,id,unixepoch()+900 FROM marketing_keys WHERE id=? AND fingerprint=? AND public_key='master-owner-v1' AND role='executive'").bind(await hash(session),id,fp),
       db.prepare("INSERT INTO marketing_events(fingerprint,action) SELECT fingerprint,'master-login' FROM marketing_keys WHERE id=? AND fingerprint=? AND role='executive'").bind(id,fp)
     ]);
-    if(created.meta.changes!==1)return fail();
+    if(created.meta.changes!==1){reason='approval';return fail();}
     // Commit the Strict session cookie before starting a fresh same-origin navigation.
     const out=new Response('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><a href="/">Open marketing workspace</a>',{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'",'Set-Cookie':cookie('',0)}});
     out.headers.append('Set-Cookie','__Host-mt_session='+session+'; Secure; HttpOnly; SameSite=Strict; Max-Age=900; Path=/');

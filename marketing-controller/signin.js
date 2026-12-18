@@ -61,3 +61,17 @@ byId('passwordLogin').onsubmit=async e=>{
     location.replace('/');
   }catch{message.textContent='Sign-in failed. Check the password and owner approval, then try again in a minute.'}
 };
+
+
+if(new URLSearchParams(location.search).get('access')==='separate'){
+  const notices=new Map([
+    ['browser','Please open Marketing from the same browser where you signed into Master.'],
+    ['expired','Master could not validate this request. Return to the Master dashboard and open Marketing again.'],
+    ['service','The Master verification service is unavailable. Direct Marketing sign-in is still available.'],
+    ['workspace','Marketing could not open a shared session. Please try again later.'],
+    ['account','This Master account does not match the configured Marketing owner.'],
+    ['approval','Your Master session was verified. Marketing access still requires active executive enrollment.']
+  ]);
+  const tip=notices.get(location.hash.slice(1));
+  if(tip)message.textContent=tip;
+}
