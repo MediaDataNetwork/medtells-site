@@ -18,7 +18,9 @@ const env={MARKETING_OWNER_SUBJECT:subject,DB:wrap(db),MEDTELLS_DB:wrap(staffDB)
 let current={id:owner,role:'owner',sid},now=100;
 const staff=req=>masterOwner(req,env,owner,async()=>current,hash,()=>now);
 const old=globalThis.fetch;
-globalThis.fetch=async(url,o)=>{
+globalThis.fetch=async()=>{throw Error('Public network must not be used for owner sign-in')};
+env.MASTER_AUTH={};
+env.MASTER_AUTH.fetch=async(url,o)=>{
  assert.equal(new URL(url).origin,'https://medtells-api-preview8c73.scoryell.workers.dev');
  assert.equal(o.redirect,'error');
  assert(!o.body.includes(sid));
@@ -66,8 +68,8 @@ try{
    assert(!await ownerActive(authReq,env,user));
    staffDB.exec("UPDATE master_password_accounts SET role='owner',must_change=0,active=1");
  }
- const real=globalThis.fetch;
- globalThis.fetch=async()=>{throw Error('offline')};
+ const real=env.MASTER_AUTH.fetch;
+ env.MASTER_AUTH.fetch=async()=>{throw Error('offline')};
  assert(!await ownerActive(authReq,env,user));
  assert(await ownerActive(authReq,env,{kind:'direct'}));
  // A direct executive session must remain usable during a staff Worker outage.
@@ -76,7 +78,7 @@ try{
  assert.equal((await get('/api/planner','__Host-mt_session=sample-direct')).status,200);
  db.prepare("UPDATE marketing_keys SET role='revoked' WHERE id=?").run('fixture');
  assert.equal((await get('/api/planner','__Host-mt_session=sample-direct')).status,403);
- globalThis.fetch=real;
+ env.MASTER_AUTH.fetch=real;
  staffDB.exec('DELETE FROM master_password_sessions');
  assert.equal((await get('/api/planner')).status,403);
  assert(!await ownerActive(authReq,env,user));
@@ -102,3 +104,4 @@ try{
  assert.equal(db.prepare('SELECT count(*) n FROM marketing_sessions').get().n,0);
  console.log('PASS independent staff and marketing databases, planner access, master and marketing logout, owner-only, role, enrollment, verifier binding, replay, expiry, disabled account, wrong subject, revocation');
 }finally{globalThis.fetch=old}
+

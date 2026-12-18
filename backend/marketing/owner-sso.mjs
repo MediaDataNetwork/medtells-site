@@ -12,7 +12,8 @@ function redirect(url,value){
 async function confirmOwner(action,body,env){
   if(!valid(env.MARKETING_OWNER_SUBJECT))return false;
   try{
-    const r=await fetch(staff+'/marketing/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(5000)});
+    // Owner redemption and live session checks must reach the production staff Worker.
+    const r=await env.MASTER_AUTH.fetch(staff+'/marketing/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(5000)});
     if(!r.ok)return false;
     const claim=await r.json();
     return claim.aud===site&&claim.role==='owner'&&claim.subject===env.MARKETING_OWNER_SUBJECT;
@@ -53,3 +54,4 @@ export async function ownerSSO(req,env){
     return out;
   }catch{return fail()}
 }
+
