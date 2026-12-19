@@ -56,6 +56,7 @@ function clearEditor(){
   $('date').value=[day.getFullYear(),day.getMonth()+1,day.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
 }
 function render(){
+  renderAudience();
   renderProducts();
   if(shared)window.showDelivery?.();
   $('brands').replaceChildren();
@@ -428,3 +429,47 @@ function renderProducts(){
 closeProduct();
 init();
 
+
+function renderAudience(){
+  if(!shared)return;
+  let panel=document.getElementById('audience-growth');
+  if(!panel){panel=document.createElement('section');panel.id='audience-growth';document.querySelector('.panes').after(panel);}
+  panel.replaceChildren();
+  el('h2','Audience Growth & Distribution • '+businesses[brand][0],panel);
+  el('p','Research public organizations, review relationships and record permission. Following an account does not grant permission to send advertisements. No automatic following or messaging.',panel);
+  const records=db.audience||[];
+  const own=records.filter(a=>a.brand===brand);
+  el('p',own.length+' accounts • '+own.filter(a=>a.status==='Follower').length+' reported followers • '+own.filter(a=>a.consent==='Opted in').length+' recorded opt-ins',panel);
+  const form=el('form','',panel);
+  const field=(label,type='text')=>{const n=el('input','',el('label',label,form));n.type=type;n.maxLength=500;return n;};
+  const select=(label,values)=>{const n=el('select','',el('label',label,form));for(const v of values)n.add(new Option(v,v));return n;};
+  const name=field('Organization or public account');name.required=true;
+  const platform=select('Platform',['Facebook','Instagram','TikTok','LinkedIn','YouTube','X','Email','Website']);
+  const profile=field('Public profile or website URL','url');
+  const industry=field('Industry / audience segment');
+  const product=el('select','',el('label','Product or service',form));product.add(new Option('All products',''));
+  for(const p of db.products||[])if(p.brand===brand)product.add(new Option(p.name,p.id));
+  const status=select('Relationship',['Identified','Approved to follow','Following','Connected','Follower','Archived']);
+  const consent=select('Direct communication permission',['Unknown','Opted in','Opted out']);
+  const evidence=field('Consent source and date (required for opt-in)');
+  const last=field('Last engagement','date');
+  const notes=field('Campaign history / conversion notes');
+  let editingId=null;
+  const submit=el('button','Save audience account',form);submit.type='submit';
+  button('Clear',form,()=>{editingId=null;form.reset();});
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    if(profile.value&&!/^https:\/\//i.test(profile.value))return alert('Use an HTTPS profile URL.');
+    if(consent.value==='Opted in'&&!evidence.value.trim())return alert('Record the permission source and date.');
+    if(!name.value.trim())return;
+    const a={id:editingId||crypto.randomUUID(),brand,name:name.value.trim(),platform:platform.value,profile:profile.value.trim(),industry:industry.value.trim(),productId:product.value,status:status.value,consent:consent.value,evidence:evidence.value.trim(),last:last.value,notes:notes.value.trim()};
+    if(records.some(x=>x.id!==a.id&&x.brand===brand&&x.platform===a.platform&&((a.profile&&x.profile===a.profile)||x.name.toLowerCase()===a.name.toLowerCase())))return alert('Account already recorded.');
+    await save({...db,audience:[...records.filter(x=>x.id!==a.id),a]},'Audience account saved.');
+  };
+  for(const a of own){
+    const row=el('article','',panel);el('strong',a.name+' • '+a.platform,row);el('p',a.status+' • '+a.consent+' • '+a.industry,row);
+    if(/^https:\/\//i.test(a.profile)){const link=el('a','Open public profile',row);link.href=a.profile;link.target='_blank';link.rel='noopener noreferrer';}
+    button('Edit relationship',row,()=>{editingId=a.id;name.value=a.name;platform.value=a.platform;profile.value=a.profile;industry.value=a.industry;product.value=a.productId;status.value=a.status;consent.value=a.consent;evidence.value=a.evidence;last.value=a.last;notes.value=a.notes;form.scrollIntoView();});
+    button('Archive',row,async()=>{if(confirm('Archive this account?'))await save({...db,audience:records.map(x=>x.id===a.id?{...x,status:'Archived'}:x)},'Audience account archived.');});
+  }
+}
