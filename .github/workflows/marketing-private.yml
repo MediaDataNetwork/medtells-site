@@ -1,6 +1,9 @@
 name: MEDTells private marketing workspace
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths: ['.github/workflows/marketing-private.yml','backend/marketing/**','marketing-controller/**']
   push:
     branches: [main]
     paths: ['.github/workflows/marketing-private.yml','backend/marketing/**','marketing-controller/**']
@@ -19,7 +22,7 @@ jobs:
           node-version: '24'
       - name: Test private workspace
         working-directory: backend/marketing
-        run: npm ci --ignore-scripts --no-audit && node test.mjs
+        run: npm ci --ignore-scripts --no-audit && node test.mjs && node publishing.test.mjs && node owner-sso.test.mjs && node --check ../../marketing-controller/planner.js && node --check ../../marketing-controller/publishing.js
       - name: Build isolated Worker
         working-directory: backend/marketing
         run: |
