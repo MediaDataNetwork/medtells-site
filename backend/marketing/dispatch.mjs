@@ -4,7 +4,7 @@ const response=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Con
 const invalid=()=>response({error:'Check your saved campaign, channel, approved account, time and media, then refresh the queue.'},409);
 const pacific=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
 export function slots(date,time){
-  if(!/^\d{4}-\d\d-\d\d$/.test(date)||![1,3,5].includes(new Date(date+'T12:00Z').getUTCDay())||!/^([01]\d|2[0-3]):[0-5][05]$/.test(time))return null;
+  if(!/^\d{4}-\d\d-\d\d$/.test(date)||!/^([01]\d|2[0-3]):[0-5][05]$/.test(time))return null;
   for(const offset of ['-08:00','-07:00']){
     const ts=Date.parse(date+'T'+time+offset);
     const p=Object.fromEntries(pacific.formatToParts(ts).map(x=>[x.type,x.value]));
