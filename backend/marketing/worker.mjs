@@ -40,6 +40,14 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
     let body;
     try{body=await request.json()}catch{return reply(400)}
     if(!body||!Array.isArray(body.campaigns)||!body.performance||Array.isArray(body.performance)||typeof body.performance!=='object')return reply(400);
+    if(body.audience!==undefined){
+      if(!Array.isArray(body.audience)||body.audience.length>5000)return reply(400);
+      const seen=new Set();
+      for(const a of body.audience){
+        if(!a||!Number.isInteger(a.brand)||a.brand<0||a.brand>4||!['id','name','platform','profile','industry','productId','status','consent','evidence','last','notes'].every(k=>typeof a[k]==='string'&&a[k].length<=500)||!a.id||!a.name.trim()||seen.has(a.id)||!['Facebook','Instagram','TikTok','LinkedIn','YouTube','X','Email','Website'].includes(a.platform)||!['Identified','Approved to follow','Following','Connected','Follower','Archived'].includes(a.status)||!['Unknown','Opted in','Opted out'].includes(a.consent)||(a.consent==='Opted in'&&!a.evidence.trim())||(a.profile&&!/^https:\/\//i.test(a.profile)))return reply(400);
+        seen.add(a.id);
+      }
+    }
     const ids=new Set();
     for(const c of body.campaigns){
       if(!c||!Number.isInteger(c.brand)||c.brand<0||c.brand>4||!['Approved','Draft'].includes(c.status)||
