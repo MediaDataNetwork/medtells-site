@@ -19,13 +19,18 @@
   const renderScheduler=()=>{
     scheduler.replaceChildren();
     el('h2','Campaign Scheduler • '+businesses[brand][0],scheduler);
-    el('p','Create a recurring Monday, Wednesday and Friday campaign. Review the saved drafts before authorizing delivery. Automatic delivery requires connected accounts.',scheduler);
+    el('p','Choose any weekdays or a single publication. Review the saved drafts before authorizing delivery. Automatic delivery requires connected accounts.',scheduler);
     const form=el('form','',scheduler);
     const product=el('select','',el('label','Product or service',form));
     product.add(new Option('Choose product',''));
     for(const p of db.products||[])if(p.brand===brand&&(p.state||'Active')==='Active')product.add(new Option(p.name,p.id));
     product.required=true;
-    const start=el('input','',el('label','First Monday',form));start.type='date';start.required=true;start.min=start.value=nextMonday();start.step='7';
+    const start=el('input','',el('label','First publication date',form));start.type='date';start.required=true;start.min=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'});start.value=nextMonday();
+    const dayPicks=[];
+    for(const [i,name] of ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].entries()){
+      const input=el('input','',el('label',name,form));input.type='checkbox';input.checked=[1,3,5].includes(i);dayPicks.push(input);
+    }
+    const single=el('input','',el('label','Single publication only',form));single.type='checkbox';
     const time=el('input','',el('label','Publishing time (Pacific)',form));time.type='time';time.required=true;time.step='300';time.value='08:00';
     const weeks=el('select','',el('label','Duration',form));for(const n of [1,2,3,4])weeks.add(new Option(n+' week(s)',String(n)));weeks.value='4';
     const picks=[];
@@ -40,7 +45,20 @@
       const channels=picks.filter(([,input])=>input.checked).map(([ch])=>ch);
       if(!p||!channels.length)return notify('Select a product and at least one channel.');
       let drafts=[];
-      try{for(const ch of channels)drafts.push(...draftSeries(p,start.value,[ch,ch,ch]).slice(0,Number(weeks.value)*3).map(x=>({...x,suggestedTime:time.value})))}
+      try{
+        const first=new Date(start.value+'T12:00Z');
+        if(!Number.isFinite(first.getTime())||start.value<start.min)throw Error('Choose a valid future date.');
+        if(!single.checked&&!dayPicks.some(x=>x.checked))throw Error('Choose at least one weekday.');
+        const dates=[];
+        for(let i=0;i<(single.checked?1:Number(weeks.value)*7);i++){
+          const d=new Date(first.getTime()+i*86400000);
+          if(single.checked||dayPicks[d.getUTCDay()].checked)dates.push(d.toISOString().slice(0,10));
+        }
+        for(const ch of channels){
+          const template=draftSeries(p,nextMonday(),[ch,ch,ch]);
+          dates.forEach((date,i)=>drafts.push({...template[i%template.length],id:crypto.randomUUID(),date,suggestedTime:time.value,status:'Draft'}));
+        }
+      }
       catch(err){return notify(err.message)}
       if(drafts.some(c=>db.campaigns.some(x=>x.brand===c.brand&&x.productId===c.productId&&x.channel===c.channel&&x.date===c.date)))return notify('A campaign already exists for one of these dates and channels.');
       if(!confirm('Save '+drafts.length+' campaign drafts? No posts will be sent until approved and authorized.'))return;
@@ -49,7 +67,7 @@
     };
   };
   const hint=document.querySelector('#queue').previousElementSibling;
-  hint.textContent='Monday, Wednesday and Friday • Pacific time. Save and approve, then review delivery. Edits cancel queued posts. Sending cannot be recalled.';
+  hint.textContent='Custom publication dates • Pacific time. Save and approve, then review delivery. Edits cancel queued posts. Sending cannot be recalled.';
   let data=null,requestNumber=0;
   const dateText=due=>new Date(due*1000).toLocaleString('en-US',{timeZone:'America/Los_Angeles',weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
   const read=async (body)=>{
@@ -161,7 +179,7 @@
       el('p','Use an immutable public '+(c.channel==='YouTube'?'MP4':'JPEG')+' up to 24 MiB on '+target.mediaHost+'. The filename must end in the SHA-256 digest before the extension.',form);
       media=el('input','',el('label','Media URL',form));media.type='url';media.required=true;
     }
-    el('p','Choose a Monday, Wednesday or Friday within 90 days, at least one minute ahead. The scheduler checks every five minutes.',form);
+    el('p','Choose any date within 90 days, at least one minute ahead. The scheduler checks every five minutes.',form);
     const approve=el('button',manual?'Schedule manual reminder':'Authorize public post',form);
     form.onsubmit=async e=>{
       e.preventDefault();
