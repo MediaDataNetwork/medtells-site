@@ -1,3 +1,4 @@
+import {television} from './television.mjs';
 import {ownerSSO,ownerActive} from './owner-sso.mjs';
 import {manage,dispatch} from './dispatch.mjs';
 import {origin,auth,executive} from './auth.mjs';
@@ -7,6 +8,9 @@ const reply=(status,data={})=>Response.json(data,{status,headers});
 export default {async scheduled(event,env){await dispatch(env)},async fetch(request,env){
   const url=new URL(request.url);
   if(url.origin!==origin||!env.DB)return reply(403);
+  if(['/tv-feed','/tv-count'].includes(url.pathname)){
+    try{return await television(request,env,null)}catch{return reply(503)}
+  }
   if(['/sso/start','/sso/finish'].includes(url.pathname))return ownerSSO(request,env);
   if(url.pathname.startsWith('/auth/'))return auth(request,env,url.pathname);
   const publicAsset=['/signin.js','/planner.css'].includes(url.pathname);
@@ -24,6 +28,20 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
       login=login.replace('<main>', '<main><p role="status">Master Controller access could not be verified. Use an approved marketing sign-in below or <a href="https://medtells-api-preview8c73.scoryell.workers.dev/master-admin/sign-in/">sign in to the Master Controller</a> and try again.</p>');
     }
     return new Response(login,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'"}});
+  }
+  if(url.pathname==='/api/tv-studio'){
+    if(user?.kind!=='master-owner-v1')return reply(403);
+    try{return await television(request,env,user)}catch{return reply(503)}
+  }
+  if(['/tv-studio.html','/tv-model.mjs','/tv-studio.mjs','/tv-studio.css'].includes(url.pathname)&&request.method==='GET'){
+    if(user?.kind!=='master-owner-v1')return reply(403);
+    const asset=await env.ASSETS.fetch(request);
+    if(!asset.ok)return reply(404);
+    const h=new Headers(asset.headers);
+    for(const [k,v] of Object.entries(headers))h.set(k,v);
+    if(url.pathname.endsWith('.mjs'))h.set('Content-Type','text/javascript');
+    h.set('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
+    return new Response(asset.body,{headers:h});
   }
   if(url.pathname==='/api/deliveries')return manage(request,env,user);
   if(url.pathname==='/api/planner'){
@@ -73,6 +91,7 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
   const html=await asset.text();
   if(!html.includes('<body>'))return reply(503);
   out.set('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
-  return new Response(html.replace("default-src 'self'; object-src", "default-src 'self'; media-src 'self' blob:; object-src").replace('</head>','<script defer src="/publishing.js"></script></head>').replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>').replace('<body>','<body data-storage="d1">'),{headers:out});
+  return new Response(html.replace("default-src 'self'; object-src", "default-src 'self'; media-src 'self' blob:; object-src").replace('</head>','<script defer src="/publishing.js"></script></head>').replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>'+(user.kind==='master-owner-v1'?'<a href="/tv-studio.html">Open TV Studio →</a>':'')).replace('<body>','<body data-storage="d1">'),{headers:out});
 }};
+
 
