@@ -32,6 +32,36 @@ export async function manage(req,env,user){
     const r=await db.prepare("UPDATE deliveries SET state=?,updated=unixepoch() WHERE id=? AND "+cond).bind(b.action==='cancel'?'Cancelled':'Completed',b.id).run();
     return r.meta.changes===1?response({ok:true}):invalid();
   }
+  // Record a schedule already confirmed by the network. Accepted rows are
+  // protected by dispatch_one and are never picked up by the sender.
+  if(b.action==='recordExternal'){
+    if(b.confirm!==true||typeof b.time!=='string'||typeof b.target!=='string'||
+       !b.target.trim()||b.target.length>100||/[\r\n]/.test(b.target))return invalid();
+    const current=await db.prepare('SELECT revision,body FROM planner WHERE id=1').first();
+    if(!current||current.revision!==b.revision)return invalid();
+    const c=JSON.parse(current.body).campaigns.find(x=>x.id===b.id);
+    if(!c||c.status!=='Approved'||!channels.includes(c.channel))return invalid();
+    const due=slots(c.date,b.time);
+    if(!due||due<=Date.now()/1000)return invalid();
+    const id=crypto.randomUUID();
+    const r=await db.prepare(`INSERT OR IGNORE INTO deliveries
+      (id,campaign,brand,channel,target,snapshot,media,due,owner,state,receipt)
+      SELECT ?,?,?,?,?,?,'',?,?,'Accepted','external-schedule'
+      FROM planner WHERE id=1 AND revision=? AND EXISTS
+      (SELECT 1 FROM marketing_keys WHERE fingerprint=? AND role='executive')`)
+      .bind(id,c.id,c.brand,c.channel,b.target.trim(),JSON.stringify(c),due,user.fingerprint,b.revision,user.fingerprint).run();
+    return r.meta.changes===1?response({id},201):invalid();
+  }
+  if(['externalPublished','externalCancelled'].includes(b.action)){
+    if(b.confirm!==true)return invalid();
+    const published=b.action==='externalPublished';
+    const r=await db.prepare(`UPDATE deliveries SET state=?,updated=unixepoch()
+      WHERE id=? AND state='Accepted' AND receipt='external-schedule'
+      AND (?='Cancelled' OR due<=unixepoch()) AND EXISTS
+      (SELECT 1 FROM marketing_keys WHERE fingerprint=? AND role='executive')`)
+      .bind(published?'Completed':'Cancelled',b.id,published?'Completed':'Cancelled',user.fingerprint).run();
+    return r.meta.changes===1?response({ok:true}):invalid();
+  }
   if(b.action!=='authorize'||b.confirm!==true||typeof b.time!=='string')return invalid();
   const current=await db.prepare('SELECT revision,body FROM planner WHERE id=1').first();
   if(current.revision!==b.revision)return invalid();
