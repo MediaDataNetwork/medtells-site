@@ -12,6 +12,16 @@ const order=['Autism 360','Senior 360','Senior Fitness and Wellness','Healthy Ea
 const labels={'Healthy Eating and Nutrition':'Healthy Eating & Nutrition','Senior Fitness and Wellness':'Senior Fitness & Wellness','Ocean and Marine Life':'Ocean & Marine Life','Autism 360':'Autism Channel','Senior 360':'Senior 360 · GIGANZO','Classic Films and History':'Classic Films & History','Travel and Nature':'Travel & Nature','Science and Discovery':'Science & Discovery','Museums and Culture':'Museums & Culture','Autism Family Support':'Family Support & Education','Healthcare':'Healthcare & Wellness','Children':'Children & Youth','Spanish Language Programming':'En español','Product Training':'MEDTells Training','Commercials':'MEDTells Business & Promotions','Original network':'Original MEDTells Shows'};
 let entries=[],loaded=false;
 const ac=window.AutismChannel;
+let network;
+function networkPlayer(p){
+ if(!p.youtubeId){const v=ac.player(p);if(p.vtt)v.crossOrigin='anonymous';return v}
+ const f=node('iframe');f.title=p.title;f.allowFullscreen=true;f.allow='encrypted-media; picture-in-picture';f.src='https://www.youtube-nocookie.com/embed/'+p.youtubeId;return f;
+}
+function track(p,action){
+ if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl||['kids','health','autism'].includes(p.station))return;
+ fetch('https://medtells-marketing-protected.scoryell.workers.dev/tv-count',{method:'POST',body:action+':'+p.id,credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
+}
+
 let additionsFailed=false;
 function drawChannel(){
  if(ac)ac.channelView({entries,card,artwork,node,offline:additionsFailed});
@@ -35,7 +45,7 @@ const savedKey='medtells-tv-streaming-list-v1';let favorites=new Set();try{const
 const key=e=>e.kind+':'+e.p.id;
 function poster(e){
  const p=e.p;if(e.kind==='original')return '/tv/'+p.img;
- if(e.kind==='autism')return p.poster||'';
+ if(e.kind==='network'||e.kind==='autism')return p.poster||'';
  if(e.kind!=='cloud')return '';
  if(/^\/autism-tv\/channel-3\/media\/Ping_Voice_\d{2}_[a-z0-9_]+\.mp4$/.test(p.mediaPath||''))return '/autism-tv/channel-3/'+p.mediaPath.split('/').pop().replace('Ping_Voice_','').replace('.mp4','.jpg');
  if(/^\/marketing\/media\/[a-z0-9-]+\.mp4$/.test(p.mediaPath||''))return p.mediaPath.replace('/media/','/media/posters/').replace('.mp4','.jpg');
@@ -45,7 +55,7 @@ function poster(e){
  if(p.id==='astv-family-special')return '/tv/covers/art0.webp';
  return '';
 }
-function programHref(e){if(e.kind==='autism')return e.p.mediaPath;return (e.kind==='free'?'/tv/free-programs/':'/tv/cloud-media/')+'?program='+encodeURIComponent(e.p.id);}
+function programHref(e){if(e.kind==='network')return e.p.url;if(e.kind==='autism')return e.p.mediaPath;return (e.kind==='free'?'/tv/free-programs/':'/tv/cloud-media/')+'?program='+encodeURIComponent(e.p.id);}
 function openProgram(e){
  if(e.kind==='free'){location.href=programHref(e);return;}
  if(e.kind==='original'){playProgram(e.p.id,true);navigate('watch');return;}
@@ -53,10 +63,17 @@ function openProgram(e){
  try{
   if(dialog.open)dialog.close();
   const legacyVideo=$('screen')?.querySelector('video');if(legacyVideo)legacyVideo.pause();
-  const player=e.kind==='autism'?ac.player(p):TVCloud.player(p);media.replaceChildren(player);$('stream-player-title').textContent=p.title;
+  const player=e.kind==='network'?networkPlayer(p):e.kind==='autism'?ac.player(p):TVCloud.player(p);media.replaceChildren(player);$('stream-player-title').textContent=p.title;
   info.replaceChildren(node('p',p.description),node('p',p.channel+' · '+(p.language==='es'?'Spanish':'English')+(p.captions?' · Captions available':'')));
   if(p.rights){const r=p.rights;const credit=node('p','Creator: '+r.creator+' · '+r.credit+' · '+TVCloud.licenses[r.license]+' · '+(r.modified?'Changes: '+r.changes:'Unmodified'));const source=node('a',' Original source');source.href=r.source;source.target='_blank';source.rel='noopener noreferrer';credit.append(source);if(TVCloud.licenseUrls[r.license]){const license=node('a',' License terms');license.href=TVCloud.licenseUrls[r.license];license.target='_blank';license.rel='noopener noreferrer';credit.append(license);}info.append(credit);}
-  const group=ac?.group(e);
+  if(e.kind==='network'){
+   track(p,'open');
+   player.addEventListener('playing',()=>track(p,'play'),{once:true});
+   player.addEventListener('ended',()=>track(p,'complete'),{once:true});
+   if(p.sponsor)info.append(node('p','Sponsored by '+p.sponsor));
+   if(p.spot){const a=node('a','Advertisement · Watch sponsor video');a.href=p.spot;a.target='_blank';a.rel='noopener noreferrer';a.onclick=()=>track(p,'spot');info.append(a,node('br'))}
+  }
+  const group=e.kind==='network'?'':ac?.group(e);
   if(group){
    const links=node('div',undefined,'ac-episode-links'),edition=ac.edition(p);
    const addLink=(text,url)=>{const a=node('a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.append(a)};
@@ -72,7 +89,7 @@ function openProgram(e){
    const back=node('a','View show');back.href='#autism-channel/'+group;back.onclick=closePlayer;links.append(back);
    info.append(links);
   }
-  const fallback=node('a',e.kind==='autism'?'Open video directly':'Open in Cloud Media Library');fallback.href=programHref(e);info.append(fallback);
+  const fallback=node('a',e.kind==='network'?'Open original video':e.kind==='autism'?'Open video directly':'Open in Cloud Media Library');fallback.href=programHref(e);info.append(fallback);
   if(p.youtubeId)info.append(node('p','This video uses the original YouTube player. YouTube may display ads and process playback data.'));
   if(typeof dialog.showModal!=='function'){media.replaceChildren();location.href=programHref(e);return;}
   dialog.showModal();if(player.tagName==='VIDEO'){player.addEventListener('error',()=>info.append(node('p','Video unavailable. Try the link below.')),{once:true});player.play().catch(()=>{});}
@@ -103,7 +120,7 @@ function card(e){
 function renderList(){const target=$('stream-list-grid');const list=entries.filter(e=>favorites.has(key(e)));target.replaceChildren(...list.map(card));$('stream-list-status').textContent=list.length?'':loaded?'No saved programs yet. Select + on any program to save it.':'Loading saved programs…';}
 function renderSearch(){
  const q=$('search').value.trim().toLowerCase(),section=$('stream-results');section.hidden=!q;if(!q)return;
- const items=entries.filter(e=>[e.p.title,e.p.description,e.p.creator,e.channel,ac?.shows.find(x=>x[0]===ac.group(e))?.[1]].filter(Boolean).join(' ').toLowerCase().includes(q));
+ const items=entries.filter(e=>[e.p.title,e.p.description,e.p.creator,e.p.showName,e.channel,ac?.shows.find(x=>x[0]===ac.group(e))?.[1]].filter(Boolean).join(' ').toLowerCase().includes(q));
  $('stream-results-grid').replaceChildren(...items.map(card));$('stream-search-status').textContent=items.length+' matching selections'+(!loaded?' · Loading more…':'');
 }
 $('search').addEventListener('input',()=>{const wasHidden=$('stream-results').hidden;renderSearch();if(wasHidden&&!$('stream-results').hidden)$('stream-results').scrollIntoView({block:'start'});});
@@ -136,9 +153,15 @@ async function load(){
  const failed=result.some(r=>r.status==='rejected');$('stream-library-count').textContent=entries.length+' viewing selections'+(failed?' · Some sections unavailable':' · On demand');const fallback=$('station-load-fallback');if(fallback)fallback.hidden=!failed;
  const feature=entries.find(e=>e.kind==='cloud'&&e.p.id==='mdn-ping-voice-01');if(feature){const a=document.querySelector('[data-stream-feature]');a.addEventListener('click',event=>{event.preventDefault();openProgram(feature);});}
  renderList();renderSearch();routeChannel();
+ import('/tv/network.mjs?v=1').then(({init})=>{
+  network=init({node,card,entries:()=>entries,artwork,replace:items=>{
+   entries=[...entries.filter(e=>e.kind!=='network'),...items];renderSearch();renderList();
+   $('stream-library-count').textContent=entries.length+' viewing selections'+(failed?' · Some sections unavailable':' · On demand');
+  }});
+ }).catch(()=>{$('station-load-fallback').hidden=false});
  const added=await extra;
  if(added.length){
-  entries.push(...added);renderList();renderSearch();
+  entries.push(...added);network?.draw();renderList();renderSearch();
   $('stream-library-count').textContent=entries.length+' viewing selections'+(failed?' · Some sections unavailable':' · On demand');
  }
  if((added.length||additionsFailed)&&location.hash.startsWith('#autism-channel'))drawChannel();
