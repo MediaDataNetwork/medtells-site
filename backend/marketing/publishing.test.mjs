@@ -78,3 +78,28 @@ await dispatch(env);await dispatch(env);
 assert.equal(attempts,1);
 assert.equal(db.prepare("SELECT state FROM deliveries WHERE campaign='retry'").get().state,'Review');
 console.log('Five-brand schedule, authorization, cancellation, risk controls and simulated delivery passed');
+
+const external={...plan(0),id:'ext',action:'recordExternal',target:'Sample page'};
+campaigns.push({...campaigns[0],id:'ext',brand:2,status:'Draft'});
+save();
+assert.equal((await post(external)).status,409);
+campaigns.at(-1).status='Approved';save();
+for(const bad of [{confirm:false},{target:' '},{revision:7},{time:'27:15'}])
+  assert.equal((await post({...external,...bad})).status,409);
+const recorded=await post(external);
+assert.equal(recorded.status,201);
+const ref=(await recorded.json()).id;
+assert.equal((await post(external)).status,409);
+assert.equal((await post({action:'externalPublished',id:ref,confirm:true})).status,409);
+assert.equal((await post({action:'cancel',id:ref})).status,409);
+assert.equal((await post({action:'externalCancelled',id:ref,confirm:true})).status,200);
+assert.equal((await post(external)).status,201);
+db.exec("UPDATE deliveries SET due=unixepoch()-60 WHERE campaign='ext'");
+await dispatch(env);
+assert.equal(attempts,1);
+const item=db.prepare("SELECT * FROM deliveries WHERE campaign='ext' AND state='Accepted'").get();
+assert.equal(item.brand,2);
+assert.equal(item.receipt,'external-schedule');
+assert.equal((await post({action:'externalPublished',id:item.id,confirm:true})).status,200);
+assert.equal((await post(external)).status,409);
+console.log('External schedule tracking, duplicate prevention and no-send tests passed');
