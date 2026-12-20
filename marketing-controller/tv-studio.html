@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TV Studio · MEDTells</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="./tv-studio.css"><script type="module" src="./tv-studio.mjs"></script></head>
+<body><header><strong>MEDTells <b>TV</b>　/　Studio</strong><nav><a href="https://medtells.com/master-admin/">Master</a><a href="https://medtells.com/tv/">Watch TV</a><a href="https://medtells.com/master-admin/interviews/">Interviews</a><a href="https://medtells.com/master-admin/tv-media/">Legacy catalog</a></nav></header>
+<main><p id="status" role="status">Checking workspace…</p>
+<section><h1>Network programming</h1><p id="mode"></p><p>Use approved, nonconfidential material. Export before you leave. Unsaved work stays in this tab only.</p>
+<div class="actions"><button id="export">Export working copy</button><label>Load a TV file<input type="file" id="import" accept=".json"></label><button id="release" disabled>Publish reviewed changes</button></div></section>
+<div class="layout"><div>
+<section><h2>01　Channel &amp; show</h2>
+<label>Channel<select id="station"></select></label>
+<details><summary>Create a channel</summary><form id="channelForm"><label>Channel name<input required id="name" maxlength="60"></label><label>Short description<input required id="summary" maxlength="170"></label><button>Add channel</button></form></details>
+<label>Show<select id="show"></select></label><form id="showForm"><label>New show name<input required id="newShow" maxlength="100"></label><button>Add show</button></form>
+<p>Existing library titles are managed separately through the legacy catalog. Studio shows appear under their assigned channels.</p></section>
+<section><h2>02　Prepare media</h2>
+<p>Preview a local video. Upload approved media in <a href="https://studio.youtube.com/" target="_blank" rel="noopener">YouTube Studio ↗</a> or use a public MEDTells MP4. For live events, schedule the stream on YouTube first.</p>
+<p><a href="https://github.com/MediaDataNetwork/medtells-site/upload/main/tv/uploads" target="_blank" rel="noopener">Upload public MP4, cover or VTT in GitHub ↗</a>. Files are public immediately upon deployment. Use only cleared, non-embargoed files. Paste the deployed URL under Episode. Example https://medtells.com/tv/uploads/film.mp4</p><label>Video for local preview<input type="file" id="file" accept="video/*"></label><video controls playsinline id="preview" hidden></video>
+<button id="frame">Save current frame as cover</button>
+<label>Approved transcript for drafts<textarea id="transcript" maxlength="24000" rows="5"></textarea></label>
+<div class="actions"><button id="suggest">Suggest copy with device AI</button><button id="captions">Create timed VTT draft</button></div><p>AI uses the browser’s local writing model where supported. Review the suggested description and social caption. VTT timing is estimated from video duration. Check every cue against speech before use.</p>
+<label>Social caption draft<textarea id="promo" rows="3"></textarea></label></section>
+</div><div><section><h2>03　Episode &amp; schedule</h2><form id="episodeForm">
+<label>Episode title<input id="title" required maxlength="150"></label>
+<div class="pair"><label>Season<input id="season" required type="number" min="1" max="9999" value="1"></label><label>Episode<input id="number" required type="number" min="1" max="9999" value="1"></label></div>
+<label>Description<textarea required rows="4" id="description" maxlength="1600"></textarea></label>
+<label>YouTube video, live event or public MP4 URL<input id="url" type="url" required placeholder="https://"></label>
+<label>Public cover URL (JPG, PNG, WebP)<input type="url" id="poster"></label>
+<label>Public WebVTT URL for MP4<input type="url" id="vtt"></label>
+<label><input type="checkbox" id="live"> Live YouTube event</label><p id="zone"></p>
+<div class="pair"><label>Release<input type="datetime-local" id="start"></label><label>End<input type="datetime-local" id="end"></label></div>
+<p>Leave times blank for on demand. Upcoming events show their title and time. Expiration removes the listing and does not disable the provider’s video.</p>
+<details><summary>Advertising and sponsorship</summary><label>Sponsor name<input id="sponsor" maxlength="90"></label><label>Optional advertisement MP4 URL<input type="url" id="spot"></label><p>Clearly labeled, viewer-initiated sponsor link. No targeted advertising.</p></details>
+<label><input type="checkbox" required id="review"> I reviewed rights, privacy, captions, audience and content.</label>
+<div class="actions"><button id="save">Add to working copy</button><button type="button" id="clearEpisode">Clear</button></div>
+</form></section></div></div>
+<section><h2>04　Programming &amp; promotion</h2><p>Review each listing before publishing. Marketing opens an unsent draft for the selected episode. No automatic posts.</p><div id="list"></div></section>
+<section><h2>05　Audience activity</h2><p>Last 30 UTC days for studio releases. Counts are approximate events, not unique viewers. Embedded YouTube plays remain in YouTube Studio. Children’s, Autism and Healthcare programming is excluded.</p><div id="stats"></div></section></main></body></html>
