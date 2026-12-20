@@ -75,9 +75,18 @@ try{
  const autismLink=p.locator('.stream-nav a.stream-autism-link');
  assert.equal(await autismLink.count(),1);
  const autismDestination=await autismLink.evaluate(a=>a.href);
- assert.equal(autismDestination,new URL('/autism-tv/channel-3/',base).href,'Autism TV navigation must resolve to the correct network');
+ assert.equal(autismDestination,new URL('#autism-channel',p.url()).href,'Autism Channel must open in MEDTells TV');
  await autismLink.click();
- await p.waitForURL(new URL('/autism-tv/channel-3/',base).href);
+ await p.waitForURL(autismDestination);
+ await p.locator('#autism-channel .ac-show').first().waitFor({state:'visible'});
+ assert.equal(await p.locator('#autism-channel .ac-show').count(),8);
+ await p.locator('.ac-show[href="#autism-channel/understanding"]').click();
+ await p.locator('[data-program-key="autism:astv-s01e12"]').first().waitFor({state:'visible'});
+ assert.equal(await p.locator('#autism-channel [data-program-key^="autism:astv-s01e"]').count(),12);
+ await p.locator('#autism-channel .stream-card-open').first().click();
+ assert.equal(await p.locator('#stream-player-media video').getAttribute('src'),'/autism-tv/channel-3/studio-editions/S01E01.mp4');
+ await p.locator('#stream-player-close').click();
+ await open('/autism-tv/channel-3/');
  console.log('PASS main TV to Autism TV navigation: '+autismDestination);
  // Exercise the real first-visit consent dialog; never bypass or disable it.
  await p.locator('#mt-cookie[open]').waitFor({state:'visible'});
