@@ -18,7 +18,7 @@ function networkPlayer(p){
  const f=node('iframe');f.title=p.title;f.allowFullscreen=true;f.allow='encrypted-media; picture-in-picture';f.src='https://www.youtube-nocookie.com/embed/'+p.youtubeId;return f;
 }
 function track(p,action){
- if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl||['kids','health','autism'].includes(p.station))return;
+ if(p.builtin||navigator.doNotTrack==='1'||navigator.globalPrivacyControl||['kids','health','autism'].includes(p.station))return;
  fetch('https://medtells-marketing-protected.scoryell.workers.dev/tv-count',{method:'POST',body:action+':'+p.id,credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>{});
 }
 
@@ -140,7 +140,7 @@ async function load(){
  const sources=[['cloud','/tv/cloud-media/catalog.json'],['free','/tv/free-programs/programs.json']];
  const result=await Promise.allSettled(sources.map(async([kind,path])=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),12000);let r;try{r=await fetch(path,{cache:'no-store',signal:controller.signal});if(!r.ok)throw Error('Catalog unavailable');var c=await r.json();}finally{clearTimeout(timer);}let rows;if(kind==='cloud'){rows=TVCloud.available(c);}else{if(c.version!==1||c.delivery!=='external-links-only'||!Array.isArray(c.programs))throw Error('Invalid directory');rows=c.programs.filter(p=>typeof p.id==='string'&&/^[a-z0-9-]{1,80}$/.test(p.id)&&typeof p.title==='string'&&typeof p.channel==='string');}return rows.map(p=>({kind,channel:p.channel,p}));}));
  const mainEntries=[...result.flatMap(r=>r.status==='fulfilled'?r.value:[]),...original];
- entries=[...mainEntries,...(ac?ac.builtins():[])];loaded=true;
+ entries=[...mainEntries,...(ac?ac.builtins():[]),{kind:'network',channel:'Wireless',p:{id:'greenbridge-promo',station:'wireless',channel:'Wireless',showName:'GreenBridge Mobile',title:'GreenBridge Mobile',description:'60-second GreenBridge Mobile promotion.',season:1,episode:1,mediaPath:'/greenbridge/greenbridge-promo%20%281%29.mp4',url:'/greenbridge/greenbridge-promo%20%281%29.mp4',builtin:true}}];loaded=true;
  try{
   const old=JSON.parse(localStorage.getItem('medtells-autism-tv-list-v1')||'[]');
   if(Array.isArray(old)&&!localStorage.getItem('medtells-autism-list-imported'))for(const e of entries)if(old.includes('local:'+e.p.id)||old.includes(key(e)))favorites.add(key(e));
@@ -155,7 +155,7 @@ async function load(){
  renderList();renderSearch();routeChannel();
  import('/tv/network.mjs?v=1').then(({init})=>{
   network=init({node,card,entries:()=>entries,artwork,replace:items=>{
-   entries=[...entries.filter(e=>e.kind!=='network'),...items];renderSearch();renderList();
+   entries=[...entries.filter(e=>e.kind!=='network'||e.p.builtin),...items];renderSearch();renderList();if(location.hash.startsWith('#autism-channel'))drawChannel();
    $('stream-library-count').textContent=entries.length+' viewing selections'+(failed?' · Some sections unavailable':' · On demand');
   }});
  }).catch(()=>{$('station-load-fallback').hidden=false});
