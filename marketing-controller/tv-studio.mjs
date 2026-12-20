@@ -1,5 +1,6 @@
 import {channels,clean,empty,origin,available} from './tv-model.mjs';
 const $=id=>document.getElementById(id),local=location.origin!==origin,uid=()=>crypto.randomUUID();
+let draftVersion=null,draft=null,confirmDiscard=false;
 let data=empty(),version=null,editing='',stats=[],saved=empty(),file;
 function note(t,err=false){$('status').textContent=t;$('status').className=err?'error':''}
 function download(name,value,type){
@@ -12,6 +13,10 @@ function choices(el,rows,id){
 function draw(station=$('station').value,show=$('show').value){
  choices($('station'),all(),station);choices($('show'),data.shows.filter(x=>x.station===$('station').value),show);
  $('list').replaceChildren();$('stats').replaceChildren();
+ confirmDiscard=false;$('discard').textContent='Discard private draft';
+ $('draft').hidden=draftVersion===null;
+ $('discard').hidden=!draft;
+ $('draft').disabled=JSON.stringify(data)===JSON.stringify(draft||saved);
  $('release').disabled=version===null||JSON.stringify(data)===JSON.stringify(saved);
  const action=(el,label,fn)=>{let b=document.createElement('button');b.textContent=label;b.onclick=fn;el.append(b)};
  const line=(target,t)=>{let p=document.createElement('article');p.textContent=t;$(target).append(p);return p};
@@ -63,13 +68,31 @@ $('import').onchange=async e=>{
  data=clean(Object.fromEntries(Object.keys(empty()).map(k=>[k,merge(data[k],incoming[k])])));reset();draw();note('Merged for review. No changes published.')
  }catch(ex){note(ex.message,true)}finally{e.target.value=''}
 };
+async function savePrivate(action){
+ if(draftVersion===null)return;
+ const snapshot=clean(data);
+ $('draft').disabled=true;$('discard').disabled=true;$('release').disabled=true;
+ try{
+  const r=await fetch('/api/tv-studio',{method:'PUT',headers:{'Content-Type':'application/json','If-Match':version,'X-TV-Version':draftVersion,'X-TV-Action':action},body:JSON.stringify(action==='discard'?{}:snapshot)});
+  if(!r.ok)throw Error(r.status===409?'Another edit was saved. Export your work and reload.':'Private save not confirmed. Check access and reload.');
+  draftVersion=(await r.json()).draftVersion;
+  draft=action==='discard'?null:snapshot;
+  if(!draft){data=structuredClone(saved);reset()}
+  note(draft?'Private draft saved • Nothing published':'Private draft discarded • TV revision '+version);
+ }catch(e){note(e.message,true)}finally{$('discard').disabled=false;draw()}
+}
+$('draft').onclick=()=>savePrivate('draft');
+$('discard').onclick=()=>{
+ if(confirmDiscard)return savePrivate('discard');
+ confirmDiscard=true;$('discard').textContent='Confirm discard and restore published version';
+};
 $('release').onclick=async()=>{
  if(version===null||!confirm('Publish the entire reviewed TV working copy? Removed episodes will leave the network. Upcoming titles and times will be public.'))return;
  $('release').disabled=true;
  try{const snapshot=clean(data);
- const r=await fetch('/api/tv-studio',{method:'PUT',headers:{'Content-Type':'application/json','If-Match':version},body:JSON.stringify(snapshot)});
+ const r=await fetch('/api/tv-studio',{method:'PUT',headers:{'Content-Type':'application/json','If-Match':version,'X-TV-Version':draftVersion},body:JSON.stringify(snapshot)});
  if(!r.ok)throw Error(r.status===409?'Another editor published first. Export changes and reload.':'Release not confirmed. Check access and catalog size.');
- version=(await r.json()).revision;saved=snapshot;note('Published TV revision '+version+'. Check the public schedule.');draw()
+ version=(await r.json()).revision;saved=snapshot;draft=null;note('Published TV revision '+version+'. Check the public schedule.');draw()
  }catch(e){note(e.message,true)}
 };
 $('file').onchange=()=>{if(file)URL.revokeObjectURL(file);if(!$('file').files[0])return;file=URL.createObjectURL($('file').files[0]);$('preview').src=file;$('preview').hidden=false};
@@ -91,6 +114,6 @@ $('zone').textContent='Times use '+Intl.DateTimeFormat().resolvedOptions().timeZ
 $('mode').textContent=local?'Local preparation only. Export your file, then import it in the executive TV Studio after Master sign-in.':'Executive workspace · TV releases are separate from marketing campaigns.';
 if(local){const a=document.createElement('a');a.href=origin+'/sso/start';a.textContent=' Open Master sign-in → Marketing → TV Studio';$('mode').append(a);note('Local working copy • Nothing published')}
 else try{
- const r=await fetch('/api/tv-studio',{cache:'no-store'});if(!r.ok)throw Error();const state=await r.json();data=clean(state.data);saved=structuredClone(data);version=state.revision;stats=state.stats;note('Connected • TV revision '+version)
+ const r=await fetch('/api/tv-studio',{cache:'no-store'});if(!r.ok)throw Error();const state=await r.json();saved=clean(state.data);draft=state.draft?clean(state.draft):null;draftVersion=state.draftVersion??null;data=structuredClone(draft||saved);version=state.revision;stats=state.stats;note((draft?'Private draft restored':'Connected')+' • TV revision '+version)
 }catch{note('Executive studio unavailable. Sign in through Master. Publishing is disabled.',true)}
 draw();
