@@ -432,6 +432,7 @@ function renderProducts(){
   }
 }
 closeProduct();
+const discoveryDrafts=new Map();
 init();
 
 
@@ -489,7 +490,20 @@ function renderAudience(){
 }
 
 // Content-based recommendations. No user data leaves the planner during ranking.
-function discoverOrganizations(index, product, records, focus=''){
+function parsePublicList(raw){
+  const rows=raw.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  if(rows.length>200)throw Error('Use up to 200 organizations at a time.');
+  return rows.map((line,i)=>{
+    const [name,website,tags,extra]=line.split('|').map(s=>s.trim());
+    const invalid=()=>new Error('Check entry '+(i+1)+'. Use name | https://website | keywords, with no private data.');
+    if(!name||!website||!tags||extra!==undefined||name.length>150||tags.length>300)throw invalid();
+    let u;
+    try{u=new URL(website)}catch{throw invalid()}
+    if(u.protocol!=='https:'||!u.hostname.includes('.')||u.username||u.password||u.port||u.search||u.hash||u.href.length>500)throw invalid();
+    return [name,u.host+u.pathname.replace(/\/$/,''),tags];
+  });
+}
+function discoverOrganizations(index, product, records, focus='',additional=[]){
   const directory=[
     ['Autism Society','autismsociety.org','Autism services, families, disability support and community resources'],
     ['National Association of Community Health Centers','www.nachc.org','Community health centers, clinics and healthcare leadership'],
@@ -509,10 +523,16 @@ function discoverOrganizations(index, product, records, focus=''){
   const tokens=s=>new Set(s.toLowerCase().match(/[a-z0-9]+/g)?.filter(w=>w.length>2&&!['and','the','for','with'].includes(w)));
   const key=s=>s.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/\/+$/,'');
   const known=new Set(records.filter(a=>a.brand===index||a.consent==='Opted out').flatMap(a=>[key(a.name),key(a.profile)]));
-  const docs=directory.map(([name,domain,industry])=>({name,industry,profile:'https://'+domain+'/',terms:tokens(name+' '+industry)}));
+  const docs=[...additional,...directory].map(([name,domain,industry])=>({name,industry,profile:'https://'+domain+(domain.includes('/')?'':'/'),terms:tokens(name+' '+industry)}));
   const weights=new Map();
   for(const [input,w] of [[seed,1],[product?.audience||'',3],[focus,5]]){
     for(const term of tokens(input))weights.set(term,(weights.get(term)||0)+w);
+  }
+  // Learn a bounded preference from reviewed organizations in this business.
+  for(const a of records){
+    if(a.brand!==index||a.consent==='Opted out'||!['Approved to follow','Following','Connected','Follower'].includes(a.status))continue;
+    if(product&&a.productId!==product.id)continue;
+    for(const t of tokens(a.industry))weights.set(t,Math.min(8,(weights.get(t)||0)+0.5));
   }
   // Binary TF-IDF cosine ranking, with a weighted query vector.
   const idf=new Map();
@@ -524,32 +544,48 @@ function discoverOrganizations(index, product, records, focus=''){
     const dot=matches.reduce((sum,t)=>sum+weights.get(t)*idf.get(t)**2,0);
     const score=dot/(norm*Math.hypot(...[...d.terms].map(t=>idf.get(t))));
     return {...d,score,matches};
-  }).filter(d=>d.score>0).sort((a,b)=>b.score-a.score).slice(0,5);
+  }).filter(d=>d.score>0).sort((a,b)=>b.score-a.score).filter(d=>{
+    if(known.has(key(d.profile))||known.has(key(d.name)))return false;
+    known.add(key(d.profile));known.add(key(d.name));return true;
+  }).slice(0,10);
 }
 
 function discoveryPanel(panel,product,records,review){
   const box=el('details','',panel);
   el('summary','AI Audience Discovery',box);
-  el('p','Rank 13 public organizations by business, selected product audience and optional keywords. Matching runs locally. Review each website before saving. No outreach is sent.',box);
+  el('p','Rank public organizations using your business, selected product audience, reviewed relationships and keywords. Includes 13 starter organizations. Review each website before saving. No outreach is sent.',box);
   const focus=el('input','',el('label','Optional keywords',box));
   focus.maxLength=120;
+  const extra=el('textarea','',el('label','Optional public organizations, one per line',box));
+  extra.placeholder='Organization | https://example.org | digital inclusion, connectivity';
+  extra.maxLength=100000;extra.rows=3;
+  const currentBrand=brand;
+  const draft=discoveryDrafts.get(currentBrand);
+  if(draft){focus.value=draft.focus;extra.value=draft.extra}
+  const remember=()=>discoveryDrafts.set(currentBrand,{focus:focus.value,extra:extra.value});
+  for(const input of [extra,focus])input.addEventListener('input',remember);
+  el('p','Enter up to 200 public organizations. Use a vertical bar between name, HTTPS website and keywords. Matching runs in this tab. Only accounts you review and save go into shared storage.',box);
   const find=button('Find organizations',box,()=>{
     results.replaceChildren();
     const selected=(db.products||[]).find(p=>p.brand===brand&&p.id===product.value);
-    const list=discoverOrganizations(brand,selected,records,focus.value);
+    let added;
+    try{added=parsePublicList(extra.value)}catch(e){el('p',e.message,results);return}
+    const list=discoverOrganizations(brand,selected,records,focus.value,added);
+    if(list.length)el('p','Top matches • '+list.length+' shown. These are suggestions only.',results);
     if(!list.length)el('p','No new matches in this directory.',results);
     for(const d of list){
       const item=el('article','',results);
       el('strong',d.name,item);
       el('p',d.industry,item);
       el('p','Matched on '+d.matches.join(', '),item);
-      const link=el('a','Visit website',item);
+      const link=el('a','Visit '+new URL(d.profile).hostname,item);
       link.href=d.profile;link.target='_blank';link.rel='noopener noreferrer';
       button('Review organization',item,()=>review(d));
     }
   });
   const results=el('div','',box);results.setAttribute('aria-live','polite');
   product.addEventListener('change',()=>results.replaceChildren());
+  extra.addEventListener('input',()=>results.replaceChildren());
   focus.addEventListener('input',()=>results.replaceChildren());
   box.addEventListener('toggle',()=>{if(box.open&&!results.childElementCount)find.click();});
 }
