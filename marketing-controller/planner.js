@@ -461,6 +461,14 @@ function renderAudience(){
   const last=field('Last engagement','date');
   const notes=field('Campaign history / conversion notes');
   let editingId=null;
+  discoveryPanel(panel,product,records,d=>{
+    if((editingId||Array.from(form.elements).some(n=>n!==product&&(n.tagName==='SELECT'?n.selectedIndex>0:n.value)))&&!confirm('Replace your unsaved audience changes?'))return;
+    const selected=product.value;
+    editingId=null;form.reset();product.value=selected;
+    name.value=d.name;profile.value=d.profile;industry.value=d.industry;
+    platform.value='Website';status.value='Identified';consent.value='Unknown';
+    name.focus();form.scrollIntoView({block:'center'});
+  });
   const submit=el('button','Save audience account',form);submit.type='submit';
   button('Clear',form,()=>{editingId=null;form.reset();});
   form.onsubmit=async e=>{
@@ -478,4 +486,70 @@ function renderAudience(){
     button('Edit relationship',row,()=>{editingId=a.id;name.value=a.name;platform.value=a.platform;profile.value=a.profile;industry.value=a.industry;product.value=a.productId;status.value=a.status;consent.value=a.consent;evidence.value=a.evidence;last.value=a.last;notes.value=a.notes;form.scrollIntoView();});
     button('Archive',row,async()=>{if(confirm('Archive this account?'))await save({...db,audience:records.map(x=>x.id===a.id?{...x,status:'Archived'}:x)},'Audience account archived.');});
   }
+}
+
+// Content-based recommendations. No user data leaves the planner during ranking.
+function discoverOrganizations(index, product, records, focus=''){
+  const directory=[
+    ['Autism Society','autismsociety.org','Autism services, families, disability support and community resources'],
+    ['National Association of Community Health Centers','www.nachc.org','Community health centers, clinics and healthcare leadership'],
+    ['National Council on Aging','www.ncoa.org','Older adults, senior benefits, aging and wellness'],
+    ['USAging','www.usaging.org','Aging agencies, senior community services and caregivers'],
+    ['National Digital Inclusion Alliance','www.digitalinclusion.org','Digital inclusion, internet access and connectivity'],
+    ['EveryoneOn','www.everyoneon.org','Affordable internet, family connectivity and digital skills'],
+    ['Human-I-T','www.human-i-t.org','Digital access, affordable devices and internet'],
+    ['SCORE','www.score.org','Small business mentoring, entrepreneurs and workshops'],
+    ["Entrepreneurs' Organization",'www.eonetwork.org','Entrepreneurs, founders, networking and peer learning'],
+    ['Toastmasters International','www.toastmasters.org','Leadership, communication and public speaking'],
+    ["America’s SBDC",'americassbdc.org','Small business development, consulting and training'],
+    ['U.S. Chamber of Commerce','www.uschamber.com','Business advocacy, technology and enterprise'],
+    ['NFIB','www.nfib.com','Small business owners and advocacy']
+  ];
+  const seed=['autism clinics healthcare families health','senior aging caregivers older adults','connectivity affordable digital internet devices','entrepreneurs networking communication founders mentoring','small business technology enterprise consulting'][index];
+  const tokens=s=>new Set(s.toLowerCase().match(/[a-z0-9]+/g)?.filter(w=>w.length>2&&!['and','the','for','with'].includes(w)));
+  const key=s=>s.trim().toLowerCase().replace(/^https?:\/\/(www\.)?/,'').replace(/\/+$/,'');
+  const known=new Set(records.filter(a=>a.brand===index||a.consent==='Opted out').flatMap(a=>[key(a.name),key(a.profile)]));
+  const docs=directory.map(([name,domain,industry])=>({name,industry,profile:'https://'+domain+'/',terms:tokens(name+' '+industry)}));
+  const weights=new Map();
+  for(const [input,w] of [[seed,1],[product?.audience||'',3],[focus,5]]){
+    for(const term of tokens(input))weights.set(term,(weights.get(term)||0)+w);
+  }
+  // Binary TF-IDF cosine ranking, with a weighted query vector.
+  const idf=new Map();
+  for(const {terms} of docs)for(const t of terms)idf.set(t,(idf.get(t)||0)+1);
+  for(const [t,n] of idf)idf.set(t,1+Math.log((docs.length+1)/(n+1)));
+  const norm=Math.hypot(...Array.from(weights,([t,w])=>w*(idf.get(t)||0)))||1;
+  return docs.filter(d=>!known.has(key(d.name))&&!known.has(key(d.profile))).map(d=>{
+    const matches=[...d.terms].filter(t=>weights.has(t));
+    const dot=matches.reduce((sum,t)=>sum+weights.get(t)*idf.get(t)**2,0);
+    const score=dot/(norm*Math.hypot(...[...d.terms].map(t=>idf.get(t))));
+    return {...d,score,matches};
+  }).filter(d=>d.score>0).sort((a,b)=>b.score-a.score).slice(0,5);
+}
+
+function discoveryPanel(panel,product,records,review){
+  const box=el('details','',panel);
+  el('summary','AI Audience Discovery',box);
+  el('p','Rank 13 public organizations by business, selected product audience and optional keywords. Matching runs locally. Review each website before saving. No outreach is sent.',box);
+  const focus=el('input','',el('label','Optional keywords',box));
+  focus.maxLength=120;
+  const find=button('Find organizations',box,()=>{
+    results.replaceChildren();
+    const selected=(db.products||[]).find(p=>p.brand===brand&&p.id===product.value);
+    const list=discoverOrganizations(brand,selected,records,focus.value);
+    if(!list.length)el('p','No new matches in this directory.',results);
+    for(const d of list){
+      const item=el('article','',results);
+      el('strong',d.name,item);
+      el('p',d.industry,item);
+      el('p','Matched on '+d.matches.join(', '),item);
+      const link=el('a','Visit website',item);
+      link.href=d.profile;link.target='_blank';link.rel='noopener noreferrer';
+      button('Review organization',item,()=>review(d));
+    }
+  });
+  const results=el('div','',box);results.setAttribute('aria-live','polite');
+  product.addEventListener('change',()=>results.replaceChildren());
+  focus.addEventListener('input',()=>results.replaceChildren());
+  box.addEventListener('toggle',()=>{if(box.open&&!results.childElementCount)find.click();});
 }
