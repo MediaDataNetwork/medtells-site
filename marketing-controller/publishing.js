@@ -67,7 +67,7 @@
     };
   };
   const hint=document.querySelector('#queue').previousElementSibling;
-  hint.textContent='Custom publication dates • Pacific time. Save and approve, then review delivery. Edits cancel queued posts. Sending cannot be recalled.';
+  hint.textContent='Custom publication dates • Pacific time. Save and approve, then review delivery. Edits cancel pending automatic deliveries. Change external schedules on the network itself.';
   let data=null,requestNumber=0;
   const dateText=due=>new Date(due*1000).toLocaleString('en-US',{timeZone:'America/Los_Angeles',weekday:'short',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
   const read=async (body)=>{
@@ -145,9 +145,19 @@
     if(!list.length)el('small','No scheduled deliveries for this business.',section);
     for(const j of list){
       const row=el('article','',section);
-      el('strong',j.title+' • '+j.state,row);
+      const outside=j.receipt==='external-schedule';
+      el('strong',j.title+' • '+(outside&&j.state==='Accepted'?'Scheduled externally':j.state),row);
+      if(outside&&j.state==='Accepted'){
+        el('p','Recorded by an executive. Verify changes on the network. MEDTells will not send another copy.',row);
+        if(j.due<=Date.now()/1000)button('Record published',row,()=>{
+          if(confirm('Did you verify this post was published on '+j.target+'?'))update({id:j.id,action:'externalPublished',confirm:true});
+        });
+        button('Record cancellation',row,()=>{
+          if(confirm('Did you cancel this post on '+j.target+'? This only updates the MEDTells record and permits scheduling again.'))update({id:j.id,action:'externalCancelled',confirm:true});
+        }).className='secondary';
+      }
       el('p',j.channel+' · '+j.target+' · '+dateText(j.due),row);
-      if(j.receipt)el('p','Network receipt '+j.receipt,row);
+      if(j.receipt&&!outside)el('p','Network receipt '+j.receipt,row);
       if(j.media)el('p',j.media,row);
       if(['Scheduled','Manual'].includes(j.state))button('Cancel delivery',row,()=>{if(confirm('Cancel this queued delivery?'))update({action:'cancel',id:j.id})}).className='secondary';
       if(j.state==='Manual'){
@@ -159,14 +169,45 @@
     }
   };
   window.offerDelivery=(n,c)=>{
+    button('Copy caption',n,async()=>{
+      try{await navigator.clipboard.writeText(c.content);notify('Caption copied.')}
+      catch{const field=el('textarea','',n);field.value=c.content;field.readOnly=true;field.select();notify('Copy the selected caption.')}
+    }).className='secondary';
     if(!data)return;
+    const existing=data.rows.find(j=>j.campaign===c.id&&!['Cancelled','Expired','Blocked'].includes(j.state));
+    if(existing){
+      const outside=existing.receipt==='external-schedule';
+      const label=outside&&existing.state==='Accepted'?'Scheduled externally':existing.state;
+      el('p',label+' • '+existing.target+' • '+dateText(existing.due),n);
+      if(outside)el('small','Check the network before making changes. Editing this draft does not change the external post.',n);
+      return;
+    }
+    if(Object.hasOwn(data.targets[brand],c.channel)){
+      const manualPanel=el('details','',n);
+      el('summary','Record an external schedule',manualPanel);
+      el('p','Only use this after '+c.channel+' confirms a scheduled post. This records the destination and prevents a duplicate delivery. It does not publish.',manualPanel);
+      if(c.channel==='Facebook'){
+        const link=el('a','View MEDTells, Inc. Facebook schedule',manualPanel);
+        link.href='https://business.facebook.com/latest/posts/scheduled_posts?asset_id=1533072333220260';
+        link.target='_blank';link.rel='noopener noreferrer';
+      }
+      const entry=el('form','',manualPanel);
+      const page=el('input','',el('label','Confirmed page or account name',entry));
+      page.required=true;page.maxLength=100;page.autocomplete='off';
+      const when=el('input','',el('label',c.date+' • Pacific time',entry));
+      when.type='time';when.step='300';when.required=true;when.value=c.suggestedTime||'08:00';
+      const submit=el('button','Record confirmed schedule',entry);submit.type='submit';
+      entry.onsubmit=async e=>{
+        e.preventDefault();
+        if(!page.value.trim()||!confirm('Record this confirmed schedule without sending?\n\n'+[c.title,c.channel,page.value.trim(),c.date+' '+when.value+' Pacific'].join('\n')))return;
+        submit.disabled=true;
+        await update({action:'recordExternal',confirm:true,id:c.id,revision,time:when.value,target:page.value.trim()});
+      };
+    }
     const target=data.targets[brand][c.channel],manual=c.channel==='TikTok';
     if(!target||(!manual&&!data.enabled)){
       el('p',!Object.hasOwn(data.targets[brand],c.channel)?'Manual export only.':!target?'Account not connected.':'Automatic delivery is off.',n);
       return;
-    }
-    if(data.rows.some(j=>j.campaign===c.id&&!['Cancelled','Expired','Blocked'].includes(j.state))){
-      el('p','See delivery queue below.',n);return;
     }
     const panel=el('details','',n);
     el('summary',manual?'Review manual reminder':'Review delivery',panel);
