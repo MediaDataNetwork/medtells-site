@@ -221,6 +221,15 @@ async function init(){
       const raw=localStorage.getItem(key);if(raw)db=validate(JSON.parse(raw));
     }
     clearEditor();render();main.inert=false;if(shared)window.refreshDelivery?.();
+    if(shared&&location.hash.startsWith('#tv=')){
+      const raw=location.hash.slice(4);history.replaceState(null,'','/');
+      try{
+        const [title,copy]=JSON.parse(decodeURIComponent(raw));
+        if(typeof title==='string'&&typeof copy==='string'&&title.length<=160&&copy.length<=12000&&confirm('Load this unsaved TV draft for review?\n\n'+title+'\n'+copy)){
+         $('title').value=title;$('content').value=copy;$('title').focus();
+        }
+      }catch{}
+    }
   }catch{main.textContent='Workspace unavailable. Check your sign-in or browser storage and reload. No data has been replaced.'}
 }
 const catalog=el('section','',document.querySelector('main'));
@@ -644,3 +653,4 @@ function discoveryPanel(panel,product,records,review){
   focus.addEventListener('input',()=>results.replaceChildren());
   box.addEventListener('toggle',()=>{if(box.open&&!results.childElementCount)find.click();});
 }
+
