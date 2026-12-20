@@ -14,3 +14,71 @@
 @media(max-width:1050px){.sc-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sc-card{padding:24px 36px}}
 @media(max-width:600px){.sc-grid{grid-template-columns:1fr;gap:12px}.sc-card{min-height:195px;border-radius:100px;padding:24px 36px}.sc-card h3{font-size:1.08rem}.sc-quick a{padding:12px 16px}.sc-market button{padding:10px 14px}.sc-result{padding:16px 24px}}
 @media(max-width:340px){.sc-card{border-radius:76px;padding:22px 28px}.sc-quick{grid-template-columns:1fr}}
+
+/* Solution Center medallions. Only the milled bezel moves. */
+#sc-categories {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  align-items:center; justify-items:center;
+  gap:clamp(22px,2.4vw,36px) 18px;
+  padding:12px 0 28px;
+}
+#sc-categories .sc-card {
+  --metal:conic-gradient(from 18deg,#b87a2c,#ffe6a7 8%,#fff7da 12%,#c88838 21%,#80501c 25%,#f5c569 33%,#fff4cc 39%,#d79e48 47%,#986024 53%,#ffdc87 60%,#fffae7 66%,#b3782d 75%,#ebbe6a 80%,#fff7d4 89%,#b87a2c);
+  position:relative;isolation:isolate;box-sizing:border-box;
+  inline-size:min(100%,21rem);aspect-ratio:1;min-height:0;
+  border:0;border-radius:999px;gap:7px;padding:34px clamp(34px,3.6vw,54px);
+  color:#10354a;background:#b57c33;
+  box-shadow:0 2px 0 #a97431,0 5px 0 #805023,0 7px 2px #092d3544,0 15px 22px -8px #08394955;
+  text-align:center;
+}
+#sc-categories .sc-card::before,#sc-categories .sc-card::after {
+  content:"";position:absolute;pointer-events:none;border-radius:inherit;
+}
+#sc-categories .sc-card::before {
+  inset:0;z-index:-2;
+  background:repeating-conic-gradient(#653b1255 0deg .45deg,#fff8cc5c .6deg 1deg,transparent 1.1deg 2.5deg),var(--metal);
+  box-shadow:inset 0 0 0 1px #996123,inset 0 0 0 3px #ffefbb,inset 0 0 0 4px #976223;
+}
+#sc-categories .sc-card::after {
+  inset:21px;z-index:-1;
+  background:radial-gradient(ellipse at 36% 25%,#fff 16%,#fcfcf7 49%,#e4f1ee 88%,#bad5d0);
+  box-shadow:inset 0 2px 7px #16413940,inset 0 0 0 2px #fff8dc,
+    0 0 0 2px #cf9b48,0 0 0 3px #fff0b4,0 0 0 9px #075756,
+    0 0 0 10px #043137,0 0 0 11px #fff1b8,0 0 0 12px #9e6829;
+}
+#sc-categories .sc-mark {
+  position:relative;isolation:isolate;flex:none;
+  width:56px;min-width:0;height:56px;padding:0;
+  color:#fff0bc;background:var(--metal);
+  box-shadow:0 2px 0 #956227,0 5px 9px #143b4030;
+}
+#sc-categories .sc-mark::before {
+  content:"";position:absolute;inset:3px;border-radius:50%;z-index:-1;
+  background:linear-gradient(145deg,#168f85,#04545a 58%,#073441);
+  box-shadow:inset 0 1px 3px #031f30a6,inset 0 -1px 1px #affff052;
+}
+#sc-categories .sc-mark svg {display:block;width:30px;height:30px;filter:drop-shadow(0 1px 1px #0b303e)}
+#sc-categories h3 {font-size:1.125rem;line-height:1.18;color:#10364a;letter-spacing:-.02em;text-wrap:balance;margin-top:4px}
+#sc-categories p {color:#38535c;line-height:1.4;font-size:.9rem;text-wrap:balance}
+#sc-categories .sc-open {font-size:.84rem;color:#05625e;letter-spacing:.02em}
+@media(max-width:990px){#sc-categories{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:665px){#sc-categories{grid-template-columns:1fr}}
+@media(max-width:370px){
+  #sc-categories .sc-card{padding:32px;gap:4px}
+  #sc-categories .sc-mark{width:45px;height:45px}
+  #sc-categories .sc-mark svg{width:25px;height:25px}
+  #sc-categories h3{font-size:1rem}
+  #sc-categories p{font-size:.86rem}
+}
+@keyframes sc-bezel{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:no-preference){
+  #sc-categories .sc-card{transition:transform .28s,box-shadow .28s}
+  #sc-categories .sc-card::before{animation:sc-bezel 4s ease-in-out 1}
+  #sc-categories .sc-card:is(:hover,:focus-visible){
+    transform:translateY(-4px);
+    box-shadow:0 2px 0 #a97431,0 5px 0 #805023,0 8px 3px #092d3533,0 21px 26px -8px #08394960;
+  }
+  #sc-categories .sc-card:is(:hover,:focus-visible)::before{animation:sc-turn 6s linear infinite}
+}
+@keyframes sc-turn{to{transform:rotate(360deg)}}
+@media(forced-colors:active){#sc-categories .sc-card{border:3px double LinkText}}
