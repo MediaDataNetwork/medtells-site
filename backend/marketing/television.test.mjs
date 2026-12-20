@@ -5,7 +5,8 @@ import {origin,empty,clean,available,channels} from '../../marketing-controller/
 const sql=new DatabaseSync(':memory:');
 const DB={batch:a=>a.map(q=>q.run()),prepare(q){const s=sql.prepare(q);let args=[];return {bind(...a){args=a;return this},run:()=>({meta:s.run(...args)}),first:()=>s.get(...args),all:()=>({results:s.all(...args)})}}};
 const user={kind:'master-owner-v1',fingerprint:'demo'},env={DB,LIMIT:{limit:async()=>({success:true})}};
-const req=(path='/api/tv-studio',data=null,v=0,who=user,source=origin)=>{const body=data?JSON.stringify(data):undefined;return television(new Request(origin+path,{method:body?'PUT':'GET',headers:{origin:source,'content-length':String(body?.length||0),'content-type':'application/json','if-match':String(v)},body}),env,who)};
+let stamp=0;
+const req=(path='/api/tv-studio',data=null,v=0,who=user,source=origin,action="publish")=>{const body=data?JSON.stringify(data):undefined;return television(new Request(origin+path,{method:body?'PUT':'GET',headers:{origin:source,'content-length':String(body?.length||0),'content-type':'application/json','if-match':String(v),'x-tv-action':action,'x-tv-version':String(stamp)},body}),env,who)};
 assert.equal(channels.length,12);
 assert.equal((await req(undefined,null,0,null)).status,403);
 assert.equal((await req(undefined,null,0,{kind:'direct'})).status,403);
@@ -15,6 +16,16 @@ const sample={channels:[],shows:[{id:'s1',station:'training',name:'Master'}],epi
 for(const change of [{approved:false},{url:'javascript:alert(1)'},{start:''},{episode:-1},{show:'bogus'},{poster:'https://bad.invalid/a.jpg'}])assert.throws(()=>clean({...sample,episodes:[{...p,...change}]}));
 assert.throws(()=>clean({...sample,episodes:[p,{...p,id:'t2'}]}));
 assert.equal((await req(undefined,sample,0,user,'https://bad.invalid')).status,403);
+const saveDraft=(action='draft')=>req(undefined,sample,0,user,origin,action);
+assert.equal((await saveDraft()).status,200);
+assert.equal((await saveDraft()).status,409);
+assert.equal((await req(undefined,sample)).status,409);
+assert.equal((await (await req()).json()).draft.episodes[0].title,'Interview');
+assert.equal((await (await req('/tv-feed',null,0,null)).json()).shows.length,0);
+stamp++;
+assert.equal((await saveDraft('discard')).status,200);
+assert.equal((await (await req()).json()).draft,null);
+stamp++;
 assert.equal((await req(undefined,sample)).status,200);
 assert.equal((await req(undefined,sample)).status,409);
 const feed=await (await req('/tv-feed',null,0,null)).json();
@@ -27,5 +38,5 @@ const count=()=>television(new Request(origin+'/tv-count',{method:'POST',headers
 assert.equal((await count()).status,200);
 assert.equal((await (await req()).json()).stats[0].n,1);
 sample.shows[0].station='kids';await req(undefined,sample,2);assert.equal((await count()).status,404);
-assert.equal(sql.prepare("SELECT count(*) as n FROM sqlite_master WHERE type='table'").get().n,2);
+assert.equal(sql.prepare("SELECT count(*) as n FROM sqlite_master WHERE type='table'").get().n,3);
 console.log('PASS owner, 12 channels, validation, future/live/ended releases, conflicts, isolated analytics');
