@@ -1,0 +1,35 @@
+#autism-channel[hidden]{display:none!important}
+.view-autism #home>:not(#autism-channel):not(#stream-results):not(#stream-list){display:none!important}
+.view-autism .stream-nav .sideLink[data-nav=home]{border-color:transparent}
+.view-autism .stream-autism-link{color:#fff;border-bottom:2px solid var(--accent)}
+#autism-channel{scroll-margin-top:100px;margin-block:14px 60px;color:#f6fafc}
+.ac-heading{background:linear-gradient(100deg,#0c1b2b 10%,#0c1b2bee 50%,#09172777),url('/autism-tv/channel-3/02_more_than_words.jpg') center right/cover;border:1px solid #334961;border-radius:20px;padding:clamp(18px,3vw,40px);margin-bottom:24px}
+.ac-crumbs,.ac-picker{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
+.ac-crumbs{margin-bottom:22px;font-weight:650;color:#c5f5f1}
+.ac-crumbs a:hover{text-decoration:underline}
+.ac-label{font-size:12px;letter-spacing:.15em;font-weight:750;color:#78e6d7}
+.ac-heading h1{font-size:clamp(32px,5vw,64px);line-height:1.08;letter-spacing:-.035em;margin:7px 0 12px;text-wrap:balance}
+.ac-heading p{font-size:1.04rem;line-height:1.55;max-width:55ch;color:#e0ebf8;margin:0}
+.ac-picker{margin-top:20px;gap:8px}
+.ac-picker a{font-size:.86rem;color:#fff;border:1px solid #56808e;background:#0c1b2be6;border-radius:24px;padding:10px 14px}
+.ac-picker a:hover,.ac-picker a[aria-current]{background:#81eadd;color:#062333;border-color:#81eadd}
+.ac-grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr))}
+.ac-shows{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ac-show{background:#152339;color:inherit;border:1px solid #32425a;border-radius:15px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.ac-show:hover,.ac-show:focus-visible{border-color:#65e3d4;background:#183248}
+.ac-frame{position:relative;aspect-ratio:16/9;background:#20384a}
+.ac-cover{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.ac-count{position:absolute;bottom:10px;left:12px;border-radius:6px;background:#071626ef;font-size:12px;font-weight:700;padding:4px 9px}
+.ac-copy{padding:17px;display:flex;flex:1;flex-direction:column;gap:9px}
+.ac-copy h2{font-size:1.2rem;line-height:1.2;margin:0;letter-spacing:-.015em}
+.ac-copy p{color:#c0d2e1;font-size:.92rem;margin:0 0 9px;line-height:1.45}
+.ac-more{margin-top:auto;font-weight:700;color:#86e6d8;font-size:.89rem}
+.ac-programs .stream-card{width:100%;max-width:410px;justify-self:start}
+.ac-programs .stream-card-open small{font-size:14px;line-height:1.45;color:#c8d6e6;white-space:normal}
+.ac-programs .stream-card h4{font-size:1.08rem;line-height:1.3}
+.ac-programs .show-summary{display:none!important}
+.ac-programs .stream-tag{white-space:normal}
+.ac-episode-links{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:8px}
+.ac-episode-links button{padding:9px 14px;border-radius:9px;border:1px solid #59daca;color:#bdfdf6;background:#102533}
+@media(max-width:1120px){.ac-shows{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.ac-shows{grid-template-columns:1fr}.ac-grid{gap:16px}.ac-heading{background-position:center}.ac-picker{flex-wrap:nowrap;overflow-x:auto;padding:5px}.ac-picker a{flex:none}.ac-heading p{font-size:.94rem}}
