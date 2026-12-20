@@ -100,6 +100,8 @@ function render(){
     el('strong',c.title,n);
     el('p',new Date(c.date+'T12:00').toLocaleDateString('en-US',{dateStyle:'full'})+' · '+c.channel+' · '+c.status+(c.suggestedTime?' · Suggested '+c.suggestedTime+' PT':''),n);
     el('p',c.content,n);
+    const warnings=reviewCopy(offer,c);
+    if(warnings.length)el('p','Copy review • '+warnings.join(' '),n);
     button('Edit',n,()=>{
       if(($('title').value||$('content').value)&&!confirm('Discard unsaved campaign edits?'))return;
       editing=c.id;selectedOffer=c.productId;fields.forEach(k=>$(k).value=c[k]);
@@ -107,6 +109,7 @@ function render(){
     }).className='secondary';
     button(c.status==='Approved'?'Revoke approval':'Approve',n,()=>{
       const status=c.status==='Draft'?'Approved':'Draft';
+      if(status==='Approved'&&warnings.length&&!confirm(reviewMessage(warnings)))return;
       save({...db,campaigns:db.campaigns.map(x=>x.id===c.id?{...x,status}:x)},status+' • No messages sent');
     });
     if(shared&&c.status==='Approved')window.offerDelivery?.(n,c);
@@ -242,6 +245,11 @@ for(const [key,label,max] of [
   if(key==='url')input.type='url';
   input.oninput=()=>input.setCustomValidity('');
 }
+const productHelp=el('p','',productForm);
+productHelp.setAttribute('aria-live','polite');
+productForm.addEventListener('input',()=>{
+  productHelp.textContent=reviewCopy(Object.fromEntries(Object.entries(inputs).map(([k,input])=>[k,input.value]))).join(' ');
+});
 el('button','Save product',productForm).type='submit';
 button('Cancel',productForm,closeProduct).className='secondary';
 const list=el('div','',catalog);
@@ -251,6 +259,7 @@ function closeProduct(){
 function openProduct(p){
   if(!productForm.hidden&&!confirm('Discard unsaved product changes?'))return;
   productId=p?.id;
+  productHelp.textContent=p?.id?reviewCopy(p).join(' '):'';
   subtitle.textContent=(p?.id?'Edit product for ':'Add product for ')+businesses[brand][0];
   for(const [k,input] of Object.entries(inputs)){
     input.setCustomValidity('');
@@ -281,6 +290,8 @@ productForm.onsubmit=async e=>{
   }
   const products=db.products||[];
   if(products.some(x=>x.id!==p.id&&x.brand===brand&&x.name.toLowerCase()===p.name.toLowerCase()))return notify('This product already exists. Edit it or use another name.');
+  const warnings=reviewCopy(p);
+  if(warnings.length&&!confirm(reviewMessage(warnings)))return;
   const next={...db,products:productId?products.map(x=>x.id===p.id?p:x):[...products,p]};
   await save(next,'Product saved');
   if(db===next)closeProduct();
@@ -290,6 +301,36 @@ function nextMonday(now=new Date()){
   d.setUTCDate(d.getUTCDate()+7-(d.getUTCDay()+6)%7);
   return d.toISOString().slice(0,10);
 }
+// Shared copy review for every product, including products created after deployment.
+function reviewCopy(p,c){
+  const issues=new Set();
+  const prices=s=>Array.from(s.matchAll(/\$\s*(\d[\d,]*(?:\.\d{1,2})?)/g),m=>Number(m[1].replaceAll(',','')));
+  const value=c?c.title+'\n'+c.content:[p.name,p.action,p.benefit,p.price].join('\n');
+  const text=value.replace(/https?:\/\/\S+/g,'');
+  if(/\*\*|__[^_]+__/.test(text))issues.add('Remove Markdown formatting that may appear as literal symbols.');
+  if(/\b([a-z]{3,})\s+\1\b/i.test(text))issues.add('Check for a repeated word.');
+  if(/\b(?:moibile|unlimted|recieve|teh|coveearn)\b/i.test(text))issues.add('Check spelling in the product name and caption.');
+  if(/\b[A-Z]{2}[a-z]{3,}\b/.test(text)&&/(?:\b[A-Z]{2}[a-z]{3,}\b.*\b[A-Za-z]{10,}\b|\bLStay\b)/.test(text))issues.add('Check for words pasted together.');
+  if(!c&&p.action.split(/\s+/).length>9)issues.add('Shorten the call to action to one clear instruction.');
+  const reference=prices(p?.price||'');
+  if(reference.length&&prices(value).some(n=>!reference.includes(n)))issues.add('Check prices against the saved offer ('+p.price+').');
+  if(c&&prices(value).length&&/annual|yearly/i.test(p?.price||'')&&!/annual|yearly/i.test(value))issues.add('Include the annual billing condition with the price.');
+  if(!c&&/https?:\/\//i.test(p.benefit))issues.add('Keep the link in the landing page field to avoid repeating it.');
+  if(c&&/\b(?:undefined|null|TODO|TBD)\b|\{\{[^}]+\}\}/i.test(value))issues.add('Replace unfinished text.');
+  if(c&&new Set(c.content.match(/https?:\/\/\S+/g)||[]).size<(c.content.match(/https?:\/\/\S+/g)||[]).length)issues.add('Remove the duplicate link.');
+  if(c&&p&&p.state&&p.state!=='Active')issues.add('The linked product is no longer active.');
+  return [...issues];
+}
+function reviewMessage(issues){
+  return 'Review before continuing\n\n'+issues.map(s=>'• '+s).join('\n')+'\n\nContinue with this copy?';
+}
+function productCaption(p,opening='',extra=''){
+  const name=p.name.trim();
+  const benefit=p.benefit.replace(/https?:\/\/\S+/g,u=>u===p.url?'':u).replace(/\*\*([^*]+)\*\*/g,'$1').trim();
+  return [opening,opening.includes(name)||benefit.includes(name)?'':name,benefit,
+    p.price&& !benefit.includes(p.price)?p.price:'',p.action.trim()+' → '+p.url,extra].filter(Boolean).join('\n\n');
+}
+
 const themes=[
   ['Identify the problem','What would you like to simplify?','Where does your current process slow down?','Which task would you change first?'],
   ['Show the product','What does getting started look like?','Here’s what you get.','Ready to take a closer look?'],
@@ -322,9 +363,9 @@ function draftSeries(p,start,channels,clinic=false){
     const opening=channel==='Email'?'Subject: '+p.name+' • '+hook:
       channel==='TikTok'||channel==='YouTube'?'Video script • '+hook:
       channel==='LinkedIn'&&p.audience?p.audience+' — '+hook:hook;
-    const content=[opening,p.name,body,p.price,p.action+' → '+p.url,custom?'Please leave patient details out of replies and messages.':''].filter(Boolean).join('\n\n');
+    const content=productCaption({...p,benefit:body},opening,custom?'Please leave patient details out of replies and messages.':'');
     return {id:crypto.randomUUID(),brand:p.brand,productId:p.id,status:'Draft',channel,date,
-      suggestedTime:day===1?'12:00':'10:00',title:p.name+' • '+(custom?hook:themes[week][0]),content};
+      suggestedTime:day===1?'12:00':'10:00',title:(p.name+' • '+hook).slice(0,100),content};
   });
 }
 function planProduct(p,row){
@@ -413,13 +454,23 @@ function renderProducts(){
     }).className='secondary';
     button('Edit product',row,()=>openProduct(p)).className='secondary';
     if(status!=='Active')continue;
+    const issues=reviewCopy(p);
+    if(issues.length)el('p','Copy review • '+issues.join(' '),row);
+    if(shared)button('Find an audience',row,()=>{
+      if(editingAudience())return;
+      const picker=document.getElementById('discovery-product');
+      if(!picker)return;
+      picker.value=p.id;picker.dispatchEvent(new Event('change'));
+      const box=document.getElementById('discovery-results');
+      box.open=true;box.querySelector('button').click();box.scrollIntoView({block:'center'});
+    }).className='secondary';
     planProduct(p,row);
     button('Start campaign',row,()=>{
       if(($('title').value||$('content').value)&&!confirm('Replace the editor contents with a new campaign?'))return;
       const channel=$('channel').value;
       clearEditor();selectedOffer=p.id;$('channel').value=channel;
       $('title').value=p.name;
-      $('content').value=[(channel==='Email'?'Subject: ':'')+p.name,p.benefit,p.price,p.action+' → '+p.url].filter(Boolean).join('\n\n');
+      $('content').value=productCaption(p,channel==='Email'?'Subject: '+p.name:'');
       $('editor').scrollIntoView();$('content').focus();
       notify('Review the channel, date and copy, then save your draft.');
     });
@@ -436,6 +487,7 @@ const discoveryDrafts=new Map();
 init();
 
 
+let editingAudience=()=>false;
 function renderAudience(){
   if(!shared)return;
   let panel=document.getElementById('audience-growth');
@@ -462,6 +514,8 @@ function renderAudience(){
   const last=field('Last engagement','date');
   const notes=field('Campaign history / conversion notes');
   let editingId=null;
+  editingAudience=()=>{if(!editingId&&!name.value&&!profile.value&&!notes.value&&!industry.value&&!evidence.value&&!last.value)return false;notify('Save or clear your audience form before changing products.');return true};
+  product.id='discovery-product';
   discoveryPanel(panel,product,records,d=>{
     if((editingId||Array.from(form.elements).some(n=>n!==product&&(n.tagName==='SELECT'?n.selectedIndex>0:n.value)))&&!confirm('Replace your unsaved audience changes?'))return;
     const selected=product.value;
@@ -552,6 +606,7 @@ function discoverOrganizations(index, product, records, focus='',additional=[]){
 
 function discoveryPanel(panel,product,records,review){
   const box=el('details','',panel);
+  box.id='discovery-results';
   el('summary','AI Audience Discovery',box);
   el('p','Rank public organizations using your business, selected product audience, reviewed relationships and keywords. Includes 13 starter organizations. Review each website before saving. No outreach is sent.',box);
   const focus=el('input','',el('label','Optional keywords',box));
