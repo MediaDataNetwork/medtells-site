@@ -245,7 +245,8 @@ function channelView({entries,card,artwork,node,offline}){
  const nav=document.querySelector('.stream-autism-link');
  if(active)nav.setAttribute('aria-current','page');else nav.removeAttribute('aria-current');
  if(!active){panel.replaceChildren();document.title='MEDTells TV';return}
- const all=entries.filter(group);
+ const extra=entries.filter(e=>e.kind==='network'&&e.p.station==='autism');
+ const all=entries.filter(e=>e.kind!=='network'&&group(e));
  const current=shows.find(s=>s[0]===path[1]);
  const link=(text,href,cls)=>{const a=node('a',text,cls);a.href=href;return a};
  const header=node('div',undefined,'ac-heading');
@@ -288,6 +289,15 @@ function channelView({entries,card,artwork,node,offline}){
    const body=node('div',undefined,'ac-copy');
    body.append(node('h2',name),node('p',desc),node('span',count===1?'View program →':'Browse shows & episodes →','ac-more'));
    a.append(frame,body);grid.append(a);
+  }
+ }
+ if(!current&&extra.length){
+  for(const name of new Set(extra.map(e=>e.p.showName))){
+   panel.append(node('h2',name));const row=node('div',undefined,'ac-grid ac-programs');
+   for(const e of extra.filter(e=>e.p.showName===name).sort((a,b)=>a.p.season-b.p.season||a.p.episode-b.p.episode)){
+    const tile=card(e);tile.querySelector('.stream-tag').textContent=e.p.live?'LIVE':'S'+e.p.season+' · E'+e.p.episode;row.append(tile);
+   }
+   panel.append(row);
   }
  }
  if(offline)panel.append(node('p','Some listings could not load. Reload to try again.','stream-muted'));
