@@ -1,0 +1,21 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+import {runInNewContext} from 'node:vm';
+const js=readFileSync(new URL('../../marketing-controller/planner.js',import.meta.url),'utf8');
+const {parse,rank}=runInNewContext(js.slice(js.indexOf('function parsePublicList('),js.indexOf('function discoveryPanel('))+
+  '\n({parse:parsePublicList,rank:discoverOrganizations})',{URL});
+for(let i=0;i<5;i++)assert(rank(i,null,[]).length);
+const org='Local | https://example.org | broadband';
+const list=parse(org+'\nOther | https://www.example.org/ | broadband');
+const results=rank(2,null,[],'broadband',list);
+assert.equal(results[0].name,'Local');
+assert.equal(results.filter(d=>d.matches.includes('broadband')).length,1);
+const prior={brand:1,profile:'https://example.org/',name:'Different',consent:'Unknown',industry:'broadband',status:'Connected'};
+assert(rank(2,null,[prior],'broadband',list).some(d=>d.name==='Local'));
+assert(!rank(2,null,[{...prior,consent:'Opted out'}],'broadband',list).some(d=>d.name==='Local'));
+assert(!rank(2,null,[prior],'',list).some(d=>d.name==='Local'));
+assert(rank(2,null,[{...prior,brand:2,profile:''}],'',list).some(d=>d.name==='Local'));
+assert(rank(2,{audience:'broadband'},[],'',list).some(d=>d.name==='Local'));
+for(const u of ['http://example.org','https://user@example.org','https://example.org/?secret=1','javascript:alert(1)'])assert.throws(()=>parse('Org | '+u+' | tags'));
+assert.throws(()=>parse(Array(201).fill(org).join('\n')));
+console.log('Discovery ranking, product, opt-out, deduplication and input checks passed');
