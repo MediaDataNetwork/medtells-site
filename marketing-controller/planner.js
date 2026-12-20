@@ -5,6 +5,7 @@ const key='medtellsMarketingV1', fields=['title','channel','date','content'], to
 let selectedOffer=null;
 let db={campaigns:[],performance:{}},brand=0,editing=null,timer,revision=0;
 const shared=document.body.dataset.storage==='d1';
+try{const previous=sessionStorage.getItem('marketingSelectedBrand');if(previous!==null&&/^[0-4]$/.test(previous))brand=Number(previous);}catch{}
 function notify(message){
   clearTimeout(timer);
   $('feedback').textContent=message;
@@ -35,6 +36,10 @@ async function save(next,message,reset=false){
       const res=await fetch('/api/planner',{method:'PUT',headers:{'Content-Type':'application/json','If-Match':String(revision)},body:data,redirect:'error'});
       if(!res.ok)throw Error();
       revision=(await res.json()).revision;
+      const verify=await fetch('/api/planner',{cache:'no-store',redirect:'error'});
+      if(!verify.ok)throw Error('Read-back failed');
+      const stored=await verify.json();
+      if(stored.revision!==revision||JSON.stringify(stored.data.audience||[])!==JSON.stringify(next.audience||[]))throw Error('Read-back mismatch');
     }else localStorage.setItem(key,data);
     db=next;
     if(reset)clearEditor();
@@ -65,7 +70,7 @@ function render(){
       if(i===brand)return;
       if(($('content').value||$('title').value)&&!confirm('Discard unsaved campaign edits?'))return;
       if(!productForm.hidden&&!confirm('Discard unsaved product changes?'))return;
-      closeProduct();queueFilters.reset();brand=i;clearEditor();render();
+      closeProduct();queueFilters.reset();brand=i;try{sessionStorage.setItem('marketingSelectedBrand',String(i));}catch{}clearEditor();render();
     });
     b.setAttribute('aria-pressed',String(brand===i));
     if(brand===i)b.className='active';
@@ -439,6 +444,7 @@ function renderAudience(){
   el('p','Research public organizations, review relationships and record permission. Following an account does not grant permission to send advertisements. No automatic following or messaging.',panel);
   const records=db.audience||[];
   const own=records.filter(a=>a.brand===brand);
+  el('p','All businesses: '+records.length+' saved audience accounts. Select the business above to view its records.',panel);
   el('p',own.length+' accounts • '+own.filter(a=>a.status==='Follower').length+' reported followers • '+own.filter(a=>a.consent==='Opted in').length+' recorded opt-ins',panel);
   const form=el('form','',panel);
   const field=(label,type='text')=>{const n=el('input','',el('label',label,form));n.type=type;n.maxLength=500;return n;};
