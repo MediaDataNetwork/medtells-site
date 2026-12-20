@@ -4,14 +4,16 @@ export async function television(request,env,user){
  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'};
  const out=(status,obj={})=>Response.json(obj,{status,headers});
  if(publicRead||event)headers['Access-Control-Allow-Origin']='https://medtells.com';
- if(!publicRead&&!event&&!user)return out(403);
+ if(!publicRead&&!event&&user?.kind!=='master-owner-v1')return out(403);
  if(event){
   if(request.method!=='POST'||request.headers.get('origin')!=='https://medtells.com'||Number(request.headers.get('content-length')||999)>160)return out(403);
   if(!env.LIMIT||!(await env.LIMIT.limit({key:'tv:'+request.headers.get('cf-connecting-ip')})).success)return out(429);
   const [type,id]= (await request.text()).split(':');
   if(!['open','play','complete','spot'].includes(type)||!/^[-a-z0-9]{1,64}$/.test(id||''))return out(400);
   const row=await db.prepare('SELECT body FROM tv_releases ORDER BY revision DESC LIMIT 1').first();
-  if(!row||!available(JSON.parse(row.body)).episodes.some(p=>p.id===id))return out(404);
+  if(!row)return out(404);
+  const data=available(JSON.parse(row.body)),episode=data.episodes.find(p=>p.id===id);
+  if(!episode||['kids','health','autism'].includes(data.shows.find(s=>s.id===episode.show)?.station))return out(404);
   await db.prepare("INSERT INTO tv_counts(day,episode,action,total) VALUES(date('now'),?,?,1) ON CONFLICT(day,episode,action) DO UPDATE SET total=total+1").bind(id,type).run();
   return out(200);
  }
