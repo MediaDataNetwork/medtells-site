@@ -48,6 +48,8 @@ db.prepare("UPDATE marketing_keys SET role='executive' WHERE fingerprint=?").run
 const login=await attempt();assert.equal(login.status,200);grab(login);
 assert.match(await (await call('/')).text(),/data-storage="d1"/);
 const data=(await (await call('/api/planner')).json()).data;
+data.audience=[{id:'test-org',brand:2,name:'Sample Organization',platform:'Website',profile:'https://example.org/',industry:'Connectivity',productId:'',status:'Identified',consent:'Unknown',evidence:'',last:'',notes:''}];
+assert.equal((await call('/api/planner',{...data,audience:[{...data.audience[0],consent:'Opted in'}]},'PUT')).status,400);
 data.performance[1]={leads:5,visits:8,sales:2,revenue:8};
 assert.equal((await call('/api/planner',data,'PUT','https://other.example.org')).status,403);
 assert.equal((await call('/api/planner',data,'PUT')).status,200);
