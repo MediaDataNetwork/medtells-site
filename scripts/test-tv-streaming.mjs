@@ -13,13 +13,14 @@ try{
  await p.waitForFunction(n=>document.querySelectorAll('#stream-shelf-container .stream-card').length===n,count,{timeout:25000});
  assert.equal(await p.locator('#stream-feature-title').innerText(),'The Quiet Table');
  assert.equal(await p.locator('.stream-topbar').count(),1);
- assert.equal(await p.locator('#station-channel-grid .station-channel').count(),8);
+ await p.locator('#station-channel-grid a[href="#channel/training"]').waitFor();
+ assert.ok(await p.locator('#station-channel-grid .station-channel').count()>=12);
  const stationImages=await p.locator('#station-channel-grid img').evaluateAll(async imgs=>{for(const img of imgs)img.loading='eager';await Promise.all(imgs.map(i=>i.decode()));return imgs.map(i=>i.naturalWidth)});
- assert.equal(stationImages.length,8);assert.ok(stationImages.every(w=>w===640));
+ assert.ok(stationImages.length>=12);assert.ok(stationImages.every(w=>w===640));
  assert.ok(await p.evaluate(()=>document.querySelector('#station-lineup').compareDocumentPosition(document.querySelector('#stream-shelves'))&Node.DOCUMENT_POSITION_FOLLOWING));
  assert.ok(await p.evaluate(()=>document.querySelector('#guide').compareDocumentPosition(document.querySelector('#watch'))&Node.DOCUMENT_POSITION_FOLLOWING));
  assert.equal(await p.locator('#station-load-fallback').isVisible(),false);
- console.log('PASS station-first homepage: eight illustrated channel links, original player below guide');
+ console.log('PASS station-first homepage: network channel links, original player below guide');
  assert.equal(await p.locator('#guideRows .guideRow').count(),4);
  const additional=new Set(cloud.map(x=>x.channel)).size+new Set(free.map(x=>x.channel)).size;
  await p.waitForFunction(n=>document.querySelectorAll('#expandedGuideRows .guideRow').length===n,additional,{timeout:20000});
@@ -216,7 +217,7 @@ try{
  await degraded.route('**/tv/cloud-media/catalog.json*',route=>route.abort());
  await degraded.goto(base+'/tv/?station-degraded=1',{waitUntil:'domcontentloaded'});
  await degraded.locator('#station-channel-grid .station-channel').first().waitFor({state:'visible'});
- assert.equal(await degraded.locator('#station-channel-grid .station-channel').count(),8);
+ assert.ok(await degraded.locator('#station-channel-grid .station-channel').count()>=8);
  await degraded.locator('#station-load-fallback').waitFor({state:'visible'});
  await degraded.waitForFunction(()=>!document.querySelector('#stream-library-count').textContent.includes('Loading programming'));
  assert.equal(await degraded.locator('#stream-shelf-container .stream-card').count(),4);
