@@ -1,0 +1,13 @@
+#network-panel[hidden],.view-network #home>:not(#network-panel):not(#stream-results):not(#stream-list){display:none!important}
+#station-lineup,#network-panel{scroll-margin-top:110px}
+#network-panel{padding:2rem 0 5rem;color:white}
+#network-panel h1{font-size:clamp(2rem,4vw,4rem);margin:.5em 0 .15em}
+#network-panel h2{font-size:1.32rem;margin:2rem 0 .85rem}
+#network-panel p{color:#c6d8e8}
+.nt-back{display:inline-block;padding:.6em 1em;color:#9ef3e9;background:#18384a;border:1px solid #427085;border-radius:2em;text-decoration:none}
+.nt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,235px),1fr));gap:20px}
+.nt-grid .stream-card{width:100%;min-width:0;max-width:none}
+.nt-live{position:absolute;top:8px;left:8px;background:#981727;color:white;padding:4px 9px;border-radius:6px;font-weight:bold}
+.station-channel:focus-visible,.nt-grid :focus-visible,.ac-grid :focus-visible{outline:3px solid #f9de87;outline-offset:2px}
+#station-channel-grid .station-channel-text small{line-height:1.38}
+@media(min-width:1800px){#station-channel-grid{gap:22px}#station-channel-grid strong{font-size:23px}#station-channel-grid small{font-size:18px}}
