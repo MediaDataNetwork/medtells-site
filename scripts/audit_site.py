@@ -20,6 +20,21 @@ def check(source, url):
         if p.scheme in ('http','https'): external.add(url)
         return
     if not p.path: return
+    # This sign-in document is served from the protected Worker's own origin.
+    if source == root/'marketing-controller/signin.html' and p.path.startswith('/'):
+        checked+=1
+        backend=root/'backend/marketing'
+        worker=(backend/'worker.mjs').read_text(encoding='utf-8')
+        if p.path=='/sso/start':
+            handler=(backend/'owner-sso.mjs').read_text(encoding='utf-8')
+            if not (re.search(r"\[[^\]]*'/sso/start'[^\]]*\]\.includes\(url\.pathname\)\)return ownerSSO\(",worker)
+                    and "if(u.pathname==='/sso/start')" in handler):
+                errors.append((str(source.relative_to(root)),url))
+        else:
+            asset=source.parent/unquote(p.path.lstrip('/'))
+            if not (asset.is_file() and any(repr(p.path) in line for line in worker.splitlines() if 'const publicAsset=' in line)):
+                errors.append((str(source.relative_to(root)),url))
+        return
     dest=(root/unquote(p.path.lstrip('/'))) if p.path.startswith('/') else (source.parent/unquote(p.path))
     checked+=1
     if not dest.is_file() and not (dest/'index.html').is_file(): errors.append((str(source.relative_to(root)),url))
