@@ -27,6 +27,7 @@ function drawChannel(){
  if(ac)ac.channelView({entries,card,artwork,node,offline:additionsFailed});
 }
 function routeChannel(){
+ if(location.hash.startsWith('#autism-channel')){location.replace('/autism-tv/');return;}
  if(!ac)return;
  if(!loaded&&location.hash.startsWith('#autism-channel')){
    document.body.classList.add('view-autism');$('autism-channel').hidden=false;return;
@@ -130,7 +131,7 @@ function shelf(channel,list){
  const head=node('div',undefined,'stream-heading');const title=node('div',undefined,'channel-heading-art');title.append(artwork().image(channel),node('h3',labels[channel]||channel));head.append(title);const controls=node('div',undefined,'stream-shelf-controls');controls.append(node('span',list.length+' selections','stream-muted'));
  const track=node('div',undefined,'stream-track');track.setAttribute('aria-label',labels[channel]||channel);track.append(...list.map(card));
  for(const [dir,symbol,label] of [[-1,'‹','Previous'],[1,'›','Next']]){const b=node('button',symbol,'stream-arrow');b.type='button';b.setAttribute('aria-label',label+' '+(labels[channel]||channel)+' programs');b.onclick=()=>track.scrollBy({left:dir*Math.max(180,track.clientWidth*.8),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});controls.append(b);}
- if(channel==='Autism 360'){const link=node('a','All shows →','stream-text-button');link.href='#autism-channel';title.append(link);}
+ if(channel==='Autism 360'){const link=node('a','Training lessons →','stream-text-button');link.href='/autism-tv/';title.append(link);}
  head.append(controls);section.append(head,track);return section;
 }
 async function load(){

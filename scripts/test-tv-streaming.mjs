@@ -76,49 +76,26 @@ try{
  const autismLink=p.locator('.stream-nav a.stream-autism-link');
  assert.equal(await autismLink.count(),1);
  const autismDestination=await autismLink.evaluate(a=>a.href);
- assert.equal(autismDestination,new URL('#autism-channel',p.url()).href,'Autism Channel must open in MEDTells TV');
- await autismLink.click();
- await p.waitForURL(autismDestination);
- await p.locator('#autism-channel .ac-show').first().waitFor({state:'visible'});
- assert.equal(await p.locator('#autism-channel .ac-show').count(),8);
- await p.locator('.ac-show[href="#autism-channel/understanding"]').click();
- await p.locator('[data-program-key="autism:astv-s01e12"]').first().waitFor({state:'visible'});
- assert.equal(await p.locator('#autism-channel [data-program-key^="autism:astv-s01e"]').count(),12);
- await p.locator('#autism-channel .stream-card-open').first().click();
- assert.equal(await p.locator('#stream-player-media video').getAttribute('src'),'/autism-tv/channel-3/studio-editions/S01E01.mp4');
- await p.locator('#stream-player-close').click();
- await open('/autism-tv/channel-3/');
- console.log('PASS main TV to Autism TV navigation: '+autismDestination);
- // Exercise the real first-visit consent dialog; never bypass or disable it.
+ assert.equal(autismDestination,new URL('/autism-tv/',p.url()).href);
+ await autismLink.click();await p.waitForURL(autismDestination);
  await p.locator('#mt-cookie[open]').waitFor({state:'visible'});
  await p.locator('#mt-cookie').getByRole('button',{name:'Necessary only',exact:true}).click();
- await p.locator('#mt-cookie[open]').waitFor({state:'hidden'});
  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('medtells-choice-v1')).allow),false);
- console.log('PASS first-visit privacy choice: necessary only');
- await p.locator('#autism-shelf-entertainment .stream-card').first().waitFor({state:'visible'});
- assert.equal(await p.locator('nav.channels button').count(),7);
- assert.equal(await p.locator('#autism-shelf-support [data-program-key^="local:astv-s01e"]').count(),12);
- assert.ok(await p.locator('#autism-shelf-support .channel-heading-art img').count());
- assert.equal(await p.locator('link[rel="stylesheet"]').evaluateAll(links=>links.filter(l=>new URL(l.href).pathname==='/tv/streaming-ui.css'&&l.sheet).length),1);
- assert.equal(await overflow(),false,'Autism desktop overflow');
- await p.locator('#autism-feature-play').click();
- await p.waitForFunction(()=>document.querySelector('#title').textContent==='The Quiet Table');
- assert.ok((await p.locator('#autism-player video').getAttribute('src')).includes('Ping_Voice_01_the_quiet_table.mp4'));
- await p.locator('#autism-player video').evaluate(v=>v.pause());
- await p.locator('#autism-search').fill('The Quiet Table');
- await p.locator('#autism-results-grid [data-program-key="local:mdn-ping-voice-01"]').waitFor({state:'visible'});
- await p.locator('#autism-results-grid [data-program-key="local:mdn-ping-voice-01"] .stream-save').click();
- assert.equal(await p.locator('#autism-saved-grid [data-program-key="local:mdn-ping-voice-01"]').count(),1);
- await p.locator('#autism-clear-search').click();
- await p.setViewportSize({width:390,height:844});await p.reload({waitUntil:'domcontentloaded'});
- await p.locator('#autism-shelf-support .stream-card').first().waitFor({state:'visible'});
- assert.equal(await overflow(),false,'Autism mobile overflow');
- assert.equal(await p.locator('#autism-saved-grid [data-program-key="local:mdn-ping-voice-01"]').count(),1);
- await p.locator('#autism-shelf-support .stream-arrow').last().click();
- await p.waitForFunction(()=>document.querySelector('#autism-shelf-support .stream-track').scrollLeft>0);
- await p.screenshot({path:'/tmp/medtells-tv-autism-mobile.png',fullPage:false});
- await p.setViewportSize({width:1440,height:1000});await p.evaluate(()=>scrollTo(0,0));await p.screenshot({path:'/tmp/medtells-tv-autism-desktop.png',fullPage:false});
- await p.locator('.stream-nav a[href="/tv/"]').click();await p.waitForURL('**/tv/');
+ assert.equal(await p.locator('.card').count(),10);
+ assert.equal(await p.locator('#save').isDisabled(),true);
+ for(const width of [390,1440]){
+  await p.setViewportSize({width,height:900});assert.equal(await overflow(),false);
+  await p.locator('.card').first().click();await p.locator('video').waitFor();
+  assert.equal(await p.locator('video').getAttribute('src'),'/autism-tv/channel-3/media/Ping_Voice_01_the_quiet_table.mp4');
+  await p.locator('#role').selectOption({index:1});assert.match(await p.locator('#activity').innerText(),/lunch seating/);
+  await p.locator('#answers button').nth(1).click();assert.ok(await p.locator('#finish').isDisabled());
+  await p.locator('#answers button').first().click();assert.ok(await p.locator('#finish').isEnabled());
+  assert.equal(await overflow(),false);await p.locator('#lesson a').first().click();await p.locator('.card').first().waitFor();
+ }
+ await open('/autism-tv/channel-3/');await p.waitForURL('**/autism-tv/');await p.locator('.card').first().waitFor();
+ await open('/tv/#autism-channel');await p.waitForURL('**/autism-tv/');await p.locator('.card').first().waitFor();
+ console.log('PASS Autism TV training, privacy choice, exercises, responsive layout and legacy routes');
+ await open('/tv/');
  const oceanEntries=free.filter(x=>x.channel==='Ocean and Marine Life');
  await p.waitForFunction(n=>document.querySelectorAll('#shelf-ocean-and-marine-life .stream-card').length===n,oceanEntries.length);
  const oceanLink=p.locator('.stream-genres a[href="#shelf-ocean-and-marine-life"]');
@@ -209,7 +186,7 @@ try{
  await p.screenshot({path:'/tmp/medtells-tv-history-mobile.png',fullPage:false});
  await p.locator('.stream-nav a.history-home').click();await p.waitForURL(new URL('/tv/',base).href);
  console.log('PASS History Network: ten categories, '+historyEntries.length+' selections, source URLs, public-domain filter, search and mobile navigation');
- console.log('PASS Autism TV: matching theme, seven channels, twelve support episodes, playback selection, search, saved list, mobile scrolling and two-way navigation');
+
  // Simulate a missing art bundle and slow/unavailable catalog requests on a fresh page.
  const degraded=await browser.newPage({viewport:{width:390,height:844}});
  await degraded.route('**/tv/channel-art.js*',route=>route.abort());
