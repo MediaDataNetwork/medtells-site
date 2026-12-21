@@ -8,7 +8,74 @@
 <link rel="stylesheet" href="/assets/medtells-brand-v3.css">
 <link rel="icon" type="image/png" sizes="48x48" href="/assets/medtells-favicon-v3.png">
 <link rel="apple-touch-icon" href="/assets/medtells-apple-v3.png">
-</head><body><main class="public"><nav class="public-nav"><a class="brand" href="/"><img class="mt-brand-logo" src="/assets/medtells-header-v3.png" alt="MEDTells" width="148" height="46"></a><a class="btn" href="/">Public website</a></nav><section class="shell" aria-labelledby="development-links"><h2 id="development-links">Development &amp; System Management</h2><div class="training-actions"><a href="https://medtells.com/" target="_blank" rel="noopener noreferrer"><strong>MEDTells Website</strong></a><a href="https://github.com/MediaDataNetwork/medtells-site" target="_blank" rel="noopener noreferrer"><strong>GitHub Source Code</strong></a><a href="https://github.com/MediaDataNetwork/medtells-site/actions" target="_blank" rel="noopener noreferrer"><strong>GitHub Automated Testing</strong></a><a href="https://drive.google.com/drive/folders/1GIJJDjaeTqe6VSYQCh2u_EOQ_3XElfiD" target="_blank" rel="noopener noreferrer"><strong>Google Drive Media Library</strong></a><a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer"><strong>Google AI Studio — Gemini</strong></a></div><p>External tools require their own authorized account access.</p></section><section class="shell" aria-labelledby="quick-marketing"><h2 id="quick-marketing">Executive quick access</h2><a class="btn primary" href="https://medtells-marketing-protected.scoryell.workers.dev/sso/start">Open Marketing Orchestrator →</a><p>Use your existing Master session. If you are signed out, <a href="https://medtells-api-preview8c73.scoryell.workers.dev/master-admin/sign-in/">sign in to Master</a> first, then return to this button. No separate marketing password is required for approved owner access.</p></section><section class="training-panel" aria-labelledby="training-title"><a class="training-brand" href="/">◆ MEDTells</a><div class="training-layout"><div><a class="training-preview" href="/training/#show-2" aria-label="Watch MEDTells Orchestrator training"><img src="/training/master-controller-poster.svg" width="640" height="360" alt="Illustrated MEDTells Orchestrator dashboard with play symbol"></a><a class="training-play" href="/training/#show-2">▶ Watch the guided training</a><p class="training-note">4:45 · Silent video with captions · Illustrated dashboard</p></div><div><h2 id="training-title">MEDTells Orchestrator</h2><h3>How to Use MEDTells Orchestrator</h3><p>A step-by-step visual guide for MEDTells staff and administrators.</p><details id="product-guides">
+<style>
+#mt-master-links{margin:0 0 24px;padding:clamp(14px,2vw,26px);background:#f1f8fc;color:#103451;border:1px solid #bfd7e4;border-radius:18px}
+#mt-master-links h2{font-size:clamp(23px,3vw,32px);line-height:1.2;margin:0;color:#103451}
+#mt-master-links p{font-size:15px;color:#34566d;line-height:1.45;margin:8px 0 16px}
+#mt-master-links .mt-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#mt-master-links a{display:flex;align-items:center;justify-content:center;min-width:0;padding:10px 8px;min-height:52px;text-align:center;font:700 15px/1.3 system-ui,sans-serif;text-decoration:none;color:#103451;background:white;border:1px solid #b5cfdd;border-radius:10px;overflow-wrap:anywhere}
+#mt-master-links .mt-top a{background:#133e60;color:white;border-color:#133e60}
+#mt-master-links .mt-top a:nth-child(n+5){background:#006b68;border-color:#006b68}
+#mt-master-links h3{color:#113e60;font-size:17px;margin:21px 0 9px}
+#mt-master-links a:hover,#mt-master-links a:focus-visible{background:#09577f;color:white;outline:3px solid #ebb74d;outline-offset:1px}
+@media(max-width:820px){#mt-master-links .mt-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){#mt-master-links .mt-links{grid-template-columns:1fr}}
+</style></head><body><main class="public"><nav class="public-nav"><a class="brand" href="/"><img class="mt-brand-logo" src="/assets/medtells-header-v3.png" alt="MEDTells" width="148" height="46"></a><a class="btn" href="/">Public website</a></nav>
+<section id="mt-master-links" aria-labelledby="mt-master-title">
+<h2 id="mt-master-title">Master Orchestrator</h2>
+<p>Sign in to Master before opening staff pages. Drive buttons find the named folder or document in your authorized Google account.</p>
+<div class="mt-links mt-top">
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/master-admin/sign-in/">Staff sign-in</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/home/">Staff dashboard</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/">Master Controller</a>
+<a href="https://medtells-marketing-protected.scoryell.workers.dev/sso/start">Marketing Orchestrator</a>
+<a href="https://drive.google.com/drive/search?q=type%3Afolder%20%22Medtells%20API%20Vault%22" target="_blank" rel="noopener noreferrer">MEDTells API Vault ↗</a>
+<a href="https://drive.google.com/drive/search?q=type%3Adocument%20%22MEDTells%20API%20Integration%20Register%22" target="_blank" rel="noopener noreferrer">API Integration Register ↗</a>
+<a href="https://drive.google.com/drive/search?q=type%3Adocument%20%22MEDTells%20Executive%20Knowledge%20Base%22" target="_blank" rel="noopener noreferrer">Executive Knowledge Base ↗</a>
+<a href="https://chatgpt.com/plugins/plugin_c2dc433feabc8191985c5483d4e4bae3" target="_blank" rel="noopener noreferrer">Executive AI Assistant ↗</a>
+</div>
+<h3>Products and operations</h3><div class="mt-links">
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/admin/content/products/">Add products</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/#projects">Projects and solutions</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/instructions/#support">Product support</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/instructions/">Employee instructions</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/fulfillment/">Product fulfillment</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/provisioning/">Customer provisioning</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/vendors/">Vendor management</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/communications/">Automated communications</a>
+</div>
+<h3>Sales and finance</h3><div class="mt-links">
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/sales/">Sales command center</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/quotes/">Quote requests</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/customers/">Customer management</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/customer-access/">Customer portal access</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/finance/">Financial command center</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/compensation/">Revenue and commissions</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/home/#medtells-invoice-center">Invoice center</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/payment-lab/">PayPal sandbox</a>
+</div>
+<h3>Executive and administration</h3><div class="mt-links">
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/executive/">Business intelligence</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/investors-confidential/">Investor materials</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/access/">Manage staff access</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/auth/change-password/">Change password</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/slugs/">Master slug manager</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/greenbridge/">GreenBridge membership</a>
+<a href="https://medtells-api-preview8c73.scoryell.workers.dev/secure-controller/pwamobile/">PWAmobile integrations</a>
+<a href="/training/master-demo/">Master training</a>
+</div>
+<h3>Marketing and media</h3><div class="mt-links">
+<a href="/marketing-center/">Campaign studio</a>
+<a href="https://medtells-marketing-protected.scoryell.workers.dev/tv-studio.html">TV Studio</a>
+<a href="/master-admin/tv-media/">TV media manager</a>
+<a href="/master-admin/interviews/">Remote interviews</a>
+<a href="/tv/podcasts/">Podcast network</a>
+<a href="/marketing-controller/">Local planner</a>
+<a href="/pay-invoice/">Customer payment page</a>
+<a href="https://dashboard.stripe.com/invoices" target="_blank" rel="noopener noreferrer">Stripe invoices ↗</a>
+</div>
+</section>
+<section class="shell" aria-labelledby="development-links"><h2 id="development-links">Development &amp; System Management</h2><div class="training-actions"><a href="https://medtells.com/" target="_blank" rel="noopener noreferrer"><strong>MEDTells Website</strong></a><a href="https://github.com/MediaDataNetwork/medtells-site" target="_blank" rel="noopener noreferrer"><strong>GitHub Source Code</strong></a><a href="https://github.com/MediaDataNetwork/medtells-site/actions" target="_blank" rel="noopener noreferrer"><strong>GitHub Automated Testing</strong></a><a href="https://drive.google.com/drive/folders/1GIJJDjaeTqe6VSYQCh2u_EOQ_3XElfiD" target="_blank" rel="noopener noreferrer"><strong>Google Drive Media Library</strong></a><a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer"><strong>Google AI Studio — Gemini</strong></a></div><p>External tools require their own authorized account access.</p></section><section class="shell" aria-labelledby="quick-marketing"><h2 id="quick-marketing">Executive quick access</h2><a class="btn primary" href="https://medtells-marketing-protected.scoryell.workers.dev/sso/start">Open Marketing Orchestrator →</a><p>Use your existing Master session. If you are signed out, <a href="https://medtells-api-preview8c73.scoryell.workers.dev/master-admin/sign-in/">sign in to Master</a> first, then return to this button. No separate marketing password is required for approved owner access.</p></section><section class="training-panel" aria-labelledby="training-title"><a class="training-brand" href="/">◆ MEDTells</a><div class="training-layout"><div><a class="training-preview" href="/training/#show-2" aria-label="Watch MEDTells Orchestrator training"><img src="/training/master-controller-poster.svg" width="640" height="360" alt="Illustrated MEDTells Orchestrator dashboard with play symbol"></a><a class="training-play" href="/training/#show-2">▶ Watch the guided training</a><p class="training-note">4:45 · Silent video with captions · Illustrated dashboard</p></div><div><h2 id="training-title">MEDTells Orchestrator</h2><h3>How to Use MEDTells Orchestrator</h3><p>A step-by-step visual guide for MEDTells staff and administrators.</p><details id="product-guides">
 <summary>MEDTells Product Guides (PDF)</summary>
 <a href="/master-admin/guides/sell.pdf" target="_blank" rel="noopener">How to Sell MEDTells Products (PDF)</a>
 <a href="/master-admin/guides/integrate.pdf" target="_blank" rel="noopener">How to Integrate MEDTells Products (PDF)</a>
