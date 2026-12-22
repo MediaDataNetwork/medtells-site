@@ -311,6 +311,11 @@ const vr=$('vr'),statusBox=$('status'),gradeName=g=>g?'Grade '+g:'Kindergarten',
 
 let week=1;
 function lesson(c,g,w){return w?[math,english,reading][c](g,w-1):catalog[c][g]}
+// Read-only curriculum integrity audit. No student data is collected.
+function auditCurriculum(){const issues=[],totals=[0,0,0];let assessments=0;for(let c=0;c<3;c++)for(let g=0;g<13;g++)for(let w=1;w<=36;w++){const id=[c,g,w].join("/");try{const e=lesson(c,g,w);if(!Array.isArray(e)||e.length!==6||e.some(x=>typeof x!=="string"||!x.trim())){issues.push(id+": invalid lesson structure");continue}totals[c]++;for(const k of [3,5]){const q=e[k].split("~");if(q.length!==4||q.some(x=>!x.trim())||q[1].trim()===q[2].trim())issues.push(id+": invalid assessment "+k);else assessments++}}catch(err){issues.push(id+": "+err.message)}}return {subjects:totals,lessons:totals.reduce((a,b)=>a+b,0),assessments,issues}}
+window.MEDTellsCurriculumAudit=auditCurriculum;
+if(new URLSearchParams(location.search).get("curriculumAudit")==="1"){const report=document.createElement("section");report.style.cssText="padding:16px;border:1px solid #abc2c2;border-radius:12px;background:white";const result=auditCurriculum();const title=document.createElement("h2");title.textContent="Curriculum structural audit";const pre=document.createElement("pre");pre.style.whiteSpace="pre-wrap";pre.textContent=JSON.stringify(result,null,2);report.append(title,pre);document.querySelector("main").prepend(report)}
+
 function setWeek(w){week=Math.max(0,Math.min(36,w));$('week').value=week;$('plan').textContent=week?'Week '+week+' of 36 · '+(week<=12?'Explore':week<=24?'Apply':'Review and extend'):'Original starter lessons · Optional';shelf(grade)}
 for(let i=0;i<=36;i++){let op=document.createElement('option');op.value=i;op.textContent=i?'Week '+i:'Starters';$('week').append(op)}
 $('week').onchange=()=>{setWeek(Number($('week').value));persist()};
