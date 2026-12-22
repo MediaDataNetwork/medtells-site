@@ -1,3 +1,4 @@
+import {training} from './training.mjs';
 import {pilot} from './report-pilot.mjs';
 import {geminiAction} from './gemini.mjs';
 import {executiveReport} from './executive.mjs';
@@ -57,6 +58,9 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
   }
   if(url.pathname==='/api/gemini/public-task')return geminiAction(request,env,user,origin);
   if(url.pathname==='/report-review')return pilot(request,env,user,origin);
+  if(url.pathname==='/executive/training'){
+    try{return await training(request,env,user)}catch{return reply(503)}
+  }
   if(url.pathname==='/executive'){
     try{return await executiveReport(request,env,user)}catch{return reply(503)}
   }
@@ -130,3 +134,4 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
   out.set('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
   return new Response(html.replace("default-src 'self'; object-src", "default-src 'self'; media-src 'self' blob:; object-src").replace('</head>','<script defer src="/publishing.js"></script></head>').replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>'+(user.kind==='master-owner-v1'?'<a href="/executive">Executive report →</a> · <a href="/tv-studio.html">Open TV Studio →</a>':'')).replace('<body>','<body data-storage="d1">'),{headers:out});
 }};
+
