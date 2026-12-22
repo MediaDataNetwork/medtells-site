@@ -17,3 +17,11 @@ The optional Vertex AI route accepts two fixed public tasks. It cannot accept re
 For a separately authorized, time-limited pilot only, set a short-lived Google OAuth access token as the VERTEX_ACCESS_TOKEN Worker secret using an authorized project identity with billing status read and model invocation access. Set GEMINI_MODEL to an available Gemini model in the global region. GEMINI_PUBLIC_TASKS must explicitly equal approved. Each task checks the pinned project and active billing first. Remove the approval flag to disable access. Tokens expire. Persistent paid operation would require a managed identity with automatic renewal. Never commit credentials.
 
 Run node executive.test.mjs, node owner-sso.test.mjs and node publishing.test.mjs with dependencies installed. Tests use in-memory data and simulated providers.
+
+## Single report pilot
+
+The protected /report-review page previews aggregate counts locally. No model is invoked on page load. The separate pilot route requires the exact flag GEMINI_REPORT_PILOT=one-reviewed-request and a short-lived VERTEX_ACCESS_TOKEN secret. Leave general public tasks disabled. Only activate after independently verifying active project billing and the current pricing against the approved ceiling. Never connect a billing account by default.
+
+The optional reference requires a separate read-only DRIVE_READ_TOKEN secret for the approved source and APPROVED_KB_SHA256 matching the trimmed text/plain export. Do not set these for unreviewed documents. A changed file or changed preview blocks sending. No audience or campaign copy is included.
+
+One model attempt is reserved in D1 before transmission, including ambiguous outcomes. Do not clear the reservation. Global Gemini 3.1 Flash-Lite uses a maximum of 8192 input bytes and 512 output tokens for one candidate with no tools. No Google Cloud account-wide spending limit is set. Remove pilot settings after testing.
