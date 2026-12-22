@@ -22,9 +22,10 @@ jobs:
           node-version: '24'
       - name: Test private workspace
         working-directory: backend/marketing
-        run: npm ci --ignore-scripts --no-audit && node test.mjs && node publishing.test.mjs && node owner-sso.test.mjs && node --check ../../marketing-controller/planner.js && node --check ../../marketing-controller/publishing.js
+        run: npm ci --ignore-scripts --no-audit && node training.test.mjs && node test.mjs && node publishing.test.mjs && node owner-sso.test.mjs && node --check ../../marketing-controller/planner.js && node --check ../../marketing-controller/publishing.js
       - name: Build isolated Worker
         working-directory: backend/marketing
         run: |
           npm install --no-save --ignore-scripts --no-audit wrangler@4.59.2
           npx --no-install wrangler deploy --dry-run
+
