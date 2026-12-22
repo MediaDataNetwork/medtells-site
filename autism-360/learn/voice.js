@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 async function models(){
  let engines={};
- self.onmessage=async({data:{id,type,input}})=>{
+ self.onmessage=async({data:{id,type,input,speed}})=>{
  try{
  if(!engines[type]){
  let mic=type==='mic',root='https://cdn.jsdelivr.net/npm/',dist=root+'@huggingface/transformers@3.5.1/dist/';
@@ -15,7 +15,7 @@ async function models(){
  else{lib.env.wasmPaths=dist;engines[type]=await lib.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',cfg)}
  }
  if(!input)return postMessage({id,result:true});
- const result=type==='mic'?(await engines[type](input,{do_sample:false,max_new_tokens:90})).text.trim():(await engines[type].generate(input,{voice:'af_heart',speed:0.86})).audio.slice();
+ const result=type==='mic'?(await engines[type](input,{do_sample:false,max_new_tokens:90})).text.trim():(await engines[type].generate(input,{voice:'af_heart',speed:speed||0.86})).audio.slice();
  postMessage({id,result})
  }catch(e){postMessage({id,error:e.message})}
  }
@@ -30,14 +30,16 @@ function run(type,input,valid){
  w.onmessage=({data:d})=>{let j=jobs[d.id];if(!j)return;if(d.p!=null){if(j.valid())info((type==='mic'?'Loading dictation':'Loading Ms. Claire')+' · '+d.p+'%');return}clearTimeout(j.timer);delete jobs[d.id];if(d.error)j.reject(Error(d.error));else j.resolve(d.result)};
  w.onerror=()=>{for(let j of Object.values(jobs))if(j.type===type)j.reject(Error('Audio worker'));w.terminate();delete workers[type]}
  }
- let id=++seq;jobs[id]={resolve,reject,type,valid,timer:setTimeout(()=>{delete jobs[id];reject(Error('Audio timeout'))},180000)};w.postMessage({id,type,input})
+ let id=++seq;jobs[id]={resolve,reject,type,valid,timer:setTimeout(()=>{delete jobs[id];reject(Error('Audio timeout'))},180000)};w.postMessage({id,type,input,speed:Number($('speed')?.value||.86)})
  })
 }
-function quiet(){version++;if(source){source.stop();source=null}finishSound?.();finishSound=null;$('stopVoice').hidden=true}
+let gain;
+function volume(){if(gain)gain.gain.value=Number($('vol')?.value??80)/100}
+function quiet(){document.body.classList.remove('talking');version++;if(source){source.stop();source=null}finishSound?.();finishSound=null;$('stopVoice').hidden=true}
 function setVoice(on){enabled=on;$('listen').textContent=on?'Voice on · Turn off':'Hear Ms. Claire';$('listen').setAttribute('aria-pressed',String(on))}
-function promptText(){let [,title,body,c]=state();return title+'. '+body+(c.length===2?' Option one. '+c[0]+'. Option two. '+c[1]+'.':'')}
+function promptText(){let [,title,body,c]=state();return title+'. '+body+(c.length===2&&$('uncover')?.hidden!==false?' Option one. '+c[0]+'. Option two. '+c[1]+'.':'')}
 async function speak(t){
- if(!enabled||rec||document.hidden||!t)return;
+ if(session||!enabled||rec||document.hidden||!t)return;
  quiet();let v=version,valid=()=>v===version;
  try{
  $('stopVoice').hidden=false;info('Preparing Ms. Claire’s voice…');
@@ -50,10 +52,10 @@ async function speak(t){
  for(let line of chunks){
  if(!valid())return;
  let data=await run('voice',line,valid);await done;if(!valid())return;
- let buf=player.createBuffer(1,data.length,24000);buf.copyToChannel(data,0);source=player.createBufferSource();source.buffer=buf;source.connect(player.destination);
- done=new Promise(ok=>{finishSound=ok;source.onended=ok});source.start();info('Ms. Claire is speaking.')
+ let buf=player.createBuffer(1,data.length,24000);buf.copyToChannel(data,0);source=player.createBufferSource();source.buffer=buf;if(!gain){gain=player.createGain();gain.connect(player.destination)}volume();source.connect(gain);
+ done=new Promise(ok=>{finishSound=ok;source.onended=ok});source.start();document.body.classList.toggle('talking',!!$('motion')?.checked);info('Ms. Claire is speaking.')
  }
- await done;if(valid()){source=null;$('stopVoice').hidden=true;info('Voice on. Choose Replay to listen again.')}
+ await done;if(valid()){document.body.classList.remove('talking');source=null;$('stopVoice').hidden=true;info('Voice on. Choose Replay to listen again.')}
  }catch(e){if(valid()){console.warn('Voice',e.message);quiet();setVoice(false);info('Voice unavailable. Check your connection and try again, or keep reading.')}}
 }
 function cleanup(r){clearTimeout(r.timer);r.stream?.getTracks().forEach(t=>t.stop());r.node?.disconnect();r.source?.disconnect();if(r.ctx&&r.ctx.state!=='closed')r.ctx.close().catch(()=>{})}
@@ -108,7 +110,7 @@ $('dictForm').onsubmit=e=>{
 };
 function reset(){cancel();quiet();reply='';$('answerText').value='';info('')}
 function change(){reset();$('voicePanel').hidden=paused;$('dictForm').hidden=paused||state()[3].length!==2;if(!paused)speak(promptText())}
-window.claire={change,reset,respond(t){reply=t;speak(t)}};
+window.claire={volume,change,reset,respond(t){reply=t;speak(t)}};
 $('chat').addEventListener('submit',cancel,true);
 window.addEventListener('pagehide',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
 change()

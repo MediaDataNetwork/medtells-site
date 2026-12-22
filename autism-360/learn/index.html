@@ -1,20 +1,63 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Learning Library | MEDTells Autism 360</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f6f5;color:#152f43;font:17px/1.55 system-ui}main{max-width:990px;margin:auto;padding:22px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#085e62;font-weight:700}header{padding:4px 0 24px}small,.tag{font-weight:750;letter-spacing:1.5px;font-size:13px;text-transform:uppercase}h1,h2{line-height:1.15;margin:12px 0}h1{font-size:clamp(30px,5vw,50px);letter-spacing:-1.2px}p{margin:10px 0 18px}.hero{background:#123c4a;color:white;border-radius:24px;padding:clamp(22px,5vw,44px);position:relative;overflow:hidden}.hero p{max-width:590px;color:#ddf5f0}.hero small{color:#9ee4ce}.hero svg{position:absolute;right:3%;top:16%;width:22%}.hero>div{max-width:75%}button,select,input{font:inherit;border:1px solid #abc2c2;border-radius:12px;background:white;color:inherit;padding:12px 16px;max-width:100%}button,select,summary{cursor:pointer;font-weight:650}button:hover,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c77622;outline-offset:2px}button:disabled{cursor:default;opacity:.7}.solid{background:#096660;color:white;border-color:#096660}#grades{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 24px}#grades button{min-width:47px;flex:1;padding:10px}#grades [aria-pressed=true]{background:#123c4a;color:white}#shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:15px 0}.book{display:flex;flex-direction:column;text-align:left;padding:22px;gap:10px;min-height:245px;border:0;box-shadow:0 5px 18px #11384b0b;border-radius:20px}.book b{font-size:24px;line-height:1.18}.book span{font-family:Georgia,serif;font-size:29px;padding:4px 14px;border-radius:12px;background:#def3e9;color:#075947}.book:nth-child(2) span{background:#eee9fc;color:#523d85}.book:nth-child(3) span{background:#ffeed2;color:#883b16}.book em{font:650 16px system-ui;color:#05605d;margin-top:auto}article,details{background:white;padding:clamp(18px,4vw,32px);border-radius:20px;margin:18px 0}details{padding:18px 22px}summary{color:#085e62}#words{font-size:clamp(21px,3vw,27px);line-height:1.55;white-space:pre-line}#actions button{width:100%;text-align:left;margin:6px 0}#meter{height:8px;background:#dbebe8;border-radius:8px;margin-top:20px}#fill{height:100%;background:#08756b;border-radius:8px}#clock{font:700 22px monospace}aside,footer{color:#385465;font-size:15px;margin:18px 0}#receipt{color:#075e57}#phase{color:#08665c}#problem{color:#9d3023}#code{font:bold 19px monospace}form input{width:170px}#lesson h1{font-size:clamp(26px,4vw,38px)}#notes{white-space:pre-line}button[hidden],[hidden]{display:none!important}@media(max-width:730px){#shelf{grid-template-columns:1fr}.hero svg{display:none}.hero>div{max-width:none}.book{min-height:175px}main{padding:14px}#grades button{flex:1 0 12%}form input{width:100%}}
-.weekbar{background:#dfeeed;padding:12px;border-radius:15px}.weekbar select{color:#164451}#plan{color:#24586a;font-weight:600}#dialogue{max-height:330px;overflow:auto}#dialogue p{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef7f6;padding:14px;border-radius:14px}#dialogue p:nth-child(odd){background:#f3f3fa}.hints{display:flex;flex-wrap:wrap;gap:8px}#question{flex:1;min-width:140px}#coach nav{margin-top:16px}#coach button{font-size:16px}#chat .row{margin:8px 0}#transfer form input{width:210px}#notes{font-size:20px} @media(max-width:550px){.weekbar label{order:-1;width:100%}.weekbar button{font-size:14px}.weekbar select{width:56%}}#voicePanel{border:1px solid #98c5bb;border-radius:16px;background:#eef8f6;padding:15px;margin:15px 0}.voiceRow{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:9px 0}.voiceRow strong{margin-right:auto}.voiceRow button,#chat button{font-size:16px;padding:10px 13px}#voicePanel small{display:block;color:#3d575c;font-size:14px;letter-spacing:0;text-transform:none;font-weight:400}#listen,.dictate{background:#095d59;color:white}#voicePanel [aria-pressed=true],#chat [aria-pressed=true]{background:#893b21;color:white}#answerText{flex:1;min-width:140px}#dictState,#sayState{font-weight:650;color:#114755;margin:8px 0}#actions{counter-reset:opts}#actions button:not(:only-child)::before{counter-increment:opts;content:counter(opts) " · ";font-weight:700}#formats{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}#formats button{padding:12px 4px;font-size:16px}#pics[aria-pressed=true],#quest[aria-expanded=true]{background:#12585b;color:white}#picture{background:#fff9ec;padding:0 0 10px;width:min(100%,340px);overflow:hidden;display:block;margin:16px auto;border:2px solid #aed3ce;color:#12585b}#illustration{width:100%;height:auto;display:block}#caption{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#actions{clear:both}@media(min-width:800px){#picture{float:right;width:35%;margin:10px 0 18px 22px}} </style></head><body><main>
-<header><a href="https://medtells.com/autism-360/">MEDTells · Autism 360</a><small>Learning library</small></header>
-<div id="library"><div class="hero"><div><small>Kindergarten through grade 12</small><h1>36 weeks of learning</h1><p>Three 15-minute classes each week. Read, draw, point or talk through your ideas. Take a break whenever you need one.</p></div>
-<svg viewBox="0 0 210 180" aria-hidden="true"><circle cx="109" cy="91" r="79" fill="#245462"/><path fill="#f4bd6c" d="M31 119h141l14 13v18H31a16 16 0 0 1 0-31"/><path fill="#fffae8" d="M42 124h139v19H42a10 10 0 0 1 0-19"/><path fill="#93ddc2" d="M179 85H50v32h129a16 16 0 0 0 0-32"/><path fill="#fff" d="M161 91H54v20h107a10 10 0 0 0 0-20"/><path fill="#c2b3e9" d="M49 74l14-26 105-29 8 28-104 31z"/><path fill="#f8f6ff" d="M69 52l96-26 4 15-96 27z"/><path fill="#f4bd6c" d="M30 7l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/></svg></div>
-<h2 style="margin-top:28px">Select a grade</h2><div id="grades" role="group" aria-label="Grade"></div><nav class="weekbar"><button id="prevWeek">← Earlier</button><label>Class week <select id="week"></select></label><button id="nextWeek">Later →</button></nav><p id="plan"></p><div class="row"><strong id="grade"></strong><small>15 minutes each</small></div><div id="shelf"></div>
-<details id="transfer"><summary>Continue from another device</summary><p>Enter the place code from the lesson. It records only the class, activity and time remaining in that activity. No sign-in or student details.</p><form id="restore"><input aria-label="Place code" placeholder="Place code" maxlength="18" required> <button class="solid">Continue</button></form><div id="problem" role="status"></div></details>
+.weekbar{background:#dfeeed;padding:12px;border-radius:15px}.weekbar select{color:#164451}#plan{color:#24586a;font-weight:600}#dialogue{max-height:330px;overflow:auto}#dialogue p{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef7f6;padding:14px;border-radius:14px}#dialogue p:nth-child(odd){background:#f3f3fa}.hints{display:flex;flex-wrap:wrap;gap:8px}#question{flex:1;min-width:140px}#coach nav{margin-top:16px}#coach button{font-size:16px}#chat .row{margin:8px 0}#transfer form input{width:210px}#notes{font-size:20px} @media(max-width:550px){.weekbar label{order:-1;width:100%}.weekbar button{font-size:14px}.weekbar select{width:56%}}#voicePanel{border:1px solid #98c5bb;border-radius:16px;background:#eef8f6;padding:15px;margin:15px 0}.voiceRow{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:9px 0}.voiceRow strong{margin-right:auto}.voiceRow button,#chat button{font-size:16px;padding:10px 13px}#voicePanel small{display:block;color:#3d575c;font-size:14px;letter-spacing:0;text-transform:none;font-weight:400}#listen,.dictate{background:#095d59;color:white}#voicePanel [aria-pressed=true],#chat [aria-pressed=true]{background:#893b21;color:white}#answerText{flex:1;min-width:140px}#dictState,#sayState{font-weight:650;color:#114755;margin:8px 0}#actions{counter-reset:opts}#actions button:not(:only-child)::before{counter-increment:opts;content:counter(opts) " · ";font-weight:700}#formats{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}#formats button{padding:12px 4px;font-size:16px}#pics[aria-pressed=true],#quest[aria-expanded=true]{background:#12585b;color:white}#picture{background:#fff9ec;padding:0 0 10px;width:min(100%,340px);overflow:hidden;display:block;margin:16px auto;border:2px solid #aed3ce;color:#12585b}#illustration{width:100%;height:auto;display:block}#caption{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#actions{clear:both}@media(min-width:800px){#picture{float:right;width:35%;margin:10px 0 18px 22px}} body{background:#f3f7f5}button,select,summary{min-height:48px}header{padding-bottom:16px}header button{font-size:15px}main{max-width:1080px}
+.welcome{display:flex;background:#113f49;color:white;border-radius:26px;justify-content:space-between;align-items:center;padding:24px 6%;gap:14px}
+.welcome small{color:#aeecd5}.welcome h1{font-size:clamp(26px,4vw,46px)}.welcome button{color:#123e45;background:#bcf1da;border:none}
+.face{aspect-ratio:1;width:192px;flex-shrink:0;background:#cceadf url('studio.png') 1% 1%/312% 312%;border-radius:50%;border:4px solid #fff9}
+#voicePanel .face{width:68px;border-width:2px}body.talking .face{background-position:50% 1%}body.proud:not(.talking) #voicePanel .face{background-position:99% 1%}
+#tiles{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 24px}#tiles button{min-height:72px;display:flex;justify-content:center;align-items:center;gap:9px;border-color:#cfdfdc}#tiles b{font-size:26px;color:#166c66}
+#classroom h2{margin:0}.weekbar{margin:14px 0}#plan{font-size:16px}.book{min-height:215px;box-shadow:none;border:1px solid #cddfd8}.book:nth-child(2){background:#f6f4ff}.book:nth-child(3){background:#fff8ea}
+#actions button{font-size:20px;min-height:60px}#lesson article{margin-top:12px}#helpLine,#vrNotice,#awards:not(:empty){background:#fff1ce;padding:14px 18px;border-radius:16px;margin:12px 0;clear:both}
+dialog{border:none;border-radius:24px;color:inherit;padding:25px;width:min(94%,620px);max-height:88dvh}dialog::backdrop{background:#072b37a6}.close{float:right}dialog h2{margin:10px 0 26px}dialog label{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #dceae7;flex-wrap:wrap}dialog select,dialog input[type=range]{margin-left:auto}input[type=checkbox]{width:22px;height:22px;flex:none;vertical-align:middle}input{accent-color:#08665c}dialog details{background:#eef6f5}dialog .face{width:150px}
+#stats section,#report section{margin:12px 0;padding:14px;border:1px solid #cddfd8;border-radius:14px}progress{width:100%;accent-color:#08756b}#stats button{margin-top:8px}#erase{color:#8d3610}#storageNote,#scope{font-size:15px}#supportTools{display:flex;gap:9px;flex-wrap:wrap;clear:both;margin-top:12px}
+body.free #clock,body.free #receipt,body.simple #voicePanel .face{display:none}
+@media(prefers-reduced-motion:no-preference){body.motion .book:hover{transform:translateY(-3px)}body.motion .book,body.motion #fill{transition:all .25s ease}body.motion #picture canvas{animation:appear .35s ease}@keyframes appear{from{opacity:.45}to{opacity:1}}}
+@media(max-width:760px){#tiles{grid-template-columns:1fr 1fr;gap:8px}#tiles button{padding:8px 4px;min-height:60px;font-size:15px;gap:5px}#tiles b{font-size:20px}.welcome{padding:18px;gap:4px}.welcome .face{width:28%;align-self:flex-start}.welcome button{padding:9px;font-size:15px}.welcome small{font-size:11px}.welcome p{font-size:16px}.book{min-height:145px;padding:16px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 12px}.book span{grid-row:1/4}.book b{font-size:20px}.book em{margin:0}#grades button{min-width:44px}header small{display:none}header a{font-size:15px}#lesson nav{gap:6px}#lesson nav button{padding:10px}#subject{font-size:15px}dialog{padding:16px}#changeGrade{font-size:16px}#classroom h2{font-size:22px}}
+body:has(#library:not([hidden])) header button{display:none}
+#switcher{margin:6px 0;padding:0 16px}#switcher summary{line-height:48px;font-size:16px}
+#lab{background:#edf8f5;border-radius:16px;padding:14px;margin-top:12px}#lab button{margin:4px;overflow-wrap:anywhere}
+#helpLine{font-size:18px}#uncover{margin:12px 0;width:100%}#helpLine+#uncover{clear:both}
+#lesson #supportTools button{flex:1}#lesson #supportTools{margin-bottom:12px}#supportTools button:first-child{background:#e2f3ef}
+#lesson article{display:flow-root}
+@media(max-width:420px){#tiles b{display:none}.welcome .face{width:30%}.welcome{padding:16px}.welcome button{font-size:14px}#tiles button{font-size:15px}.weekbar{gap:6px}.book{min-height:125px}.weekbar label{display:flex;align-items:center;justify-content:space-between}.welcome h1{margin:8px 0}}
+</style></head><body><main>
+<header><a href="https://medtells.com/autism-360/">MEDTells · Autism 360</a><small>Learning library</small><button data-view="settings">Preferences</button></header><dialog id="settings"><form method="dialog"><button class="close">Done</button></form><h2>My Preferences</h2>
+<label>Screen brightness <input id="light" type="range" min="65" max="100" value="100"></label>
+<label>Teacher volume <input id="vol" type="range" min="0" max="100" value="80"></label>
+<label>Speaking speed <select id="speed"><option value=".72">Extra slow</option><option value=".86" selected>Gentle</option><option value="1">Regular</option></select></label>
+<label>Learning support <select id="support"><option value="auto">Adjust as I practice</option><option value="guide">Step by step</option><option value="standard">Standard</option><option value="stretch">Extra challenge</option></select></label>
+<label><input id="timeless" type="checkbox"> Hide the timer</label>
+<label><input id="motion" type="checkbox"> Allow gentle movement and expressions</label>
+<label><input id="reward" type="checkbox"> Show badges and encouragement</label>
+<label><input id="plain" type="checkbox"> Hide teacher portraits in lessons</label>
+<label><input id="remember" type="checkbox"> Keep progress and preferences on this device</label>
+<p id="storageNote">Off by default. Anyone using this browser can see saved results. Leave off on shared devices. Switching off removes saved results from storage.</p>
+</dialog>
+<dialog id="meet"><form method="dialog"><button class="close">Close</button></form><div class="face" aria-hidden="true"></div><h2>Hi, I’m Ms. Claire.</h2><p>I’m your AI teacher. You can type, talk or point. Try asking me for a hint, or say “Show me an example.” We can take a break any time.</p><p>Open a class and choose <b>Hear Ms. Claire</b> for voice. Guided replies work in every class. Open conversation needs a compatible on-device AI model.</p><button id="begin" class="solid">Choose a class</button></dialog>
+<dialog id="progressView"><form method="dialog"><button class="close">Close</button></form><h2>My Progress</h2><p id="scope"></p><div id="awards"></div><div id="stats"></div>
+<details><summary>Parent &amp; teacher dashboard</summary><p>These are practice results for this browser. Each lesson has two checks. A repeat replaces that check’s previous result. The checks are a starting point for discussion, not a proficiency rating.</p><div id="report"></div><button id="erase">Clear practice results</button></details></dialog>
+
+<div id="library"><div class="welcome"><div><small>Autism 360 · Learning studio</small><h1>What shall we learn?</h1><p>Choose a class. We’ll go at your pace.</p><button data-view="meet">Meet Ms. Claire →</button></div><div class="face" role="img" aria-label="Ms. Claire, your AI teacher"></div></div>
+<nav id="tiles" aria-label="Student home">
+<button id="classes"><b>▦</b> My Classes</button>
+<button data-view="progressView"><b>☆</b> My Progress</button>
+<button id="virtual"><b>◉</b> Virtual Classroom</button>
+<button data-view="settings"><b>⚙</b> My Preferences</button>
+</nav>
+<section id="classroom">
+<div class="row"><h2>My Classes</h2><button id="changeGrade" aria-expanded="false" aria-controls="grades">Kindergarten ▾</button></div>
+<p id="vrNotice" hidden>Choose a class to open headset setup. The pilot supports grades 7–12, age 13+ with permission. <button id="regular">Use pictures instead</button></p>
+<div id="grades" role="group" aria-label="Grade"></div><nav class="weekbar"><button id="prevWeek">← Earlier</button><label>Class week <select id="week"></select></label><button id="nextWeek">Later →</button></nav><p id="plan"></p><div class="row"><strong id="grade"></strong><small>15 minutes each</small></div><div id="shelf"></div>
+</section><details id="transfer"><summary>Continue from another device</summary><p>Enter the place code from the lesson. It records only the class, activity and time remaining in that activity. No sign-in or student details.</p><form id="restore"><input aria-label="Place code" placeholder="Place code" maxlength="18" required> <button class="solid">Continue</button></form><div id="problem" role="status"></div></details>
 <aside>For early readers, an adult can read the prompts aloud and help with paper and pencil. The screen version includes every activity. Open a class to choose Picture lesson or Meta Quest VR. VR is optional for eligible learners in grades 7–12.</aside></div>
 <div id="lesson" hidden><nav><button id="home">← Classes</button><strong id="subject"></strong><button id="pause">Pause</button></nav>
 <nav id="formats" aria-label="Choose lesson view"><button id="pics" aria-pressed="true">▧ Picture lesson</button><button id="quest" aria-controls="switcher" aria-expanded="false">Meta Quest VR</button></nav><details id="switcher"><summary>Headset setup and place code</summary>
 <p>To change devices, pause and enter this place code in the other browser under “Continue from another device.” On Quest, open medtells.com/autism-360/learn/ first. You can also change modes in the same browser.</p>
 <p>Place code <span id="code"></span></p>
-<div id="xrGate"><p>For grades 7–12 only in this pilot. Use a seated position, aim at a choice and press the trigger. Exit VR for the instructor, paper activities or screen changes.</p><label><input type="checkbox" id="eligible"> I am 13 or older and have permission to use this headset.</label><p><button class="solid" id="vr" disabled>Enter Quest mode</button></p></div>
+<div id="xrGate"><p>For grades 7–12 only in this pilot. Use a seated position, aim at a choice and press the trigger. In math, use +1 and −1 to build groups of blocks below the board. Exit VR for the instructor, paper activities or screen changes.</p><label><input type="checkbox" id="eligible"> I am 13 or older and have permission to use this headset.</label><p><button class="solid" id="vr" disabled>Enter Quest mode</button></p></div>
 <p id="status" role="status"></p></details><article><div class="row"><small id="phase"></small><span id="clock"></span></div><div id="meter"><div id="fill"></div></div>
-<div aria-live="polite"><h1 id="title" tabindex="-1"></h1></div><button id="picture"><canvas id="illustration" width="600" height="380" aria-hidden="true"></canvas><span id="caption" aria-live="polite"></span><span id="flip"></span></button><div aria-live="polite"><p id="words"></p></div><div id="actions"></div><section id="voicePanel" aria-label="Teacher voice"><div class="voiceRow"><strong>Ms. Claire · AI teacher</strong><button id="listen" aria-pressed="false">Hear Ms. Claire</button><button id="stopVoice" hidden>Stop audio</button></div><div class="voiceRow"><button id="readStep">Read this step</button><button id="replay">Replay</button><button type="button" data-field="question" class="dictate">🎙 Ask Ms. Claire</button></div>
+<div aria-live="polite"><h1 id="title" tabindex="-1"></h1></div><button id="picture"><canvas id="illustration" width="600" height="380" aria-hidden="true"></canvas><span id="caption" aria-live="polite"></span><span id="flip"></span></button><div aria-live="polite"><p id="words"></p></div><div id="helpLine" hidden></div><button id="uncover" hidden></button><div id="actions"></div><div id="supportTools"><button id="demo">Practice board</button><button id="talkNow">Talk with Ms. Claire</button></div><section id="lab" hidden></section><section id="voicePanel" aria-label="Teacher voice"><div class="voiceRow"><div class="face" aria-hidden="true"></div><strong>Ms. Claire · AI teacher</strong><button id="listen" aria-pressed="false">Hear Ms. Claire</button><button id="stopVoice" hidden>Stop audio</button></div><div class="voiceRow"><button id="readStep">Read this step</button><button id="replay">Replay</button><button type="button" data-field="question" class="dictate">🎙 Ask Ms. Claire</button></div>
 <form id="dictForm" hidden autocomplete="off"><label for="answerText">Type or speak your answer. You can say “option one” or “option two.”</label><div class="voiceRow"><input id="answerText" maxlength="240" required spellcheck="false" placeholder="Your answer"><button type="button" class="dictate" data-field="answerText">🎙 Speak answer</button><button class="solid">Check answer</button></div></form>
 <div id="sayState" role="status"></div><small>First use downloads about 115 MB for voice or 66 MB for dictation. Use Wi-Fi. The lesson processes audio on this device.</small></section>
 <nav><button id="back">Previous activity</button><button id="again">Restart class</button></nav>
@@ -29,7 +72,7 @@
 <nav><button id="reset">Clear conversation</button><button id="enable" hidden>Use on-device AI</button></nav>
 </details>
 
-<aside>The timer is a guide. Nothing advances automatically. Use the place code before closing this page. Answers are not saved.</aside></div>
+<aside>The timer is a guide. Nothing advances automatically. Use the place code before closing this page. Progress records only practice outcomes. Saving on this device is optional.</aside></div>
 <footer>MEDTells Autism 360 · Educational pilot · No student account, microphone or camera input required.</footer>
 </main><script src="math.js?v=36a"></script><script src="literacy.js?v=36a"></script><script>
 'use strict';
@@ -41,7 +84,7 @@ let week=1;
 function lesson(c,g,w){return w?[math,english,reading][c](g,w-1):catalog[c][g]}
 function setWeek(w){week=Math.max(0,Math.min(36,w));$('week').value=week;$('prevWeek').disabled=!week;$('nextWeek').disabled=week===36;$('plan').textContent=week?'Week '+week+' of 36 · '+(week<=12?'Explore':week<=24?'Apply':'Review and extend'):'Original starter lessons · Optional';shelf(grade)}
 for(let i=0;i<=36;i++){let op=document.createElement('option');op.value=i;op.textContent=i?'Week '+i:'Starters';$('week').append(op)}
-$('week').onchange=()=>setWeek(Number($('week').value));$('prevWeek').onclick=()=>setWeek(week-1);$('nextWeek').onclick=()=>setWeek(week+1);
+$('week').onchange=()=>{setWeek(Number($('week').value));persist()};$('prevWeek').onclick=()=>{setWeek(week-1);persist()};$('nextWeek').onclick=()=>{setWeek(week+1);persist()};
 let engine=null,epoch=0,turns=0,pendingQuiz=null,busy=false,available=false,level=0;
 const options={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
 function mode(){ $('mode').textContent=engine?'On-device AI is on. Responses can be wrong.':available?'Guided practice is on. You can switch to an installed AI model.':'Guided practice only. No ready on-device AI model was detected.';$('enable').hidden=!available||!!engine}
@@ -60,6 +103,10 @@ $('enable').onclick=async()=>{
 const normalize=s=>s.toLowerCase().replace(/[.!?]/g,'').trim();
 function guided(q){
  let a=entry(),n=step>=3?5:3,[p,right,other,why]=a[n].split('~'),word=normalize(q);
+ if(/^(hi|hello|hey|hi ms claire|hello ms claire)$/.test(word))return 'Hi, I’m glad you’re here. We’re working on '+a[0]+'. Would you like a hint or a practice question?';
+ if(/slow down|too fast|overwhelmed|need a break/.test(word))return 'Take your time. Choose Pause to rest, or open Preferences and choose Extra slow. We can try just one step when you’re ready.';
+ if(/good job|thank|got it/.test(word))return 'You’re welcome. Can you tell me which part made sense? Or ask me for another example.';
+ if(/harder|challenge/.test(word))return ['How would you check your result using a different method?','Can you make a new sentence following the same rule?','Which words support your idea? What other explanation might fit?'][course];
  if(/quiz|test me|practice question/.test(word)){let flip=(course+week+grade+step)%2;pendingQuiz=[right,other,why,flip];return p+' Choose “'+(flip?other:right)+'” or “'+(flip?right:other)+'”.'}
  if(pendingQuiz&&['1','2','first','second',normalize(pendingQuiz[0]),normalize(pendingQuiz[1])].includes(word)){
  let [answer,alt,reason,flip]=pendingQuiz;pendingQuiz=null;return (word===normalize(answer)||word!==normalize(alt)&&(flip?['2','second']:['1','first']).includes(word)?'That fits. ':'Let’s check. ')+answer+'. '+reason}
@@ -92,10 +139,10 @@ $('chat').onsubmit=e=>{e.preventDefault();ask($('question').value)};
 $('reset').onclick=clearChat;for(let id of ['hint','explain','quiz'])$(id).onclick=()=>ask($(id).textContent);detect();
 
 function btn(text,fn){let b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
-function shelf(g){grade=g;$('grade').textContent=gradeName(g);$('grades').replaceChildren(...catalog[0].map((_,n)=>{let b=btn(n||'K',()=>shelf(n));b.setAttribute('aria-pressed',n===grade?'true':'false');return b}));
+function shelf(g){grade=g;$('changeGrade').textContent=gradeName(g)+' ▾';$('grade').textContent=gradeName(g);$('grades').replaceChildren(...catalog[0].map((_,n)=>{let b=btn(n||'K',()=>{shelf(n);persist()});b.setAttribute('aria-pressed',n===grade?'true':'false');return b}));
 $('shelf').replaceChildren(...subjects.map((t,n)=>{let b=btn('',()=>openLesson(n,grade,0));b.className='book';for(let [tag,val] of [['span',['2 + 3','Aa','¶'][n]],['small',t],['b',lesson(n,g,week)[0]],['em','Start lesson →']]){let el=document.createElement(tag);el.textContent=val;b.append(el)}return b}))}
-function openLesson(c,g,k,sec){clearChat();$('coach').open=false;course=c;grade=g;active=true;$('library').hidden=true;$('lesson').hidden=false;$('reference').open=false;$('switcher').open=false;$('eligible').checked=false;$('notes').textContent=entry()[2];$('refTitle').textContent=c===2?'Read the passage again':'Review the example';jump(k,sec);window.scrollTo(0,0)}
-function jump(k,sec){pendingQuiz=null;level=0;step=k;feedback='';paused=false;seconds=sec??(minutes[k]||0)*60;mark=performance.now();render();$('title').focus()}
+function openLesson(c,g,k,sec){lastCheck=null;clearChat();$('coach').open=false;course=c;grade=g;active=true;$('library').hidden=true;$('lesson').hidden=false;$('reference').open=false;$('switcher').open=false;$('eligible').checked=false;$('notes').textContent=entry()[2];$('refTitle').textContent=c===2?'Read the passage again':'Review the example';jump(k,sec);window.scrollTo(0,0);persist();if(wantVR){pickMode(true);$('regular').click()}}
+function jump(k,sec){pendingQuiz=null;level=0;revealed=false;step=k;feedback='';paused=false;endDemo();adaptive=levelFor();if(k===5)finishClass();seconds=sec??(minutes[k]||0)*60;mark=performance.now();render();$('title').focus()}
 function choices(){return entry()[step===2?3:5].split('~')}
 function state(){
 if(paused)return ['Paused','Take a break','Return when you are ready.',['Resume']];
@@ -105,12 +152,12 @@ if(feedback)return [s,'Check your thinking',feedback,[step===4?'Finish lesson':'
 let opts=['Next activity'],text=entry()[step+1];
 if(q){let [prompt,a,b]=choices();text=prompt;opts=(grade+course+week+step/2)%2?[b,a]:[a,b]}
 return [s,entry()[0],text,opts]}
-function choose(n){if(paused){toggle();return}if(step===5){jump(0);return}
-if(!feedback&&(step===2||step===4)){let [,a,,why]=choices(),right=state()[3][n]===a;feedback=(right?'Yes. ':'Let’s look together. ')+a+' — '+why;render();$('title').focus();return}jump(step+1)}
-function toggle(){if(step===5)return;paused=!paused;mark=performance.now();render()}
+function choose(n){if(paused){toggle();return}if(step===5){lastCheck=null;jump(0);return}
+if(!feedback&&(step===2||step===4)){let [,a,,why]=choices(),right=state()[3][n]===a;recordResult(right);endDemo();feedback=(right?'Yes. ':'Let’s look together. ')+a+' — '+why;render();$('title').focus();return}jump(step+1)}
+function toggle(){endDemo();if(step===5)return;paused=!paused;mark=performance.now();render()}
 function time(){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
 function code(){return [week,course+1,grade,step+1,seconds].join('-')}
-function tick(){if(!active)return;let now=performance.now();if(busy)mark=now;if(!paused&&seconds>0&&!busy){let elapsed=Math.floor((now-mark)/1000);if(elapsed>0){seconds=Math.max(0,seconds-elapsed);mark+=elapsed*1000;dirty=true}}
+function tick(){if(!active)return;let now=performance.now();if(busy||$('settings').open||inStudio&&!session||$('timeless').checked)mark=now;if(!paused&&seconds>0&&!busy){let pace=adaptive==='guide'?1500:1000;let elapsed=Math.floor((now-mark)/pace);if(elapsed>0){seconds=Math.max(0,seconds-elapsed);mark+=elapsed*pace;dirty=true}}
 $('clock').textContent=step===5?'✓':time();$('code').textContent=code();$('receipt').textContent=seconds===0&&step!==5?'Take more time or move on when ready.':''}
 const animals=Array.from('🐈☀🐖🦊🐞🐔🦇🐕🐀🐶🐟🐐🦆🐝🐌🐁🐸🦭🐦🐻🐄🦀🐑🐦🐇🐋🐸🐍🦈🦋🦌🦉🪿🐕🐈🦊');
 const props='🥤🐕 🛞🚚 🪑🥁 🌱🪴 🪁🌬 ✏📝 📚📖 🛤🚶 🥁🎵 🧵🪡 ⛵🌊 🗺📍 🔔🍎 🌳☀ 🌉🗳 🔄🎯 🛒🥪 🌙💡 🌧🫙 📖📄 🚩🏁 🚆🕒 📚✍ 👟🛣 🚪🎨 🌱🌻 📝⭐ ❄👣 🕯🎂 🎨🖌 🏷💵 🕓🤫 🔎📝 📷🖼 🔑🚪 📦✉'.split(' ');
@@ -172,7 +219,7 @@ function paintCard(){
  }else{
  ctx.textAlign='center';ctx.font='142px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.fillText(icon,300,159);
  }
- ctx.textAlign='center';ctx.fillStyle='#144352';let lines,size=37;
+ drawPhoto(ctx,icon);ctx.textAlign='center';ctx.fillStyle='#144352';let lines,size=37;
  do{ctx.font='bold '+size+'px sans-serif';lines=[''];for(const word of caption.split(' ')){let next=(lines.at(-1)+' '+word).trim();if(ctx.measureText(next).width>552&&lines.at(-1))lines.push(word);else lines[lines.length-1]=next}if(lines.length*(size+4)<=155)break;size-=1}while(size>12);
  lines.forEach((line,i)=>ctx.fillText(line,300,292+size*.33+(i-(lines.length-1)/2)*(size+4),553));
  $('caption').textContent=caption;
@@ -199,12 +246,181 @@ $('quest').onclick=()=>pickMode(!$('switcher').open);
 $('switcher').ontoggle=()=>pickMode($('switcher').open);
 
 function gate(){let allowed=grade>=7;$('xrGate').hidden=!allowed;vr.disabled=!canVR||!allowed||!$('eligible').checked||!!session;statusBox.textContent=!allowed?'This grade uses screen mode. A place code works on another screen.':canVR?'Headset detected. You can leave VR at any step.':'Screen mode available. Open the HTTPS lesson in a compatible Quest Browser for VR.'}
-function render(){$('coach').hidden=paused;let [s,h,p,c]=state();$('phase').textContent=s+(step<5&&!paused?' · '+minutes[step]+' min':'');$('title').textContent=h;$('words').textContent=p;$('subject').textContent=gradeName(grade)+' · '+subjects[course]+(week?' · W'+week:' · Starter');$('actions').replaceChildren(...c.map((t,n)=>{let b=btn(t,()=>choose(n));if(c.length===1)b.className='solid';return b}));$('fill').style.width=(step+1)*100/6+'%';$('pause').textContent=paused?'Resume':'Pause';$('pause').hidden=step===5;$('back').hidden=!step||paused;$('reference').hidden=step===0||paused;$('again').hidden=paused||step===5;tick();gate();refreshPictures();dirty=true;globalThis.claire?.change()}
+function render(){$('coach').hidden=paused;let [s,h,p,c]=state();$('phase').textContent=s+(step<5&&!paused?' · '+($('timeless').checked?'Own pace':adaptive==='guide'?'Extra time':minutes[step]+' min'):'');$('title').textContent=h;$('words').textContent=p;$('subject').textContent=gradeName(grade)+' · '+subjects[course]+(week?' · W'+week:' · Starter');$('actions').replaceChildren(...c.map((t,n)=>{let b=btn(t,()=>choose(n));if(c.length===1)b.className='solid';return b}));$('fill').style.width=(step+1)*100/6+'%';$('pause').textContent=paused?'Resume':'Pause';$('pause').hidden=step===5;$('back').hidden=!step||paused;$('reference').hidden=step===0||paused;$('again').hidden=paused||step===5;tick();gate();refreshPictures();dirty=true;supportLine();document.body.classList.toggle('proud',$('motion').checked&&!!feedback&&lastCheck===true);globalThis.claire?.change()}
 $('pause').onclick=toggle;$('back').onclick=()=>jump(step-1);$('again').onclick=()=>jump(0);
-$('home').onclick=()=>{clearChat();active=false;$('lesson').hidden=true;$('library').hidden=false;shelf(grade);$('grade').scrollIntoView({block:'center'})};
+$('home').onclick=()=>{clearChat();active=false;$('lesson').hidden=true;$('library').hidden=false;shelf(grade);window.scrollTo(0,0);$('classes').focus({preventScroll:true})};
 $('restore').onsubmit=e=>{e.preventDefault();let v=e.target.querySelector('input').value.trim();let parts=v.split('-');let w=parts.length===5?parts.shift():'0';v=parts.join('-');let [c,g,k,t]=parts.map(Number);if(!/^(?:[0-9]|[12][0-9]|3[0-6])$/.test(w)){$('problem').textContent='Check the week number.';return}if(!/^[1-3]-(?:[0-9]|1[0-2])-[1-6]-[0-9]{1,3}$/.test(v)||t>(minutes[k-1]||0)*60){$('problem').textContent='Check all parts of the code.';return}$('problem').textContent='';setWeek(+w);openLesson(c-1,g,k-1,t)};
 $('eligible').onchange=gate;
-setWeek(1);setInterval(tick,250);
+'use strict';
+const prefs=['light','vol','speed','support','timeless','motion','reward','plain','remember'];
+const key='medtells.learn.studio.v1',photo=new Image();
+let logbook={},wantVR=false,blocks=0,inStudio=false,adaptive='standard',lastCheck=null;
+function persist(){
+ try{
+ if(!$('remember').checked){localStorage.removeItem(key);return}
+ localStorage.setItem(key,JSON.stringify({logbook,grade,week,settings:Object.fromEntries(prefs.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))}))
+ }catch{$('remember').checked=false;$('storageNote').textContent='Browser storage unavailable. Results will only last for this visit.'}
+}
+function appearance(){
+ for(let [cls,id] of [['motion','motion'],['simple','plain'],['free','timeless']])document.body.classList.toggle(cls,$(id).checked);
+ if(!$('motion').checked)document.body.classList.remove('talking','proud');document.documentElement.style.filter=$('light').value==100?'':'brightness('+$('light').value+'%)';
+ globalThis.claire?.volume?.();
+ dirty=true
+}
+function configure(){
+ let saved;try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+ if(saved?.settings?.remember){
+ for(let id of prefs){let el=$(id),v=saved.settings[id];if(el.type==='checkbox')el.checked=v===true;else if(el.tagName!=='SELECT'||Array.from(el.options).some(o=>o.value===v))el.value=v}
+ if(saved.logbook&&typeof saved.logbook==='object')logbook=saved.logbook;
+ if(Number.isInteger(saved.grade)&&saved.grade>=0&&saved.grade<=12)grade=saved.grade;
+ if(Number.isInteger(saved.week))setWeek(saved.week)
+ }
+ appearance();
+ for(let id of prefs)$(id).oninput=()=>{appearance();persist();if(active){adaptive=levelFor();supportLine()}};
+ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='progressView')dashboard();$(b.dataset.view).showModal()});
+ $('grades').hidden=true;
+ $('changeGrade').onclick=()=>{$('grades').hidden=!$('grades').hidden;$('changeGrade').setAttribute('aria-expanded',String(!$('grades').hidden))};
+ $('classes').onclick=()=>{if($('grades').hidden)$('changeGrade').click();$('classroom').scrollIntoView();$('changeGrade').focus({preventScroll:true})};
+ $('begin').onclick=()=>{$('meet').close();$('classes').click()};
+ $('virtual').onclick=()=>{wantVR=true;$('vrNotice').hidden=false;$('classes').click()};
+ $('regular').onclick=()=>{wantVR=false;$('vrNotice').hidden=true};
+ $('talkNow').onclick=()=>{$('coach').open=true;$('coach').scrollIntoView();$('question').focus({preventScroll:true})};
+ $('demo').onclick=()=>{if(!inStudio)startDemo();else endDemo()};
+ $('erase').onclick=()=>{if(confirm('Remove all grades’ practice results in this browser?')){logbook={};persist();dashboard()}};
+ photo.onload=()=>{if(active&&!paused&&step!==5)paintCard()};photo.src='studio.png';
+ shelf(grade)
+}
+function recordID(){return [grade,course,week].join('-')}
+function recordResult(ok){
+ let id=recordID(),x=logbook[id]??={};x[step]=ok;lastCheck=ok;
+ 
+ persist()
+}
+function finishClass(){if(!week)return;
+ let x=logbook[recordID()];
+ if(x&&typeof x[2]==='boolean'&&typeof x[4]==='boolean'){x.done=true;persist()}
+}
+function levelFor(){
+ if($('support').value!=='auto')return $('support').value;
+ const x=logbook[recordID()]||logbook[[grade,course,week-1].join('-')]||{};
+ if(x[2]===false||x[4]===false||lastCheck===false)return 'guide';
+ if(x[2]&&x[4])return 'stretch';
+ return 'standard'
+}
+function supportLine(){
+ const h=$('helpLine');h.textContent='';h.hidden=true;
+ $('supportTools').hidden=paused||step===5;
+ if(paused){presentCheck();return}
+ let text='';
+ if(step===5){
+ if(logbook[recordID()]?.done&&$('reward').checked)text='★ Class explorer · You finished both checks. Take a moment to tell someone what you learned.'
+ }else if(feedback){
+ if(lastCheck===false)text='Let’s try this together. Open the practice board or ask me to explain it another way.';
+ else if($('reward').checked)text='You found it. Which clue helped you?'
+ }else if(adaptive==='guide'){
+ text=['Use one example at a time. Tap the picture to see the next part.','Read just the first sentence. Then find one matching detail in the picture.',['Point to the numbers. What changes?','Read the sentence aloud. Look at the word that changes.','Go back to the passage. Find a sentence that supports one choice.'][course],'Try one small step first. Draw it or tell someone what you noticed.','Look back at the example before choosing. You can take your time.'][step]
+ }else if(adaptive==='stretch')text=['Extra challenge · Can you solve this a second way and check both results?','Extra challenge · Write your own example and explain which rule you used.','Extra challenge · Find two details that support your idea. What would change your mind?'][course];
+ if(text){h.textContent=text;h.hidden=false}presentCheck()
+}
+function dashboard(){
+ $('scope').textContent=gradeName(grade)+' · Weeks 1–36 only · '+($('remember').checked?'Saved on this browser':'This visit only')+'. Other people using this browser may share these totals.';
+ const stats=$('stats'),report=$('report');stats.replaceChildren();report.replaceChildren();
+ let total=0,stars=[];
+ for(let c=0;c<3;c++){
+ let done=0,checks=0,hits=0,next=0,retry=0,details=[];
+ for(let w=1;w<=36;w++){
+ const x=logbook[[grade,c,w].join('-')]||{};
+ if(x.done)done++;else if(!next)next=w;
+ let a=[x[2],x[4]].filter(t=>typeof t==='boolean'),ok=a.filter(Boolean).length;
+ if(a.length){checks+=a.length;hits+=ok;if(!retry&&ok<a.length)retry=w;details.push('Week '+w+' · '+lesson(c,grade,w)[0]+' · '+ok+' of '+a.length+' correct'+(x.done?' · Completed':''))}
+ }
+ total+=done;if(done>=3)stars.push(subjects[c]+' explorer');
+ let target=retry||next||36,box=document.createElement('section'),title=document.createElement('strong'),bar=document.createElement('progress');
+ title.textContent=subjects[c]+' · '+done+' of 36 classes';bar.max=36;bar.value=done;bar.setAttribute('aria-label',subjects[c]+' completion');
+ let b=btn((retry?'Review':next?'Try':'Revisit')+' week '+target+' · '+lesson(c,grade,target)[0],()=>{$('progressView').close();setWeek(target);openLesson(c,grade,0)});
+ box.append(title,bar,b);stats.append(box);
+ let group=document.createElement('section'),lead=document.createElement('strong');
+ lead.textContent=subjects[c]+' · '+(checks?hits+' of '+checks+' checks correct':'No practice checks yet');group.append(lead);
+ let tip=document.createElement('p');tip.textContent=retry?'Revisit week '+retry+' together. Ask which step or clue was hard to follow.':next?'Start week '+next+' and ask the learner to explain one choice.':'Invite the learner to teach a favorite example.';group.append(tip);
+ for(let line of details){let p=document.createElement('p');p.textContent=line;group.append(p)}report.append(group)
+ }
+ if(total)stars.unshift('Class explorer');if(total>=10)stars.push('Ten classes');
+ $('awards').textContent=$('reward').checked&&stars.length?'★ '+stars.join('  ·  ★ '):''
+}
+function startDemo(){variant=6;inStudio=true;blocks=0;dirty=true;$('lab').hidden=false;$('demo').textContent='Close practice board';board()}
+function endDemo(){blocks=0;inStudio=false;dirty=true;$('lab').hidden=true;$('demo').textContent='Practice board'}
+function board(){
+ let area=$('lab');area.replaceChildren();
+ if(!course){
+ const p=document.createElement('p');p.textContent='Build a group. Add or remove a counter. Can you make two equal groups?';
+ let row=document.createElement('div');row.style.cssText='font-size:24px;letter-spacing:3px;color:#05645c;overflow-wrap:anywhere';row.textContent='●'.repeat(blocks)+'  '+blocks;
+ let minus=btn('− Remove',()=>changeBlocks(-1)),plus=btn('+ Add',()=>changeBlocks(1));minus.disabled=!blocks;plus.disabled=blocks===20;if(week)mathLab(area);area.append(p,row,minus,plus)
+ }else{
+ let p=document.createElement('p');p.textContent=course===1?'Build the sentence. Pick the first word, then the next.':'Put the passage in order. Choose what comes first.';
+ let parts=course===1?entry()[2].split('. ')[0].split(' '):entry()[2].match(/[^.!?]+[.!?]?/g).map(x=>x.trim());
+ if(parts.length===1)parts=parts[0].split(' ');
+ let progress=document.createElement('p'),note=document.createElement('p');note.role='status';area.append(p,progress);
+ let i=0;
+ for(let word of [...parts].reverse()){
+ let b=btn(word,()=>{if(word!==parts[i]){note.textContent='Read the example again. Try a different piece.';return}
+ progress.textContent+=word+' ';b.disabled=true;note.textContent=++i===parts.length?'Complete. Read it back in order.':''});area.append(b)}
+ area.append(note)
+ }
+}
+function changeBlocks(n){blocks=Math.max(0,Math.min(20,blocks+n));dirty=true;board()}
+function drawPhoto(ctx,icon){
+ if(!photo.naturalWidth)return;
+ let cell=({'🥤':3,'🪴':4,'⛵':5,'🐈':6,'📚':8})[icon];
+ if(cell===undefined)return;
+ const side=photo.naturalWidth/3;
+ ctx.drawImage(photo,cell%3*side+4,Math.floor(cell/3)*side+4,side-8,side-8,198,0,204,204)
+}
+var revealed=false;
+function presentCheck(){
+ const challenge=adaptive==='stretch'&&!feedback&&!paused&&(step===2||step===4)&&!session&&!revealed;
+ $('uncover').hidden=!challenge;
+ $('actions').hidden=challenge;
+ if(challenge){
+ $('uncover').textContent='Think of your answer first. Show choices →';
+ $('uncover').onclick=()=>{revealed=true;presentCheck();$('actions').firstElementChild.focus();globalThis.claire?.change()}
+ }
+ if(!paused&&!feedback&&(step===2||step===4)&&adaptive==='guide'){
+ const example=course===0?entry()[2]:entry()[2].split('. ')[0]+'.';
+ $('helpLine').textContent+=' Example · '+example
+ }
+}
+var variant=0;
+function mathLab(area){
+ const skill=strands[grade][Math.floor((week-1)/3)],seed=17*grade+11*(week-1)+3+variant;
+ const [,prompt,answer,,method]=problem(skill,seed,grade);
+ const a=2+seed%7,b=2+Math.floor(seed/3)%6,c=1+seed%4;
+ let name=document.createElement('strong'),text=document.createElement('p'),result=document.createElement('p');
+ name.textContent='Try a variation';text.textContent=prompt;result.role='status';
+ area.append(name,text);
+ const control=document.createElement('input');control.type='range';control.min=0;control.max=10;control.value=c;control.style.width='100%';control.setAttribute('aria-label','Change the input');
+ const output=document.createElement('p');output.role='status';
+ let calculate=({
+ line:n=>'x = '+n+' gives y = '+a+' × '+n+' + '+b+' = '+(a*n+b),
+ simple:n=>a+' × '+n+' + '+b+' = '+(a*n+b)+'   ·   Target '+(a*c+b),
+ function:n=>'f('+n+') = '+n+'² + '+b+' = '+(n*n+b),
+ power:n=>n+'³ = '+n+' × '+n+' × '+n+' = '+n**3,
+ negative:n=>'−'+a+' + '+n+' = '+(n-a),
+ seq:n=>'Term '+(n+1)+' = '+a+' + '+n+' × '+b+' = '+(a+n*b),
+ percent:n=>n*10+'% of '+b*10+' = '+n*b,
+ discount:n=>n*10+'% off $'+10*b+' leaves $'+(10-n)*b,
+ ratio:n=>(a*n)+' red and '+(b*n)+' blue · Scale by '+n,
+ chance:n=>n+' blue and '+b+' red · Chance of blue is '+n+'/'+(b+n),
+ slope:n=>'At x = '+n+', y = '+(b+(n-1)*a)+' on this line.',
+ area:n=>a+' rows × '+n+' columns = '+a*n+' square units',
+ perimeter:n=>'Two sides of '+a+' and two of '+n+' give '+(2*a+2*n)+' units'
+ })[skill];
+ if(calculate){control.oninput=()=>output.textContent=calculate(+control.value);control.oninput();area.append('Move the slider to explore a different value.',control,output)}
+ let reveal=btn('Show how',()=>{result.textContent=method+' Answer · '+answer});
+ let another=btn('Another example',()=>{variant=variant%31+6;board()});
+ area.append(reveal,another,result)
+}
+
+setWeek(1);configure();setInterval(tick,250);
 if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{canVR=ok;gate()}).catch(()=>gate());
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active&&!session&&!paused&&step<5)toggle()});
 
@@ -223,15 +439,16 @@ let targets=[],hover=-1,last=-1;
 function paint(x,y){
 let [s,h,p,c]=state();let showPic=!paused&&step!==5;
 targets=c.map((t,n)=>[showPic?505:55,388+143*n,showPic?840:1290,126,t,n]);
-if(showPic)targets.push([55,388,423,269,'',-4]);targets.push([55,715,610,99,paused?'Resume':step===5?'Again':'Pause',-2],[735,715,610,99,'Exit VR',-3]);
+if(showPic&&course===0)targets.push([55,715,210,99,'− 1',-5],[285,715,210,99,'+ 1',-6]);
+if(showPic)targets.push([55,388,423,269,'',-4]);targets.push([showPic&&!course?515:55,715,showPic&&!course?200:610,99,paused?'Resume':step===5?'Again':'Pause',-2],[735,715,610,99,'Exit VR',-3]);
 hover=targets.findIndex(([l,t,w,b])=>x>=l&&x<l+w&&y>=t&&y<t+b);
 if(!dirty&&last===hover)return;dirty=false;last=hover;
 function box(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}
 function label(t,x,y,size,max=1260){ctx.font='600 '+size+'px sans-serif';ctx.fillStyle='white';let line='';for(let word of t.split(' ')){if(ctx.measureText(line+word).width>max){ctx.fillText(line,x,y);line='';y+=size+6}line+=word+' '}ctx.fillText(line,x,y)}
-box(0,0,1400,900,'#12374b');label('MEDTells   /   Autism 360                                      '+s+'   '+time(),58,65,30);label(h,55,145,47);label(p,55,201,p.length>310?22:p.length>240?25:p.length>160?28:p.length>100?32:37);
-targets.forEach(([l,t,w,b,title],n)=>{if(targets[n][5]===-4){box(l-6,t-6,w+12,b+12,n===hover?'#ffda86':'#086961');ctx.drawImage($('illustration'),l,t,w,b);label($('flip').textContent,l,t+b+36,26,w);return}box(l,t,w,b,n===hover?'#a04a24':'#086961');label(title,l+26,t+37,title.length>120?19:title.length>85?22:title.length>45?26:31,w-52)});label('Look at a button and press the trigger.',55,870,32);
+box(0,0,1400,900,'#12374b');label('MEDTells   /   Autism 360                                      '+s+'   '+($('timeless').checked?'':time()),58,65,30);label(h,55,145,47);label(p,55,201,p.length>310?22:p.length>240?25:p.length>160?28:p.length>100?32:37);
+targets.forEach(([l,t,w,b,title],n)=>{if(targets[n][5]===-4){box(l-6,t-6,w+12,b+12,n===hover?'#ffda86':'#086961');ctx.drawImage($('illustration'),l,t,w,b);label($('flip').textContent,l,t+b+36,26,w);return}box(l,t,w,b,n===hover?'#a04a24':'#086961');label(title,l+26,t+37,title.length>120?19:title.length>85?22:title.length>45?26:31,w-52)});label(!course&&showPic?'Blocks · '+blocks+' / 20     Aim and press the trigger to add or remove.':'Look at a button and press the trigger.',55,870,30);
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas)}
-function select(){let n=targets[hover]?.[5];hover=-1;if(n===-4)nextCard();else if(n===-3)session.end();else if(n===-2){if(step===5)jump(0);else toggle()}else if(n>=0)choose(n)}
+function select(){let n=targets[hover]?.[5];hover=-1;if(n===-5||n===-6){blocks=Math.min(20,Math.max(0,blocks+(n===-5?-1:1)));dirty=true}else if(n===-4)nextCard();else if(n===-3)session.end();else if(n===-2){if(step===5)jump(0);else toggle()}else if(n>=0)choose(n)}
 function draw(pose,layer){let m=pose.transform.matrix,d=(m[14]+2)/m[10],x=m[12]-m[8]*d,y=m[13]-m[9]*d;
 paint(d>0?(x+1.4)*500:-1,(.9-y)*500);
 gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);gl.clearColor(.73,.84,.84,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
@@ -240,14 +457,17 @@ let wall=(x,y,z,w,h,c)=>plane([x,y,z],[w,0,0],[0,-h,0],c);
 plane([-5,-1.35,-5],[10,0,0],[0,0,10],[.72,.61,.47]);wall(-5,3,-3.6,10,4.35,[.51,.72,.71]);
 for(let side of [-1,1]){let left=side*3.5-.75;wall(left,1.4,-3.55,1.5,1.95,[.9,.97,.98]);wall(left+.06,1.34,-3.53,1.38,1.83,[.55,.79,.93]);wall(left+.72,1.4,-3.5,.06,1.95,[1,1,1]);let desk=side*1.6-.5;plane([desk,-.65,-1.65],[1,0,0],[0,0,.65],[.89,.69,.44]);wall(desk,-.65,-1,1,.12,[.56,.34,.21]);for(let off of [.05,.86])wall(desk+off,-.77,-1.05,.08,.58,[.24,.32,.34])}
 wall(-1.44,.94,-2.03,2.88,1.88,[.88,.77,.58]);wall(-1.4,.9,-2,2.8,1.8);
+if(!course&&!paused&&step!==5)for(let i=0;i<blocks;i++){
+ const X=-1.16+.12*(i%10),Y=-.97-.125*Math.floor(i/10),Z=-1.96;
+ wall(X,Y,Z,.098,.098,[.93,.63,.19]);plane([X,Y,Z],[.098,0,0],[0,0,-.09],[1,.84,.47]);plane([X+.098,Y,Z],[0,0,-.09],[0,-.098,0],[.73,.38,.09])}
 if(d>0&&Math.abs(x)<1.4&&Math.abs(y)<.9)wall(x-.012,y+.012,-1.993,.024,.024,[1,.91,.38])}}
 return {select,draw}}
 vr.onclick=async()=>{if(!canVR||grade<7||!$('eligible').checked)return;vr.disabled=true;try{
-globalThis.claire?.reset();const xr=await navigator.xr.requestSession('immersive-vr');session=xr;
+endDemo();globalThis.claire?.reset();const xr=await navigator.xr.requestSession('immersive-vr');session=xr;
 xr.addEventListener('end',()=>{session=null;pickMode(false);render()});
 let gl=document.createElement('canvas').getContext('webgl',{xrCompatible:true});await gl.makeXRCompatible();let layer=new XRWebGLLayer(xr,gl);xr.updateRenderState({baseLayer:layer});let space=await xr.requestReferenceSpace('local'),room=scene(gl);dirty=true;
 xr.addEventListener('select',room.select);function frame(t,f){let pose=f.getViewerPose(space);if(pose)room.draw(pose,layer);xr.requestAnimationFrame(frame)}xr.requestAnimationFrame(frame)
 }catch(e){if(session)session.end().catch(()=>{});vr.disabled=false;statusBox.textContent='VR could not start. Continue here or retry in Quest Browser.'}};
 
-</script><script src="voice.js?v=claire1"></script></body></html>
+</script><script src="voice.js?v=studio2"></script></body></html>
 
