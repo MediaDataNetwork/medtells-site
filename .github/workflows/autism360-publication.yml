@@ -25,7 +25,7 @@ jobs:
           if grep -E 'Phoenix monthly royalty|\$250,000|54 / 36' autism-360/index.html; then exit 1; fi
           status=$(curl -sSL -o /tmp/public360.html -w '%{http_code}' 'https://medtells.com/autism-360/')
           echo "Public route HTTP $status"
-          if [ "$status" = 200 ] && grep -q 'Authorized visitors only' /tmp/public360.html; then
+          if [ "$status" = 200 ] && grep -q 'Authorized visitors only' /tmp/public360.html && { [ ! -f autism-360/classroom/index.html ] || { grep -Fq '/autism-360/classroom/' /tmp/public360.html && curl -fsSL 'https://medtells.com/autism-360/classroom/' | grep -F 'Arriving at school' >/dev/null; }; }; then
             echo 'Autism 360 entry page verified live.'
             exit 0
           fi
