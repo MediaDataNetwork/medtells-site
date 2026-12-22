@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Classroom practice | MEDTells Autism 360</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef6f5;color:#12334b;font:17px/1.5 system-ui}main{max-width:900px;margin:auto;padding:22px}header,nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}a{color:#006761}header{font-weight:700}small,#step{font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:13px;color:#08685e}article{background:white;border-radius:22px;box-shadow:0 10px 35px #17385810;overflow:hidden;margin:18px 0}section{padding:clamp(18px,4vw,36px)}h1{font-size:clamp(26px,4vw,39px);line-height:1.16;margin:9px 0}p{margin:12px 0 18px}button{font:inherit;font-weight:650;text-align:left;cursor:pointer;border:1px solid #99bdb9;border-radius:12px;padding:13px 18px;background:white;color:inherit}button:hover,button:focus-visible{background:#dcf4eb;outline:3px solid #0a827a}#choices button{width:100%;margin:5px 0}#vr,#choices button:only-child{background:#07665f;color:white}#vr:disabled{background:#53677a;cursor:default}footer{font-size:15px}svg{width:100%;display:block}nav{margin-top:18px}#status{max-width:530px;font-size:15px}
+</style></head><body><main><header><a href="/autism-360/">← MEDTells Autism 360</a><small>Adult training · Pilot</small></header>
+<article><svg viewBox="0 0 860 145" aria-hidden="true"><path fill="#b9dcd9" d="M0 0H860V145H0Z"/><path fill="#eed8b6" d="M0 118H860V145H0Z"/><rect x="60" y="14" width="170" height="93" fill="#def5ff" stroke="#fff" stroke-width="6"/><path fill="#83b9a2" d="M63 87Q130 28 227 97V104H63Z"/><path stroke="#fff" stroke-width="5" d="M145 13V106M60 60H230"/><rect x="290" y="12" width="313" height="92" rx="6" fill="#164c52" stroke="#ad805a" stroke-width="7"/><text x="446" y="68" font-family="system-ui" font-size="29" text-anchor="middle" fill="#fff">Welcome to class</text><path fill="#176651" d="M755 89Q690 73 710 29Q744 36 755 89Q735 26 767 8Q787 38 755 89Q790 35 808 57Q805 82 755 89"/><path fill="#bb603d" d="M728 83H785L777 126H737Z"/><path fill="#a57450" d="M192 109H355V123H342V145H331V123H215V145H204V123H192ZM508 109H671V123H658V145H647V123H531V145H520V123H508Z"/></svg>
+<section><div aria-live="polite"><div id="step"></div><h1 tabindex="-1" id="heading"></h1><p id="prompt"></p></div><div id="choices"></div><nav><button id="restart">Start over</button><button id="vr" disabled>Check VR</button></nav><div id="status" role="status"></div></section></article>
+<footer>For families, educators and support staff. Fictional practice with scripted feedback. No microphone, account or saved answers. Refreshing clears your progress. This is an educational exercise.</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const lessons=[
+['Arriving at school','Sam pauses at a busy classroom door and points to a quiet corner. What could you offer first?','Offer a quiet start and wait for a response.','Repeat the group instructions immediately.','You followed Sam’s cue and allowed time to respond.','More instructions could add pressure. Try offering a quieter place and time to respond.'],
+['Making a choice','Sam uses a picture board. How might you ask which activity to try next?','Ask for a spoken answer before starting.','Show two activity pictures and accept a point or another signal.','You offered a choice in a format Sam already uses.','Speech is only one way to communicate. Keep the board available and accept other signals.'],
+['Changing the plan','The reading area is closed today. Sam looks at the schedule and stops. What could you do?','Update the visual schedule together and offer a break.','Move on without explaining the change.','You made the change visible and gave Sam a way to pause.','A visible update can make a change easier to anticipate. Offer time to consider it.']];
+let i=0,feedback='',paused=false,session=null,dirty=true;
+function state(){
+if(paused)return ['Paused','Take your time.','Resume when ready.',['Resume']];
+if(i===3)return ['Complete','Classroom practice complete','Notice the learner’s cues, offer accessible choices and make changes visible. What would you adapt for your setting?',['Practice again']];
+let l=lessons[i];return ['Step '+(i+1)+' of 3',feedback?'Instructor feedback':l[0],feedback||l[1],feedback?[i===2?'Finish':'Continue']:l.slice(2,4)]}
+function choose(n){if(paused)paused=false;else if(i===3)i=0;else if(feedback){i++;feedback=''}else feedback=lessons[i][n===i%2?4:5];render()}
+function render(){let [s,h,p,c]=state();$('step').textContent=s;$('heading').textContent=h;$('prompt').textContent=p;$('choices').replaceChildren(...c.map((t,n)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{choose(n);$('heading').focus()};return b}));dirty=true}
+$('restart').onclick=()=>{i=0;feedback='';paused=false;render()};render();
+const vr=$('vr'),statusBox=$('status');
+function screenOnly(){vr.disabled=true;vr.textContent='Screen mode';statusBox.textContent='For VR, open the hosted HTTPS lesson in Meta Quest Browser. All three steps work on this screen.'}
+if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(!ok)return screenOnly();vr.disabled=false;vr.textContent='Enter VR pilot';statusBox.textContent='Seated mode. Look at a choice and press the controller trigger. Use Pause or Exit at any time.'}).catch(screenOnly);else screenOnly();
+function scene(gl){
+const canvas=document.createElement('canvas');canvas.width=1400;canvas.height=900;const ctx=canvas.getContext('2d');
+let program=gl.createProgram();
+function shader(type,src){let sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error('shader');gl.attachShader(program,sh)}
+shader(gl.VERTEX_SHADER,'attribute vec2 a; uniform mat4 P,V; uniform vec3 o,u,v; varying vec2 uv; void main(){uv=a;gl_Position=P*V*vec4(o+u*a.x+v*a.y,1.);}');
+shader(gl.FRAGMENT_SHADER,'precision mediump float; uniform sampler2D tex; uniform vec4 color; varying vec2 uv; void main(){gl_FragColor=color.a>0.?color:texture2D(tex,uv);}');
+gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error('link');gl.useProgram(program);
+let loc=k=>gl.getUniformLocation(program,k),a=gl.getAttribLocation(program,'a');
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,1,1]),gl.STATIC_DRAW);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(let k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+function plane(o,u,v,c){gl.uniform3fv(loc('o'),o);gl.uniform3fv(loc('u'),u);gl.uniform3fv(loc('v'),v);gl.uniform4fv(loc('color'),c?[...c,1]:[0,0,0,0]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+let targets=[],hover=-1,last=-1;
+function paint(x,y){
+let [s,h,p,c]=state();targets=c.map((t,n)=>[55,383+143*n,1290,122,t,n]);targets.push([55,715,610,99,paused?'Start over':'Pause',-2],[735,715,610,99,'Exit VR',-3]);
+hover=targets.findIndex(([l,t,w,b])=>x>=l&&x<l+w&&y>=t&&y<t+b);
+if(!dirty&&last===hover)return;dirty=false;last=hover;
+function box(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}
+function label(t,x,y,size,max=1260){ctx.font='600 '+size+'px sans-serif';ctx.fillStyle='white';let line='';for(let word of t.split(' ')){if(ctx.measureText(line+word).width>max){ctx.fillText(line,x,y);line='';y+=size+6}line+=word+' '}ctx.fillText(line,x,y)}
+box(0,0,1400,900,'#12374b');label('MEDTells   /   Autism 360                                      '+s,58,65,33);label(h,55,152,52);label(p,55,225,39);
+targets.forEach(([l,t,w,b,title],n)=>{box(l,t,w,b,n===hover?'#a04a24':'#086961');label(title,l+26,t+49,35,w-52)});label('Look at a button and press the trigger.',55,870,32);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas)}
+function select(){let n=targets[hover]?.[5];hover=-1;if(n===-3)session.end();else if(n===-2){if(paused)$('restart').click();else{paused=true;render()}}else if(n>=0)choose(n)}
+function draw(pose,layer){let m=pose.transform.matrix,d=(m[14]+2)/m[10],x=m[12]-m[8]*d,y=m[13]-m[9]*d;
+paint(d>0?(x+1.4)*500:-1,(.9-y)*500);
+gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);gl.clearColor(.73,.84,.84,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
+for(let eye of pose.views){let r=layer.getViewport(eye);gl.viewport(r.x,r.y,r.width,r.height);gl.uniformMatrix4fv(loc('P'),false,eye.projectionMatrix);gl.uniformMatrix4fv(loc('V'),false,eye.transform.inverse.matrix);
+let wall=(x,y,z,w,h,c)=>plane([x,y,z],[w,0,0],[0,-h,0],c);
+plane([-5,-1.35,-5],[10,0,0],[0,0,10],[.72,.61,.47]);wall(-5,3,-3.6,10,4.35,[.51,.72,.71]);
+for(let side of [-1,1]){let left=side*3.5-.75;wall(left,1.4,-3.55,1.5,1.95,[.9,.97,.98]);wall(left+.06,1.34,-3.53,1.38,1.83,[.55,.79,.93]);wall(left+.72,1.4,-3.5,.06,1.95,[1,1,1]);let desk=side*1.6-.5;plane([desk,-.65,-1.65],[1,0,0],[0,0,.65],[.89,.69,.44]);wall(desk,-.65,-1,1,.12,[.56,.34,.21]);for(let off of [.05,.86])wall(desk+off,-.77,-1.05,.08,.58,[.24,.32,.34])}
+wall(-1.44,.94,-2.03,2.88,1.88,[.88,.77,.58]);wall(-1.4,.9,-2,2.8,1.8);
+if(d>0&&Math.abs(x)<1.4&&Math.abs(y)<.9)wall(x-.012,y+.012,-1.993,.024,.024,[1,.91,.38])}}
+return {select,draw}}
+vr.onclick=async()=>{vr.disabled=true;try{
+const xr=await navigator.xr.requestSession('immersive-vr');session=xr;
+xr.addEventListener('end',()=>{session=null;paused=false;render();vr.disabled=false});
+let gl=document.createElement('canvas').getContext('webgl',{xrCompatible:true});await gl.makeXRCompatible();let layer=new XRWebGLLayer(xr,gl);xr.updateRenderState({baseLayer:layer});let space=await xr.requestReferenceSpace('local'),room=scene(gl);dirty=true;
+xr.addEventListener('select',room.select);function frame(t,f){let pose=f.getViewerPose(space);if(pose)room.draw(pose,layer);xr.requestAnimationFrame(frame)}xr.requestAnimationFrame(frame)
+}catch(e){if(session)session.end().catch(()=>{});vr.disabled=false;statusBox.textContent='VR could not start. Continue here or retry in Quest Browser.'}};
+</script></body></html>
