@@ -1,10 +1,19 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Classroom practice | MEDTells Autism 360</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef6f5;color:#12334b;font:17px/1.5 system-ui}main{max-width:900px;margin:auto;padding:22px}header,nav{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:12px}a{color:#006761}header{font-weight:700}small,#step{font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:13px;color:#08685e}article{background:white;border-radius:22px;box-shadow:0 10px 35px #17385810;overflow:hidden;margin:18px 0}section{padding:clamp(18px,4vw,36px)}h1{font-size:clamp(26px,4vw,39px);line-height:1.16;margin:9px 0}p{margin:12px 0 18px}button{font:inherit;font-weight:650;text-align:left;cursor:pointer;border:1px solid #99bdb9;border-radius:12px;padding:13px 18px;background:white;color:inherit}button:hover,button:focus-visible{background:#dcf4eb;outline:3px solid #0a827a}#choices button{width:100%;margin:5px 0}#vr,#choices button:only-child{background:#07665f;color:white}#vr:disabled{background:#53677a;cursor:default}footer{font-size:15px}svg{width:100%;display:block}nav{margin-top:18px}#status{max-width:530px;font-size:15px}
-</style></head><body><main><header><a href="/autism-360/">← MEDTells Autism 360</a><small>Adult training · Pilot</small></header>
+details{margin-top:18px;border-top:1px solid #bdd9d3;padding-top:15px}summary{cursor:pointer;font-weight:700;color:#07665f}input{display:block;width:100%;border:1px solid #6c9396;border-radius:9px;font:inherit;padding:12px;margin:7px 0 12px}form{margin-top:12px}#answer:not(:empty){padding:15px;background:#eaf6f3;border-left:4px solid #07665f}button{overflow-wrap:anywhere}summary:focus-visible{outline:3px solid #08685e}</style></head><body><main><header><a href="/autism-360/">← MEDTells Autism 360</a><small>Adult training · Pilot</small></header>
 <article><svg viewBox="0 0 860 145" aria-hidden="true"><path fill="#b9dcd9" d="M0 0H860V145H0Z"/><path fill="#eed8b6" d="M0 118H860V145H0Z"/><rect x="60" y="14" width="170" height="93" fill="#def5ff" stroke="#fff" stroke-width="6"/><path fill="#83b9a2" d="M63 87Q130 28 227 97V104H63Z"/><path stroke="#fff" stroke-width="5" d="M145 13V106M60 60H230"/><rect x="290" y="12" width="313" height="92" rx="6" fill="#164c52" stroke="#ad805a" stroke-width="7"/><text x="446" y="68" font-family="system-ui" font-size="29" text-anchor="middle" fill="#fff">Welcome to class</text><path fill="#176651" d="M755 89Q690 73 710 29Q744 36 755 89Q735 26 767 8Q787 38 755 89Q790 35 808 57Q805 82 755 89"/><path fill="#bb603d" d="M728 83H785L777 126H737Z"/><path fill="#a57450" d="M192 109H355V123H342V145H331V123H215V145H204V123H192ZM508 109H671V123H658V145H647V123H531V145H520V123H508Z"/></svg>
-<section><div aria-live="polite"><div id="step"></div><h1 tabindex="-1" id="heading"></h1><p id="prompt"></p></div><div id="choices"></div><nav><button id="restart">Start over</button><button id="vr" disabled>Check VR</button></nav><div id="status" role="status"></div></section></article>
-<footer>For families, educators and support staff. Fictional practice with scripted feedback. No microphone, account or saved answers. Refreshing clears your progress. This is an educational exercise.</footer></main>
+<section><div aria-live="polite"><div id="step"></div><h1 tabindex="-1" id="heading"></h1><p id="prompt"></p></div><div id="choices"></div><nav><button id="restart">Start over</button><button id="vr" disabled>Check VR</button></nav><div id="status" role="status"></div><details id="coach"><summary>Ask the classroom coach</summary>
+<p>Ask about the fictional lesson only. Leave out names and personal details. This on-device topic matcher selects a prepared answer. It cannot give medical advice.</p>
+<form id="ask"><label for="question">Your question</label><input id="question" maxlength="150" autocomplete="off" spellcheck="false" placeholder="How can I offer a break?"><button>Ask</button></form>
+<nav><button id="hint">Hint for this step</button><button id="example">Example words</button><button id="draft" hidden>Try an on-device AI example</button></nav><p id="aiStatus">Prepared examples are available. On-device generative AI is unavailable in this browser.</p>
+<p id="answer" role="status"></p></details>
+<details id="progress"><summary>My progress on this device</summary>
+<p>Optional on a personal device. Anyone using this browser can see your saved step. Only the lesson position is stored.</p>
+<p id="saved" role="status">Saving is off.</p>
+<nav><button id="save">Save my place</button><button id="resume" hidden>Resume saved step</button><button id="erase">Clear saved progress</button></nav></details>
+</section></article>
+<footer>For families, educators and support staff. Fictional practice with scripted feedback. No microphone, account or saved answers. Save your step only on a personal device. This is an educational exercise.</footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -12,13 +21,89 @@ const lessons=[
 ['Arriving at school','Sam pauses at a busy classroom door and points to a quiet corner. What could you offer first?','Offer a quiet start and wait for a response.','Repeat the group instructions immediately.','You followed Sam’s cue and allowed time to respond.','More instructions could add pressure. Try offering a quieter place and time to respond.'],
 ['Making a choice','Sam uses a picture board. How might you ask which activity to try next?','Ask for a spoken answer before starting.','Show two activity pictures and accept a point or another signal.','You offered a choice in a format Sam already uses.','Speech is only one way to communicate. Keep the board available and accept other signals.'],
 ['Changing the plan','The reading area is closed today. Sam looks at the schedule and stops. What could you do?','Update the visual schedule together and offer a break.','Move on without explaining the change.','You made the change visible and gave Sam a way to pause.','A visible update can make a change easier to anticipate. Offer time to consider it.']];
+// A small, local nearest-example classifier. No learner text leaves this function.
+const topics=[
+['noise noisy quiet busy crowded loud classroom doorway arriving sensory overwhelmed space','Offer a low-noise spot near the doorway. Wait for Sam to indicate whether to stay or move.'],
+['picture pictures point board communicate communication speak speaking talk words nonverbal aac signal','Keep the board within reach. Model pointing to a picture and accept a gesture, a look toward a choice or another familiar signal.'],
+['schedule changed change changes closed reading transition next routine plan unexpected','Mark the closed activity on the schedule, show what is available and give Sam time to check the new plan.'],
+['break rest pause wait overwhelmed time stop','Offer a pause without requiring an explanation. Keep a way to ask for more time available.'],
+['choices choice choose options offer activity activities select decide','Show two real options and leave room to decline both. Wait before offering another prompt.'],
+['family home parent morning routines','At home, try a two-picture morning plan. Invite the learner to choose which task comes first and keep a break available.'],
+['teacher staff school educator support classroom','Agree with the team on a familiar signal for a pause. Keep materials in the same reachable location and explain any changes.']
+];
+const tokenize=t=>[...new Set(t.toLowerCase().match(/[a-z]+/g)||[])];
+const corpus=topics.map(([t])=>tokenize(t));
+function coachAnswer(text){
+ if(/diagnos|medic|dosing|dose|drug|therap|treat|symptom|emergency|injur|harm|prescri|cure|pain|clinica|suicid|danger|abus|seizure/i.test(text))return 'This coach covers classroom practice only. Ask a qualified professional about health or safety concerns.';
+ if(/[@0-9]|https?:|my name|address|phone/i.test(text))return 'Please use only the fictional classroom example and omit identifying details.';
+ const words=tokenize(text);
+ const ranked=corpus.map((doc,k)=>[k,words.reduce((sum,w)=>sum+(doc.includes(w)?Math.log((corpus.length+1)/corpus.filter(d=>d.includes(w)).length):0),0)]).sort((a,b)=>b[1]-a[1]);
+ if(!ranked[0][1]||ranked[0][1]===ranked[1][1])return 'Try a more specific topic such as a quiet space, picture board, schedule, break or home routine.';
+ return topics[ranked[0][0]][1]
+}
+$('ask').onsubmit=e=>{generation++;e.preventDefault();$('answer').textContent=coachAnswer($('question').value);$('question').value=''};
+$('hint').onclick=()=>{generation++;$('answer').textContent=i<3?topics[i][1]:'Think of one cue you noticed, one choice you offered and one change you explained.'};
+$('example').onclick=()=>{generation++;$('answer').textContent=['“Would you like a quiet start, or would you like to come in?”','“You can show me which one you want, or say neither.”','“Reading is closed. Shall we look at the new plan together?”','“What would make this easier next time?”'][i]};
+let keep=false,stored=null,dbPromise;
+function storage(){
+ if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+ const req=indexedDB.open('medtells-classroom-v1',1);
+ req.onupgradeneeded=()=>req.result.createObjectStore('lesson');
+ req.onsuccess=()=>resolve(req.result);req.onerror=req.onblocked=()=>reject(Error('storage unavailable'))});
+ return dbPromise
+}
+let queue=Promise.resolve();
+function progress(action,step=i){
+ queue=queue.then(async()=>{
+ const db=await storage();
+ const value=await new Promise((resolve,reject)=>{
+ const tx=db.transaction('lesson',action==='read'?'readonly':'readwrite'),table=tx.objectStore('lesson');
+ const req=action==='read'?table.get('arrival'):action==='erase'?table.delete('arrival'):table.put(step,'arrival');
+ tx.oncomplete=()=>resolve(action==='read'?req.result:action==='erase'?null:step);
+ tx.onabort=tx.onerror=()=>reject(Error('storage failed'))});
+ stored=Number.isInteger(value)&&value>=0&&value<=3?value:null;
+ $('resume').hidden=stored===null;
+ $('saved').textContent=stored===null?'Saving is off. No saved step.':(stored===3?'Completed.':'Saved at step '+(stored+1)+' of 3.')+(keep?' Saving is on.':' Resume or save to turn saving on.');
+ }).catch(()=>{keep=false;dbPromise=null;$('saved').textContent='Storage unavailable. Changes could not be confirmed. You can continue without saving.'});
+ return queue
+}
+$('save').onclick=()=>{keep=true;progress('save')};
+$('erase').onclick=()=>{keep=false;progress('erase')};
+$('resume').onclick=()=>{if(stored===null)return;keep=true;i=stored;feedback='';paused=false;render();$('heading').focus()};
+if(typeof indexedDB!=='undefined')progress('read',0);
+const draft=$('draft');
+let generation=0;
+const options={expectedOutputs:[{type:'text',languages:['en']}]};
+if(typeof LanguageModel!=='undefined' && typeof LanguageModel.availability==='function'){
+ LanguageModel.availability(options).then(state=>{if(state==='available'&&i!==3){draft.hidden=false;$('aiStatus').textContent='Optional AI examples use the model already on this device. Only the fictional lesson is used.'}}).catch(()=>{});
+}
+draft.onclick=async()=>{
+ const ticket=++generation,step=i;
+ let model,timer;
+ draft.disabled=true;
+ $('answer').textContent='Preparing a practice phrase…';
+ try{
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('timeout')),15000)});
+  const result=await Promise.race([timeout,(async()=>{
+   model=await LanguageModel.create(options);
+   if(ticket!==generation||!draft.disabled){model.destroy();return ''}
+   return model.prompt('Write one short English sentence an adult could say to fictional Sam, offering a choice without pressure. No medical terms, explanations, diagnosis, instructions or personal details. Use fewer than 25 words. Situation: '+lessons[Math.min(step,2)][1]+' Guidance: '+topics[Math.min(step,2)][1])
+  })()]);
+  if(ticket!==generation)return;
+  const line=result.trim();
+  if(!line||line.length>200||/https?:|@|[0-9]|must|have to|medicine|diagnos|treat|punish|force|comply|eye contact|dosage/i.test(line))throw Error('fallback');
+  $('answer').textContent='AI practice example • Review before using. '+line
+ }catch{if(ticket===generation)$('example').click()}
+ finally{clearTimeout(timer);draft.disabled=false;model?.destroy()}
+};
+
 let i=0,feedback='',paused=false,session=null,dirty=true;
 function state(){
 if(paused)return ['Paused','Take your time.','Resume when ready.',['Resume']];
 if(i===3)return ['Complete','Classroom practice complete','Notice the learner’s cues, offer accessible choices and make changes visible. What would you adapt for your setting?',['Practice again']];
 let l=lessons[i];return ['Step '+(i+1)+' of 3',feedback?'Instructor feedback':l[0],feedback||l[1],feedback?[i===2?'Finish':'Continue']:l.slice(2,4)]}
 function choose(n){if(paused)paused=false;else if(i===3)i=0;else if(feedback){i++;feedback=''}else feedback=lessons[i][n===i%2?4:5];render()}
-function render(){let [s,h,p,c]=state();$('step').textContent=s;$('heading').textContent=h;$('prompt').textContent=p;$('choices').replaceChildren(...c.map((t,n)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{choose(n);$('heading').focus()};return b}));dirty=true}
+function render(){generation++;$('draft').hidden=i===3||!('LanguageModel' in globalThis)||!$('aiStatus').textContent?.startsWith('Optional');$('answer').textContent='';$('question').value='';if(keep&&!feedback&&!paused)progress('save');let [s,h,p,c]=state();$('step').textContent=s;$('heading').textContent=h;$('prompt').textContent=p;$('choices').replaceChildren(...c.map((t,n)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>{choose(n);$('heading').focus()};return b}));dirty=true}
 $('restart').onclick=()=>{i=0;feedback='';paused=false;render()};render();
 const vr=$('vr'),statusBox=$('status');
 function screenOnly(){vr.disabled=true;vr.textContent='Screen mode';statusBox.textContent='For VR, open the hosted HTTPS lesson in Meta Quest Browser. All three steps work on this screen.'}
