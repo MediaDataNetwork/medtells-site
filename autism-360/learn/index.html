@@ -21,59 +21,123 @@ body:has(#library:not([hidden])) header button{display:none}
 #lesson #supportTools button{flex:1}#lesson #supportTools{margin-bottom:12px}#supportTools button:first-child{background:#e2f3ef}
 #lesson article{display:flow-root}
 @media(max-width:420px){#tiles b{display:none}.welcome .face{width:30%}.welcome{padding:16px}.welcome button{font-size:14px}#tiles button{font-size:15px}.weekbar{gap:6px}.book{min-height:125px}.weekbar label{display:flex;align-items:center;justify-content:space-between}.welcome h1{margin:8px 0}}
+body{background:#faf8f2}
+body:has(#library:not([hidden])) header button{display:block}
+header{gap:8px;padding-bottom:14px}header button{font-size:15px;padding:8px 14px}header a{text-decoration:none;margin-right:auto}
+.welcome{background:#164751;min-height:280px;position:relative;padding:24px 5%;gap:5%;justify-content:flex-start;isolation:isolate;overflow:hidden}
+.welcome:after{content:"";position:absolute;inset:10px;border:2px solid #ffffff2e;border-radius:20px;z-index:-1}
+.welcome .face{width:clamp(220px,26vw,275px);border:6px solid #fff8e4;box-shadow:0 6px 0 #0e3841}
+.welcome h1{font-size:clamp(32px,4vw,46px);margin:8px 0}
+.welcome p{font-size:20px;max-width:36ch;margin:8px 0 16px}
+.welcome button{min-height:56px;font-size:19px;padding:12px 20px;background:#ffdc91;color:#193f45}
+#arrive{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#resume{background:#fff;color:#12434a}
+#resume:disabled{background:#245561;color:#fff;border:1px solid #95bbbd;opacity:1;font-size:16px}
+#last{font-size:15px;color:#dbf4ef;margin:9px 0 0;max-width:none}
+#classroom{margin-top:22px;scroll-margin-top:12px}
+#classroom h2{font-size:26px}
+#changeGrade,#week{font-size:17px;padding:9px 15px;background:white}
+#week{width:auto}
+#classroom .row{justify-content:flex-end}
+#classroom h2{margin-right:auto}
+#shelf{gap:22px;margin:18px 0 14px;padding-bottom:9px;border-bottom:6px solid #d6c6a7}
+#shelf .book{--door:#99d8c7;--edge:#368477;--ink:#154d4b;background:var(--door);color:var(--ink);border:5px solid var(--edge);border-bottom:0;border-radius:24px 24px 3px 3px;box-shadow:0 9px 0 var(--edge),inset 0 0 0 5px #ffffff46;position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;padding:18px 22px;gap:8px;min-height:306px}
+#shelf .book:nth-child(2){--door:#d6cbf7;--edge:#8875b1;--ink:#483977}
+#shelf .book:nth-child(3){--door:#ffd397;--edge:#bc763e;--ink:#6d391b}
+#shelf .book:after{content:"";position:absolute;right:6%;top:46%;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 34% 30%,white,#ffce66 38%,#c98529);box-shadow:0 2px 0 3px #54370b66}
+#shelf .book span{font:800 36px Georgia,serif;border-radius:60px 60px 12px 12px;background:linear-gradient(125deg,#fff 36%,#e7f6f9 36% 46%,white 46% 60%,#ebf8ff 60%);border:4px solid var(--edge);width:118px;height:92px;display:grid;place-content:center;color:var(--ink);box-shadow:0 3px #fff9}
+#shelf .book small{font-size:29px;letter-spacing:0;text-transform:none}
+#shelf .book b{font:600 17px/1.25 system-ui;max-width:92%;margin-bottom:10px}
+#shelf .book em{background:var(--ink);color:white;font-size:19px;text-align:center;width:100%;padding:14px 5px;border-radius:14px}
+#shelf .book:hover{outline-color:#234356}
+#pause{background:#fff0c8;color:#53320f;border-color:#e5c585}
+#picture{width:min(100%,510px);border-radius:20px}
+#lesson #voicePanel .face{width:94px}
+#adult details{padding:10px 0;margin:8px 0;border-top:1px solid #dae7e3;border-radius:0}
+#adult summary{padding:12px 0}
+#adult label{font-size:16px}
+#adult h2{padding-right:72px}
+#lesson #actions button{border:2px solid #5c9390}
+#lesson article{margin-top:12px}
+#breakArt{text-align:center;font-size:24px;background:#e3f4ec;padding:20px;border-radius:22px;margin:14px 0}
+#breakArt .face{width:148px;margin:auto}
+.simple #breakArt .face{display:none}
+#lesson:has(#breakArt:not([hidden])) :is(#meter,#phase,#clock,#receipt,#words){display:none}
+#lesson:has(#breakArt:not([hidden])) h1{text-align:center}
+#lesson:has(#breakArt:not([hidden])) #actions button{text-align:center}
+@media(min-width:800px){#picture{width:49%;float:right;margin:10px 0 20px 26px}}
+@media(max-width:850px){#shelf{gap:10px}#shelf .book{padding:16px 12px}#shelf .book small{font-size:24px}#shelf .book:after{right:4%;width:15px;height:15px}}
+@media(max-width:730px){
+header{justify-content:flex-start}header a{width:100%}header button{font-size:14px;flex:1;padding:7px 4px}
+.welcome{display:grid;grid-template-columns:36% 1fr;gap:12px;padding:21px}
+.welcome .face{width:100%;border-width:3px;align-self:center}
+.welcome h1{font-size:clamp(24px,5vw,32px);margin:0 0 6px}.welcome p{font-size:16px;margin:0}.welcome small{display:none}
+.welcome>div:nth-child(2){display:contents}.welcome .intro{grid-column:2}#arrive,#last{grid-column:1/-1}
+#arrive{gap:8px}#arrive button{width:100%;min-height:50px;padding:9px;font-size:17px}
+#last{font-size:14px;margin:0}
+#classroom .row{justify-content:space-between;gap:6px}#classroom h2{width:100%;font-size:23px;margin-bottom:6px}
+#changeGrade,#week{padding:8px;font-size:15px}#classroom label{font-size:14px}
+#shelf{gap:20px}#shelf .book{display:grid;grid-template-columns:76px 1fr;gap:6px 10px;min-height:155px;padding:12px 22px 12px 12px;text-align:left}
+#shelf .book span{width:76px;height:72px;grid-row:1/3;font-size:25px}
+#shelf .book b{font-size:16px;margin:0}#shelf .book em{grid-column:1/-1;padding:12px;font-size:17px}
+#shelf .book:after{top:28%;right:3%;width:13px;height:13px}
+#subject{order:-1;width:100%;text-align:center;margin:4px}
+}
+#shelf .book span{white-space:nowrap;padding:0}
 </style></head><body><main>
-<header><a href="https://medtells.com/autism-360/">MEDTells · Autism 360</a><small>Learning library</small><button data-view="settings">Preferences</button></header><dialog id="settings"><form method="dialog"><button class="close">Done</button></form><h2>My Preferences</h2>
+<header><a href="https://medtells.com/autism-360/">MEDTells · Autism 360</a><button data-view="progressView" id="myProgress">My Progress</button><button data-view="settings">Preferences</button><button id="adultBtn">For Adults</button></header><dialog id="settings"><form method="dialog"><button class="close">Done</button></form><h2>My Preferences</h2>
 <label>Screen brightness <input id="light" type="range" min="65" max="100" value="100"></label>
 <label>Teacher volume <input id="vol" type="range" min="0" max="100" value="80"></label>
 <label>Speaking speed <select id="speed"><option value=".72">Extra slow</option><option value=".86" selected>Gentle</option><option value="1">Regular</option></select></label>
-<label>Learning support <select id="support"><option value="auto">Adjust as I practice</option><option value="guide">Step by step</option><option value="standard">Standard</option><option value="stretch">Extra challenge</option></select></label>
+
 <label><input id="timeless" type="checkbox"> Hide the timer</label>
 <label><input id="motion" type="checkbox"> Allow gentle movement and expressions</label>
 <label><input id="reward" type="checkbox"> Show badges and encouragement</label>
 <label><input id="plain" type="checkbox"> Hide teacher portraits in lessons</label>
-<label><input id="remember" type="checkbox"> Keep progress and preferences on this device</label>
-<p id="storageNote">Off by default. Anyone using this browser can see saved results. Leave off on shared devices. Switching off removes saved results from storage.</p>
 </dialog>
 <dialog id="meet"><form method="dialog"><button class="close">Close</button></form><div class="face" aria-hidden="true"></div><h2>Hi, I’m Ms. Claire.</h2><p>I’m your AI teacher. You can type, talk or point. Try asking me for a hint, or say “Show me an example.” We can take a break any time.</p><p>Open a class and choose <b>Hear Ms. Claire</b> for voice. Guided replies work in every class. Open conversation needs a compatible on-device AI model.</p><button id="begin" class="solid">Choose a class</button></dialog>
 <dialog id="progressView"><form method="dialog"><button class="close">Close</button></form><h2>My Progress</h2><p id="scope"></p><div id="awards"></div><div id="stats"></div>
-<details><summary>Parent &amp; teacher dashboard</summary><p>These are practice results for this browser. Each lesson has two checks. A repeat replaces that check’s previous result. The checks are a starting point for discussion, not a proficiency rating.</p><div id="report"></div><button id="erase">Clear practice results</button></details></dialog>
+</dialog>
 
-<div id="library"><div class="welcome"><div><small>Autism 360 · Learning studio</small><h1>What shall we learn?</h1><p>Choose a class. We’ll go at your pace.</p><button data-view="meet">Meet Ms. Claire →</button></div><div class="face" role="img" aria-label="Ms. Claire, your AI teacher"></div></div>
-<nav id="tiles" aria-label="Student home">
-<button id="classes"><b>▦</b> My Classes</button>
-<button data-view="progressView"><b>☆</b> My Progress</button>
-<button id="virtual"><b>◉</b> Virtual Classroom</button>
-<button data-view="settings"><b>⚙</b> My Preferences</button>
-</nav>
-<section id="classroom">
-<div class="row"><h2>My Classes</h2><button id="changeGrade" aria-expanded="false" aria-controls="grades">Kindergarten ▾</button></div>
-<p id="vrNotice" hidden>Choose a class to open headset setup. The pilot supports grades 7–12, age 13+ with permission. <button id="regular">Use pictures instead</button></p>
-<div id="grades" role="group" aria-label="Grade"></div><nav class="weekbar"><button id="prevWeek">← Earlier</button><label>Class week <select id="week"></select></label><button id="nextWeek">Later →</button></nav><p id="plan"></p><div class="row"><strong id="grade"></strong><small>15 minutes each</small></div><div id="shelf"></div>
-</section><details id="transfer"><summary>Continue from another device</summary><p>Enter the place code from the lesson. It records only the class, activity and time remaining in that activity. No sign-in or student details.</p><form id="restore"><input aria-label="Place code" placeholder="Place code" maxlength="18" required> <button class="solid">Continue</button></form><div id="problem" role="status"></div></details>
-<aside>For early readers, an adult can read the prompts aloud and help with paper and pencil. The screen version includes every activity. Open a class to choose Picture lesson or Meta Quest VR. VR is optional for eligible learners in grades 7–12.</aside></div>
-<div id="lesson" hidden><nav><button id="home">← Classes</button><strong id="subject"></strong><button id="pause">Pause</button></nav>
-<nav id="formats" aria-label="Choose lesson view"><button id="pics" aria-pressed="true">▧ Picture lesson</button><button id="quest" aria-controls="switcher" aria-expanded="false">Meta Quest VR</button></nav><details id="switcher"><summary>Headset setup and place code</summary>
+<dialog id="adult"><form method="dialog"><button class="close">Done</button></form><h2>For adults</h2><p id="adultGrade"></p>
+<div id="adultLesson"><details id="switcher"><summary>Meta Quest VR and place code</summary>
 <p>To change devices, pause and enter this place code in the other browser under “Continue from another device.” On Quest, open medtells.com/autism-360/learn/ first. You can also change modes in the same browser.</p>
 <p>Place code <span id="code"></span></p>
 <div id="xrGate"><p>For grades 7–12 only in this pilot. Use a seated position, aim at a choice and press the trigger. In math, use +1 and −1 to build groups of blocks below the board. Exit VR for the instructor, paper activities or screen changes.</p><label><input type="checkbox" id="eligible"> I am 13 or older and have permission to use this headset.</label><p><button class="solid" id="vr" disabled>Enter Quest mode</button></p></div>
-<p id="status" role="status"></p></details><article><div class="row"><small id="phase"></small><span id="clock"></span></div><div id="meter"><div id="fill"></div></div>
-<div aria-live="polite"><h1 id="title" tabindex="-1"></h1></div><button id="picture"><canvas id="illustration" width="600" height="380" aria-hidden="true"></canvas><span id="caption" aria-live="polite"></span><span id="flip"></span></button><div aria-live="polite"><p id="words"></p></div><div id="helpLine" hidden></div><button id="uncover" hidden></button><div id="actions"></div><div id="supportTools"><button id="demo">Practice board</button><button id="talkNow">Talk with Ms. Claire</button></div><section id="lab" hidden></section><section id="voicePanel" aria-label="Teacher voice"><div class="voiceRow"><div class="face" aria-hidden="true"></div><strong>Ms. Claire · AI teacher</strong><button id="listen" aria-pressed="false">Hear Ms. Claire</button><button id="stopVoice" hidden>Stop audio</button></div><div class="voiceRow"><button id="readStep">Read this step</button><button id="replay">Replay</button><button type="button" data-field="question" class="dictate">🎙 Ask Ms. Claire</button></div>
+<p id="status" role="status"></p></details><p id="mode" role="status">Guided practice is ready. Checking for on-device AI…</p><button id="enable" hidden>Use on-device AI</button></div>
+<details><summary>Learning &amp; saving</summary><label>Learning support <select id="support"><option value="auto">Adjust as I practice</option><option value="guide">Step by step</option><option value="standard">Standard</option><option value="stretch">Extra challenge</option></select></label><label><input id="remember" type="checkbox"> Keep progress, lesson position and preferences on this device</label>
+<p id="storageNote">Off by default. Anyone using this browser can see saved results. Leave off on shared devices. Switching off removes saved results from storage.</p>
+</details>
+<details><summary>Voice and downloads</summary><p>First use downloads about 115 MB for voice or 66 MB for dictation. Use Wi-Fi. The lesson processes audio on this device.</p><p>Use Hear Ms. Claire to start speech. Guided replies are available without a separate conversation model. Check any AI replies together.</p></details><details id="transfer"><summary>Continue from another device</summary><p>Enter the place code from the lesson. It records only the class, activity and time remaining in that activity. No sign-in or student details.</p><form id="restore"><input aria-label="Place code" placeholder="Place code" maxlength="18" required> <button class="solid">Continue</button></form><div id="problem" role="status"></div></details><details><summary>Parent &amp; teacher dashboard</summary><p>These are practice results for this browser. Each lesson has two checks. A repeat replaces that check’s previous result. The checks are a starting point for discussion, not a proficiency rating.</p><div id="report"></div><button id="erase">Clear practice results</button></details><p>This menu is available to anyone using this browser.</p></dialog><div id="library"><div class="welcome">
+<div class="face" role="img" aria-label="Ms. Claire, your AI teacher"></div>
+<div><div class="intro"><small>Welcome to school</small><h1>Hi, I’m Ms. Claire!</h1><p>Let’s learn together. Choose a door and we’ll go at your pace.</p></div>
+<div id="arrive"><button id="classes">Go to Class ↓</button><button id="resume" disabled aria-describedby="last">Continue My Last Lesson</button></div>
+<p id="last" aria-live="polite">Start a lesson and you can come back to it here.</p></div></div>
+<section id="classroom">
+<div class="row"><h2>Choose your classroom</h2><button id="changeGrade" aria-expanded="false" aria-controls="grades">Kindergarten ▾</button><label>Week <select id="week"></select></label></div>
+<div id="grades" role="group" aria-label="Grade" hidden></div><div id="shelf"></div>
+<p id="plan"></p><span id="grade" hidden></span>
+</section>
+</div>
+<div id="lesson" hidden><nav><button id="home">← Classes</button><strong id="subject"></strong><button id="pause">Take a Break</button></nav>
+<article><div class="row"><small id="phase"></small><span id="clock"></span></div><div id="meter"><div id="fill"></div></div>
+<div aria-live="polite"><h1 id="title" tabindex="-1"></h1></div><div id="breakArt" hidden><div class="face" aria-hidden="true"></div><p>Take all the time you need. I’ll be here when you’re ready.</p></div><button id="picture"><canvas id="illustration" width="600" height="380" aria-hidden="true"></canvas><span id="caption" aria-live="polite"></span><span id="flip"></span></button><div aria-live="polite"><p id="words"></p></div><div id="helpLine" hidden></div><button id="uncover" hidden></button><div id="actions"></div><div id="supportTools"><button id="demo">Practice board</button><button id="talkNow">Talk with Ms. Claire</button></div><section id="lab" hidden></section><section id="voicePanel" aria-label="Teacher voice"><div class="voiceRow"><div class="face" aria-hidden="true"></div><strong>Ms. Claire · AI teacher</strong><button id="listen" aria-pressed="false">Hear Ms. Claire</button><button id="stopVoice" hidden>Stop audio</button></div><div class="voiceRow"><button id="readStep">Read this step</button><button id="replay">Replay</button><button type="button" data-field="question" class="dictate">🎙 Ask Ms. Claire</button></div>
 <form id="dictForm" hidden autocomplete="off"><label for="answerText">Type or speak your answer. You can say “option one” or “option two.”</label><div class="voiceRow"><input id="answerText" maxlength="240" required spellcheck="false" placeholder="Your answer"><button type="button" class="dictate" data-field="answerText">🎙 Speak answer</button><button class="solid">Check answer</button></div></form>
-<div id="sayState" role="status"></div><small>First use downloads about 115 MB for voice or 66 MB for dictation. Use Wi-Fi. The lesson processes audio on this device.</small></section>
+<div id="sayState" role="status"></div></section>
 <nav><button id="back">Previous activity</button><button id="again">Restart class</button></nav>
 <details id="reference"><summary id="refTitle">Review the example</summary><p id="notes"></p></details>
 <div id="receipt" role="status"></div></article>
 <details id="coach"><summary>Talk with Ms. Claire</summary>
-<p id="mode" role="status">Guided practice is ready. Checking for on-device AI…</p>
-<p>Ask about this lesson only. Do not enter names, contact details or private information. Chat stays in this tab. Read with an adult and check AI responses against the lesson.</p>
+
+<p>Ask about your lesson. Keep names and private details out of chat.</p>
 <div class="hints"><button id="hint">Give me a hint</button><button id="explain">Explain it another way</button><button id="quiz">Quiz me</button></div>
 <div id="dialogue" role="log" aria-live="polite"></div>
 <form id="chat" autocomplete="off"><label for="question">Your question or answer</label><div class="row"><input id="question" maxlength="240" spellcheck="false" autocomplete="off" required placeholder="Why does that work?"><button type="button" class="dictate" data-field="question">🎙 Microphone</button><button class="solid" id="send">Send</button></div></form><div id="dictState" role="status"></div>
-<nav><button id="reset">Clear conversation</button><button id="enable" hidden>Use on-device AI</button></nav>
+<nav><button id="reset">Clear conversation</button></nav>
 </details>
 
-<aside>The timer is a guide. Nothing advances automatically. Use the place code before closing this page. Progress records only practice outcomes. Saving on this device is optional.</aside></div>
-<footer>MEDTells Autism 360 · Educational pilot · No student account, microphone or camera input required.</footer>
+</div>
+<footer>MEDTells Autism 360 · Learning Studio</footer>
 </main><script src="math.js?v=36a"></script><script src="literacy.js?v=36a"></script><script>
 'use strict';
 const catalog=[[["Counting to five", "Put five small objects in a row. Touch each one once as a partner says the numbers.", "Count these dots slowly. ● ● ●. The last number you say, three, tells how many there are.", "How many dots? ● ● ● ●~4~5~Point once to each dot. One, two, three, four.", "Make a group of two and a group of five. Spread out the five. Count again. Did the number change?", "How many dots? ● ● ● ● ●~5~4~Spacing does not change how many. Touch and count five dots."], ["Joining groups", "Draw two stars and then one more. Tell a partner what changed.", "Three birds sit on a fence. Two more land. Start at 3 and count on twice, 4, 5. So 3 + 2 = 5.", "Four birds are joined by two. How many now?~6~5~Count on twice from four to reach six.", "Draw 5 + 3 in two colors. Count on, then count the whole group to check. Explain both methods.", "What is 6 + 3?~9~8~Say 7, 8, 9. That is three more than six."], ["Tens and ones", "Sketch twelve buttons. Circle a group of ten. How many remain outside?", "In 34, the 3 represents three tens and the 4 represents four ones. That makes 30 + 4.", "Which number shows 5 tens and 2 ones?~52~25~Five tens make 50. Two ones make 52.", "Draw sticks for tens and dots for ones to show 26 and 62. Explain why the values differ.", "What is the value of 7 in 73?~70~7~The 7 is in the tens place. Seven tens equal 70."], ["Equal rows", "Arrange twelve marks in equal rows. Find two different ways to do it.", "Three rows with four marks in each give 4 + 4 + 4 = 12. We write 3 × 4 = 12.", "What is the total in four rows of five?~20~9~Add five four times. Adding the number of rows to their length gives a different result.", "Draw a 3 by 6 array. Turn the paper. Write both multiplication facts and compare the totals.", "How many dots in six rows of three?~18~21~Six groups of three sum to eighteen."], ["Equivalent fractions", "Draw two identical rectangles. Divide one into halves and one into fourths.", "Shade one half of the first and two fourths of the second. They cover the same area. Multiplying both parts of 1/2 by 2 gives 2/4.", "Which fraction equals 3/4?~6/8~3/8~Double both the numerator and denominator.", "Draw two equal strips. Show 2/3 and 4/6. Explain why equal whole sizes matter when comparing shaded areas.", "Which fraction equals 2/5?~6/15~4/5~Multiplying top and bottom by three keeps the same fraction."], ["Adding unlike fractions", "Sketch one half and one quarter of the same whole. Which pieces could you count together?", "For 1/2 + 1/4, rewrite the half as 2/4. Now add the three quarter pieces to get 3/4.", "What is 1/3 + 1/6?~1/2~2/9~Two sixths plus one sixth is three sixths, or one half.", "Solve 2/3 + 1/4 using twelfths. Draw a strip to check. Is your result less than one? Explain.", "Find 3/4 + 1/8.~7/8~4/12~Six eighths plus one eighth is seven eighths."], ["Unit rates", "Two notebooks cost $6. Sketch how to divide the cost equally.", "A cyclist covers 18 miles in 3 hours. Divide distance by time. The average rate is 6 miles per hour.", "What is the unit price for 4 pens at $10 total?~$2.50 per pen~$4 per pen~Divide 10 dollars by 4 pens.", "Compare 6 apples for $9 with 8 for $10. Write each cost per apple. Explain which deal costs less per apple.", "At a steady 24 miles in 4 hours, how far in 3 hours?~18 miles~8 miles~The rate is 6 miles per hour. Multiply by 3."], ["Percent discounts", "Find 10% of $50 and explain how that helps you estimate 20%.", "A $40 bag is 25% off. One quarter of 40 is 10. Subtract the discount to get a sale price of $30.", "A $60 item is 20% off. What do you pay before tax?~$48~$12~The $12 discount is subtracted from $60.", "Find the price of an $80 item after a 15% discount. Show how 10% and 5% combine. Check with multiplication.", "What is the original price if 75% of it is $45?~$60~$56.25~Divide 45 by 0.75 to recover the whole."], ["Slope from two points", "Sketch a line through (0, 1) and (2, 5). Describe the rise and run.", "Slope is change in y divided by change in x. From (1, 3) to (4, 9), the rise is 6 and run is 3. The slope is 2.", "Find the slope from (2, 7) to (5, 1).~−2~2~The change in y is −6 while x increases by 3.", "Plot (1, 4) and (5, 6). Compute slope in both directions. Explain why reversing both differences preserves the result.", "What is the slope of a horizontal line?~0~Undefined~Its rise is zero and the run between distinct points is nonzero."], ["Linear equations", "Explain why adding the same amount to each side of a balanced scale keeps it level.", "For 3x + 4 = 19, subtract 4 from both sides. Divide 3x = 15 by 3. Check x = 5 by substitution.", "Solve 4x − 3 = 17.~x = 5~x = 3.5~Add three first, then divide twenty by four.", "Solve 5x + 2 = 2x + 20. Write one operation per line. Check both sides using your result.", "Solve 2(x + 3) = 18.~x = 6~x = 12~Divide both sides by 2, then subtract 3."], ["Right triangle distances", "Draw a right triangle. Label the side opposite the right angle and describe how to identify it.", "For legs 3 and 4, the hypotenuse satisfies c² = 3² + 4² = 25. A length is positive, so c = 5.", "The legs are 5 and 12. Find the hypotenuse.~13~17~25 + 144 = 169. Its positive square root is 13.", "A rectangle is 8 by 15 units. Find its diagonal. Draw the triangle, label the sides and justify the formula.", "A right triangle has hypotenuse 10 and one leg 6. Find the other leg.~8~4~The missing leg squared is 100 − 36 = 64."], ["Exponential change", "Compare adding 5 each year with increasing by 5% each year. When does the amount added change?", "A value of 200 grows by 10% per period. Multiply by 1.10 each time. After two periods the value is 200 × 1.10² = 242.", "Which factor represents 12% decay?~0.88~1.12~Retain 100% − 12% = 88% each period.", "Build a table for 500 × 0.8ⁿ for n from 0 to 3. Compare successive differences and ratios. Which stays fixed?", "A pile of game tokens doubles every turn. How many from 7 after 4 turns?~112~56~Multiply 7 by 2 four times. The initial count is turn zero."], ["Average rate of change", "Sketch y = x². Compare how fast the curve rises near x = 1 and x = 4.", "For f(x) = x² on [1, 3], the secant slope is (9 − 1)/(3 − 1) = 4. It describes average change across the interval.", "Find the average rate for f(x) = x² on [2, 5].~7~21~The output changes by 21 over an input change of 3.", "Derive the average rate for f(x) = x² on [a, a + h] with h positive. Expand and cancel. Explain what happens as h approaches zero.", "For f(x) = x², what does the average rate on [3, 3 + h] approach as h shrinks to zero?~6~9~The difference quotient simplifies to 6 + h, which approaches 6."]], [["Beginning sounds", "Have a partner say moon, milk and map slowly. Listen for the sound they share.", "The letter M can make the humming sound at the start of moon. Listen to moon and sun. Only moon begins with that sound.", "Which word starts like moon?~Mat~Cat~Mat and moon both start with the sound of M.", "Draw two things that start like moon. Point to them while a partner says the words. Trace an M in the air.", "Which word starts with M?~Mop~Top~Mop begins with the humming sound. Top begins with T."], ["Building a sentence", "Name an animal. Show or say one action it can do.", "A sentence can tell who and what happens. In “Birds fly.” Birds tells who. Fly tells what they do.", "Which is a complete sentence?~Dogs run.~The dogs.~Only “Dogs run.” tells what the dogs do.", "Draw a pet doing something. Write or dictate a sentence. Point to the capital and the end mark.", "Choose the sentence that tells a complete idea.~Fish swim.~The little fish.~Swim gives the action the incomplete phrase lacks."], ["Nouns and verbs", "Look around. Name two things and act out two movements.", "In “The kite rises,” kite names a thing. Rises describes an action. These are a noun and a verb.", "Which word is the verb in “The puppy jumps”?~Jumps~Puppy~Jumps tells what the puppy does.", "Write three sentences about a playground. Circle a noun and underline an action verb in each.", "Which word names a thing in “The bell rings”?~Bell~Rings~Bell names the object making the sound."], ["Describing with adjectives", "Think of a tree. Name its size, color or shape without saying tree.", "“A tall pine sways.” Tall is an adjective. It adds detail about the pine. Sways describes the action.", "Which word describes the noun in “A red wagon rolls”?~Red~Rolls~Red tells what the wagon looks like.", "Describe a mystery object in three sentences using size, shape and color. Let a partner guess it.", "Choose the adjective in “Soft snow fell.”~Soft~Fell~Soft tells what the snow was like."], ["Combining ideas", "Say two short facts about rain. Decide whether one explains the other.", "“We stayed inside because it rained.” Because joins the action to its reason. But can show contrast.", "Which word shows a reason in “I wore boots ___ the path was muddy”?~because~but~The muddy path explains the choice of boots.", "Combine “I wanted to play. It was late.” Show contrast. Then write another sentence that uses because to show a reason.", "Choose the contrast word. “The box looked heavy, ___ it was light.”~but~because~The actual weight differs from the expectation."], ["Clear pronouns", "Read “Ari called Jo when they arrived.” List who might have arrived.", "A pronoun replaces a noun. If the reader cannot tell who acted, repeat a name. “When Jo arrived, Ari called Jo.”", "Which revision clearly identifies the winner?~Mia told Lee that Lee won.~Mia told Lee that she won.~Repeating Lee removes an uncertain reference.", "Rewrite “Sam thanked Kim for bringing their book” twice. Make Sam the owner first and Kim the owner next.", "Which sentence clearly assigns the painting to Ren?~Ren showed Pat the painting Ren made.~Ren showed Pat their painting.~The named artist removes the ambiguity."], ["Fixing run-ons", "Read “The lights dimmed the show began.” Find two ideas that can stand alone.", "Two complete clauses need a boundary. “The lights dimmed, and the show began.” A period also works.", "Choose the correctly joined clauses.~I waved, and Ben smiled.~I waved, Ben smiled.~A comma alone cannot join these independent clauses.", "Repair “The rain stopped we walked home” two ways. Explain how punctuation changes the rhythm.", "Which repair uses two sentences?~It snowed. We stayed in.~It snowed we stayed in.~A period separates two complete ideas."], ["Precise verbs", "List three different ways someone might move down a hallway.", "“Jo went down the hall” gives little detail. “Jo tiptoed down the hall” suggests careful, quiet movement.", "Which verb suggests a heavy, tired walk?~Trudged~Skipped~Trudged implies effort and slow steps.", "Write one sentence about a person entering a room. Change only the verb to suggest hurry, worry and confidence.", "Which verb most clearly conveys a sudden fast movement?~Darted~Wandered~Darted suggests a quick burst of motion."], ["Active and passive voice", "Compare “A gust opened the gate” with “The gate was opened by a gust.” Which idea comes first?", "In active voice the subject acts. In passive voice the subject receives the action. A writer can choose which detail deserves attention.", "Which sentence uses active voice?~The crew repaired the bridge.~The bridge was repaired by the crew.~The crew performs the verb repaired.", "Describe a discovery in two voices. Underline each subject. Explain why a report might put the discovery first.", "Which sentence focuses on the object receiving an action?~The mural was painted by volunteers.~Volunteers painted the mural.~The passive version puts the mural first."], ["Parallel structure", "Read “We enjoy hiking, biking and to swim.” Identify the shift in form.", "Parallel items share a grammatical pattern. “We enjoy hiking, biking and swimming” uses three matching forms.", "Which list is parallel?~To plan, to build, to test~To plan, building, to test~Each item in the matching list begins with an infinitive.", "Write a three-part class motto with parallel verbs. Rewrite it with parallel nouns. Which version has stronger rhythm?", "Choose the parallel ending. “She values honesty, patience and ___.”~courage~being brave~Courage matches the other two nouns."], ["Placing modifiers", "Read “Walking to school, the rain began.” Decide who is actually walking.", "A beginning phrase should describe the subject that follows it. “Walking to school, Dana felt the first raindrops.”", "Which sentence gives the opening phrase a logical subject?~After studying, I took the test.~After studying, the test began.~The person studying must follow the introductory phrase.", "Correct “Looking through the telescope, the moon appeared bright.” Write a second version starting with the moon.", "Which revision avoids a dangling modifier?~While cycling, Kai saw a fox.~While cycling, a fox appeared to Kai.~Kai is the cyclist in the intended account."], ["Qualifying a claim", "Underline the strongest word in “Every student benefits from music.” What evidence would that demand?", "An eight-person survey supports a claim about those respondents. “Six of eight respondents preferred music” stays within the data.", "Which claim fits 12 favorable replies among 20 volunteers?~Most of these volunteers favored the idea.~Everyone favors the idea.~Twelve is a majority in this sample only.", "Write a claim from 18 positive responses out of 30 club members. Add a limitation and one question for further research.", "Which phrase signals an appropriate limit?~Among those surveyed~Without exception~“Among those surveyed” identifies the group actually observed."], ["Editing for concision", "Shorten “At this point in time we are ready.” Identify what you can remove without losing the message.", "“Due to the fact that” can often become “because.” Keep qualifications such as may or some when they affect the claim.", "Which revision preserves “The change may possibly help some readers”?~The change may help some readers.~The change helps readers.~May and some preserve uncertainty and scope.", "Cut “It is our opinion that the longer schedule might potentially delay some buses.” Defend every word you keep.", "Which edit preserves “Approximately 80 people attended in total”?~About 80 people attended.~Exactly 80 people attended.~About retains the estimate. Exactly invents precision."]], [["Who is in the story?", "Ask someone to read aloud. Listen for an animal and a place. You can point or draw your answer.", "Pip is a pup. Pip sits on a rug. A red ball rolls by. Pip runs after it.", "Who runs after the ball?~Pip~The rug~Pip is the pup who runs.", "Draw Pip at the start and at the end. Point to the place where Pip sat. Ask a partner to read the story again.", "What rolled by?~A red ball~A red rug~The ball rolls. The rug stays in place."], ["First and last", "Name two things you do when you get ready for bed. Which happens first?", "Lin dug a hole. Next, Lin put in a seed. Lin covered it with soil. Last, Lin watered the soil.", "What did Lin do first?~Dug a hole~Added water~The story begins with digging.", "Draw four small pictures showing the steps. Mix them up. Retell the story as you put them in order.", "What came right after planting the seed?~Covering it with soil~Digging a hole~Lin covered the seed before watering."], ["Finding a reason", "Imagine a path with a large puddle. What could someone do next?", "A puddle filled the path. Noor wanted to keep her shoes dry. She took the long way around the garden. She arrived just as the bell rang.", "Why did Noor walk around the garden?~To keep her shoes dry~To pick flowers~The story states what Noor wanted.", "Draw the short and long paths. Explain the cause and result using the word because. Find the line that supports your answer.", "Which detail explains why the short path was a problem?~A puddle filled the path.~A bell rang.~The puddle could make her shoes wet."], ["Main idea", "Think of a way to make a place welcoming for birds. Listen for details with a shared purpose.", "The class filled a shallow dish with water. They planted bushes for shelter. They left seed heads on tall flowers. Soon birds visited the once empty yard.", "What is the main idea?~The class made the yard useful to birds.~The class wanted taller flowers.~Water, food and shelter all support the idea of a bird-friendly yard.", "Draw three branches on a main-idea map. Put a supporting detail on each. Give the passage a new title.", "Which detail provides shelter?~Bushes~The water dish~Bushes give birds places to hide."], ["Reading between the lines", "Think about how a writer can show excitement without using the word excited.", "Before sunrise, Eli checked the packed bag again. The bus would not arrive for an hour. Eli put on a jacket and stood at the window with the field trip map open.", "What is a reasonable inference?~Eli is eager to leave.~Eli forgot the trip.~Repeated checking and early preparation suggest anticipation.", "Underline two clues. Write a different possible explanation for Eli’s behavior. Explain which idea has stronger support.", "Which clue best supports eagerness?~Waiting at the window an hour early~Owning a jacket~The timing makes the action meaningful."], ["Learning from a setback", "Recall a time you changed a plan. What made you try something different?", "Mara built a paper bridge. It sagged under one coin. She folded the paper into ridges and tried again. It held six coins. On the board she posted both designs, including the one that failed.", "Which theme fits the story?~Failed attempts can help us learn.~Success requires expensive supplies.~Mara improves her design and shares both attempts.", "Write a new ending in which Mara hides the first bridge. Compare the message with the original ending. Use one detail from each.", "Why might Mara display both designs?~To show how her thinking changed~To prove both held six coins~The two results make the improvement visible."], ["Context clues", "Think of an unfamiliar word you understood by reading nearby sentences. What helped?", "The stream was usually placid. Leaves barely moved on its surface. After the storm it roared over the bank, dragging branches downstream.", "What does placid most likely mean?~Calm~Dangerously fast~The nearly still leaves describe the usual condition.", "Create a two-column chart of details before and after the storm. Write a sentence using placid in a different setting.", "What kind of clue does the storm provide?~A contrast~A definition in parentheses~The rushing water contrasts with the earlier calm."], ["Point of view", "Consider how two people could see the same school event differently.", "I promised to keep the surprise secret. When Davi entered, I stared at my shoes. Davi asked if I was angry. I nearly laughed, knowing the entire choir was waiting behind the curtain.", "What does the narrator know that Davi appears to miss?~A surprise is waiting.~The choir canceled.~The narrator knows why the choir is hidden.", "Rewrite the encounter from Davi’s perspective without revealing the surprise. Compare what each narrator could honestly say.", "Which word establishes first-person narration?~I~Davi~The storyteller identifies themself as a participant."], ["Evaluating evidence", "What information would you need to decide if a library should stay open later?", "A librarian proposed Friday evening hours. During four trial Fridays, 64 visits occurred after six. A flyer claimed the entire town wanted later hours. The library did not track repeat visitors.", "Which claim is best supported?~The trial recorded 64 late visits.~64 different people came late.~One person could account for several visits.", "Write a more accurate flyer. Add two questions that would help decide whether to continue evening hours.", "What would best test the town-wide claim?~A representative survey of residents~A second copy of the flyer~A broader sample can include people who never visited."], ["Tone and diction", "List two words for rain that create different moods. Explain what each suggests.", "By dusk the rain had stitched silver lines across the empty square. A single lamp kept watch. From the bakery came the low hum of a closing song.", "Which tone is best supported?~Quiet and reflective~Frantic and chaotic~Dusk, a single lamp and a low hum suggest stillness.", "Replace three words to make the square feel threatening. Explain how the new diction changes the scene while keeping the events similar.", "Which phrase gives a human role to an object?~A single lamp kept watch~The empty square~Keeping watch gives the lamp a guardian’s role."], ["Structure and suspense", "How can a writer build tension even when a reader knows the ending?", "The boat returned safely at dawn. Six hours earlier, the radio had fallen silent. Leena marked the last position on the chart. The next signal was a single click. Then came a voice she recognized.", "What question does the opening leave unresolved?~How did the boat get back?~Did the boat return safely?~The opening supplies the outcome but omits the process.", "Rewrite the event in time order. Compare what the reader wonders in each version. Identify one sentence that changes the pace.", "Which phrase signals the shift backward?~Six hours earlier~Then came a voice~The time marker introduces a flashback."], ["Comparing arguments", "Separate the question of whether a project is useful from the question of who benefits.", "Memo A says the new path saves commuters eight minutes on average. Memo B notes that the only entrance has stairs and asks for a ramp. Both recommend keeping the path open.", "Where do the memos agree?~The path should stay open.~The entrance needs no changes.~Both support continued use, though their priorities differ.", "Write a recommendation integrating both memos. Identify one missing piece of evidence about travel time and one about access.", "Which evidence best addresses Memo B?~A route audit with mobility-device users~Another average for all commuters~The audit directly examines barriers at the entrance."], ["Ambiguity and interpretation", "When might returning something suggest both an ending and a new beginning?", "On the final evening, Sol returned the workshop key. At the gate she paused, drew the shape of the old lock in a notebook and labeled it “First design.” The next page was blank.", "Which reading accounts for both the key and the drawing?~Sol leaves a role but carries its influence forward.~Sol has erased all interest in the workshop.~The returned key marks departure while the drawing preserves a connection.", "Defend two meanings of the blank page in three sentences each. Cite a detail for each reading and explain what remains uncertain.", "Which claim goes beyond the evidence?~Sol will open a successful lock company.~Sol records a design before leaving.~The passage gives no outcome for Sol’s future work."]]],subjects=['Math','English','Reading'],labels=['Warm-up','Learn','Practice together','Try it yourself','Final check'],minutes=[2,3,4,4,2],$=id=>document.getElementById(id);
@@ -82,9 +146,9 @@ const vr=$('vr'),statusBox=$('status'),gradeName=g=>g?'Grade '+g:'Kindergarten',
 
 let week=1;
 function lesson(c,g,w){return w?[math,english,reading][c](g,w-1):catalog[c][g]}
-function setWeek(w){week=Math.max(0,Math.min(36,w));$('week').value=week;$('prevWeek').disabled=!week;$('nextWeek').disabled=week===36;$('plan').textContent=week?'Week '+week+' of 36 · '+(week<=12?'Explore':week<=24?'Apply':'Review and extend'):'Original starter lessons · Optional';shelf(grade)}
+function setWeek(w){week=Math.max(0,Math.min(36,w));$('week').value=week;$('plan').textContent=week?'Week '+week+' of 36 · '+(week<=12?'Explore':week<=24?'Apply':'Review and extend'):'Original starter lessons · Optional';shelf(grade)}
 for(let i=0;i<=36;i++){let op=document.createElement('option');op.value=i;op.textContent=i?'Week '+i:'Starters';$('week').append(op)}
-$('week').onchange=()=>{setWeek(Number($('week').value));persist()};$('prevWeek').onclick=()=>{setWeek(week-1);persist()};$('nextWeek').onclick=()=>{setWeek(week+1);persist()};
+$('week').onchange=()=>{setWeek(Number($('week').value));persist()};
 let engine=null,epoch=0,turns=0,pendingQuiz=null,busy=false,available=false,level=0;
 const options={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
 function mode(){ $('mode').textContent=engine?'On-device AI is on. Responses can be wrong.':available?'Guided practice is on. You can switch to an installed AI model.':'Guided practice only. No ready on-device AI model was detected.';$('enable').hidden=!available||!!engine}
@@ -139,10 +203,19 @@ $('chat').onsubmit=e=>{e.preventDefault();ask($('question').value)};
 $('reset').onclick=clearChat;for(let id of ['hint','explain','quiz'])$(id).onclick=()=>ask($(id).textContent);detect();
 
 function btn(text,fn){let b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
-function shelf(g){grade=g;$('changeGrade').textContent=gradeName(g)+' ▾';$('grade').textContent=gradeName(g);$('grades').replaceChildren(...catalog[0].map((_,n)=>{let b=btn(n||'K',()=>{shelf(n);persist()});b.setAttribute('aria-pressed',n===grade?'true':'false');return b}));
-$('shelf').replaceChildren(...subjects.map((t,n)=>{let b=btn('',()=>openLesson(n,grade,0));b.className='book';for(let [tag,val] of [['span',['2 + 3','Aa','¶'][n]],['small',t],['b',lesson(n,g,week)[0]],['em','Start lesson →']]){let el=document.createElement(tag);el.textContent=val;b.append(el)}return b}))}
-function openLesson(c,g,k,sec){lastCheck=null;clearChat();$('coach').open=false;course=c;grade=g;active=true;$('library').hidden=true;$('lesson').hidden=false;$('reference').open=false;$('switcher').open=false;$('eligible').checked=false;$('notes').textContent=entry()[2];$('refTitle').textContent=c===2?'Read the passage again':'Review the example';jump(k,sec);window.scrollTo(0,0);persist();if(wantVR){pickMode(true);$('regular').click()}}
-function jump(k,sec){pendingQuiz=null;level=0;revealed=false;step=k;feedback='';paused=false;endDemo();adaptive=levelFor();if(k===5)finishClass();seconds=sec??(minutes[k]||0)*60;mark=performance.now();render();$('title').focus()}
+function shelf(g){grade=g;$('changeGrade').textContent=gradeName(g)+' ▾';$('grade').textContent=gradeName(g);$('grades').replaceChildren(...catalog[0].map((_,n)=>{let b=btn(n||'K',()=>{shelf(n);$('changeGrade').click();$('changeGrade').focus();persist()});b.setAttribute('aria-pressed',n===grade?'true':'false');return b}));
+$('shelf').replaceChildren(...subjects.map((t,n)=>{let b=btn('',()=>openLesson(n,grade,0));b.className='book';for(let [tag,val] of [['span',['2 + 3','Aa','📖'][n]],['small',t],['b',lesson(n,g,week)[0]],['em','Go to Class →']]){let el=document.createElement(tag);el.textContent=val;b.append(el)}return b}))}
+function openLesson(c,g,k,sec,resume){
+ if($('adult').open)$('adult').close();
+ $('myProgress').hidden=true;
+ lastCheck=null;clearChat();$('coach').open=false;course=c;grade=g;active=true;$('library').hidden=true;$('lesson').hidden=false;$('reference').open=false;$('switcher').open=false;$('eligible').checked=false;$('notes').textContent=entry()[2];$('refTitle').textContent=c===2?'Read the passage again':'Review the example';jump(k,sec,resume);window.scrollTo(0,0);persist()}
+function jump(k,sec,resume){pendingQuiz=null;level=0;revealed=false;step=k;feedback='';paused=false;
+ if(resume&&[2,4].includes(k)&&typeof resume.check==='boolean'){
+ lastCheck=resume.check;let [,a,,why]=choices();feedback=(lastCheck?'Yes. ':'Let’s look together. ')+a+' — '+why
+ }
+ endDemo();adaptive=levelFor();if(k===5)finishClass();seconds=sec??(minutes[k]||0)*60;mark=performance.now();render();
+ if(resume&&Number.isInteger(resume.card)&&cards[resume.card]){cardIndex=resume.card;paintCard()}
+ savePlace();$('title').focus()}
 function choices(){return entry()[step===2?3:5].split('~')}
 function state(){
 if(paused)return ['Paused','Take a break','Return when you are ready.',['Resume']];
@@ -153,11 +226,18 @@ let opts=['Next activity'],text=entry()[step+1];
 if(q){let [prompt,a,b]=choices();text=prompt;opts=(grade+course+week+step/2)%2?[b,a]:[a,b]}
 return [s,entry()[0],text,opts]}
 function choose(n){if(paused){toggle();return}if(step===5){lastCheck=null;jump(0);return}
-if(!feedback&&(step===2||step===4)){let [,a,,why]=choices(),right=state()[3][n]===a;recordResult(right);endDemo();feedback=(right?'Yes. ':'Let’s look together. ')+a+' — '+why;render();$('title').focus();return}jump(step+1)}
-function toggle(){endDemo();if(step===5)return;paused=!paused;mark=performance.now();render()}
+if(!feedback&&(step===2||step===4)){let [,a,,why]=choices(),right=state()[3][n]===a;recordResult(right);endDemo();feedback=(right?'Yes. ':'Let’s look together. ')+a+' — '+why;render();savePlace();$('title').focus();return}jump(step+1)}
+function toggle(){
+ if(step===5)return;
+ const card=cardIndex;
+ paused=!paused;mark=performance.now();render();
+ if(!paused&&cards[card]){cardIndex=card;paintCard()}
+ $('lab').hidden=paused||!inStudio;
+ savePlace();if(!session)window.scrollTo(0,0)
+}
 function time(){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
 function code(){return [week,course+1,grade,step+1,seconds].join('-')}
-function tick(){if(!active)return;let now=performance.now();if(busy||$('settings').open||inStudio&&!session||$('timeless').checked)mark=now;if(!paused&&seconds>0&&!busy){let pace=adaptive==='guide'?1500:1000;let elapsed=Math.floor((now-mark)/pace);if(elapsed>0){seconds=Math.max(0,seconds-elapsed);mark+=elapsed*pace;dirty=true}}
+function tick(){if(!active)return;let now=performance.now();if(busy||$('settings').open||$('adult').open||inStudio&&!session||$('timeless').checked)mark=now;if(!paused&&seconds>0&&!busy){let pace=adaptive==='guide'?1500:1000;let elapsed=Math.floor((now-mark)/pace);if(elapsed>0){seconds=Math.max(0,seconds-elapsed);mark+=elapsed*pace;dirty=true;if(seconds%10===0&&$('remember').checked)savePlace()}}
 $('clock').textContent=step===5?'✓':time();$('code').textContent=code();$('receipt').textContent=seconds===0&&step!==5?'Take more time or move on when ready.':''}
 const animals=Array.from('🐈☀🐖🦊🐞🐔🦇🐕🐀🐶🐟🐐🦆🐝🐌🐁🐸🦭🐦🐻🐄🦀🐑🐦🐇🐋🐸🐍🦈🦋🦌🦉🪿🐕🐈🦊');
 const props='🥤🐕 🛞🚚 🪑🥁 🌱🪴 🪁🌬 ✏📝 📚📖 🛤🚶 🥁🎵 🧵🪡 ⛵🌊 🗺📍 🔔🍎 🌳☀ 🌉🗳 🔄🎯 🛒🥪 🌙💡 🌧🫙 📖📄 🚩🏁 🚆🕒 📚✍ 👟🛣 🚪🎨 🌱🌻 📝⭐ ❄👣 🕯🎂 🎨🖌 🏷💵 🕓🤫 🔎📝 📷🖼 🔑🚪 📦✉'.split(' ');
@@ -226,7 +306,7 @@ function paintCard(){
  $('flip').textContent=(cardIndex===cards.length-1?'Start over':'Next picture')+' · '+(cardIndex+1)+' / '+cards.length+' →';
  dirty=true;
 }
-function nextCard(){cardIndex=(cardIndex+1)%cards.length;paintCard()}
+function nextCard(){cardIndex=(cardIndex+1)%cards.length;paintCard();savePlace()}
 function refreshPictures(){
  $('picture').hidden=paused||step===5;
  if($('picture').hidden)return;
@@ -235,30 +315,50 @@ function refreshPictures(){
  cardIndex=0;paintCard()
 }
 $('picture').onclick=nextCard;
-function pickMode(isVR){
- $('switcher').open=isVR;
- $('pics').setAttribute('aria-pressed',String(!isVR));
- $('quest').setAttribute('aria-expanded',String(isVR));
- if(isVR)$('switcher').scrollIntoView({block:'nearest'});
-}
-$('pics').onclick=()=>{pickMode(false);if(!paused&&step!==5)$('picture').focus()};
-$('quest').onclick=()=>pickMode(!$('switcher').open);
-$('switcher').ontoggle=()=>pickMode($('switcher').open);
-
 function gate(){let allowed=grade>=7;$('xrGate').hidden=!allowed;vr.disabled=!canVR||!allowed||!$('eligible').checked||!!session;statusBox.textContent=!allowed?'This grade uses screen mode. A place code works on another screen.':canVR?'Headset detected. You can leave VR at any step.':'Screen mode available. Open the HTTPS lesson in a compatible Quest Browser for VR.'}
-function render(){$('coach').hidden=paused;let [s,h,p,c]=state();$('phase').textContent=s+(step<5&&!paused?' · '+($('timeless').checked?'Own pace':adaptive==='guide'?'Extra time':minutes[step]+' min'):'');$('title').textContent=h;$('words').textContent=p;$('subject').textContent=gradeName(grade)+' · '+subjects[course]+(week?' · W'+week:' · Starter');$('actions').replaceChildren(...c.map((t,n)=>{let b=btn(t,()=>choose(n));if(c.length===1)b.className='solid';return b}));$('fill').style.width=(step+1)*100/6+'%';$('pause').textContent=paused?'Resume':'Pause';$('pause').hidden=step===5;$('back').hidden=!step||paused;$('reference').hidden=step===0||paused;$('again').hidden=paused||step===5;tick();gate();refreshPictures();dirty=true;supportLine();document.body.classList.toggle('proud',$('motion').checked&&!!feedback&&lastCheck===true);globalThis.claire?.change()}
+function render(){$('coach').hidden=paused;let [s,h,p,c]=state();$('phase').textContent=s+(step<5&&!paused?' · '+($('timeless').checked?'Own pace':adaptive==='guide'?'Extra time':minutes[step]+' min'):'');$('title').textContent=h;$('words').textContent=p;$('subject').textContent=gradeName(grade)+' · '+subjects[course]+(week?' · W'+week:' · Starter');$('actions').replaceChildren(...c.map((t,n)=>{let b=btn(t,()=>choose(n));if(c.length===1)b.className='solid';return b}));$('fill').style.width=(step+1)*100/6+'%';$('pause').textContent=paused?'Resume':'Take a Break';$('breakArt').hidden=!paused;$('pause').hidden=step===5;$('back').hidden=!step||paused;$('reference').hidden=step===0||paused;$('again').hidden=paused||step===5;tick();gate();refreshPictures();dirty=true;supportLine();document.body.classList.toggle('proud',$('motion').checked&&!!feedback&&lastCheck===true);globalThis.claire?.change()}
 $('pause').onclick=toggle;$('back').onclick=()=>jump(step-1);$('again').onclick=()=>jump(0);
-$('home').onclick=()=>{clearChat();active=false;$('lesson').hidden=true;$('library').hidden=false;shelf(grade);window.scrollTo(0,0);$('classes').focus({preventScroll:true})};
+$('home').onclick=()=>{savePlace();clearChat();active=false;$('myProgress').hidden=false;$('lesson').hidden=true;$('library').hidden=false;shelf(grade);window.scrollTo(0,0);$('classes').focus({preventScroll:true})};
 $('restore').onsubmit=e=>{e.preventDefault();let v=e.target.querySelector('input').value.trim();let parts=v.split('-');let w=parts.length===5?parts.shift():'0';v=parts.join('-');let [c,g,k,t]=parts.map(Number);if(!/^(?:[0-9]|[12][0-9]|3[0-6])$/.test(w)){$('problem').textContent='Check the week number.';return}if(!/^[1-3]-(?:[0-9]|1[0-2])-[1-6]-[0-9]{1,3}$/.test(v)||t>(minutes[k-1]||0)*60){$('problem').textContent='Check all parts of the code.';return}$('problem').textContent='';setWeek(+w);openLesson(c-1,g,k-1,t)};
 $('eligible').onchange=gate;
 'use strict';
 const prefs=['light','vol','speed','support','timeless','motion','reward','plain','remember'];
 const key='medtells.learn.studio.v1',photo=new Image();
-let logbook={},wantVR=false,blocks=0,inStudio=false,adaptive='standard',lastCheck=null;
+let bookmark=null;
+function showBookmark(){
+ const b=bookmark;
+ $('resume').disabled=!b;
+ $('last').textContent=b?gradeName(b.g)+' · '+subjects[b.c]+' · '+(b.w?'Week '+b.w:'Starter')+' · '+labels[b.k]:'Start a lesson and you can come back to it here.'
+}
+function savePlace(){
+ if(!active)return;
+ bookmark=step===5?null:{c:course,g:grade,w:week,k:step,t:seconds,card:cardIndex,check:feedback?lastCheck:null};
+ showBookmark();
+ if($('remember').checked)persist()
+}
+function validPlace(b){
+ return b&&[b.c,b.g,b.w,b.k,b.t].every(Number.isInteger)&&b.c>=0&&b.c<3&&b.g>=0&&b.g<=12&&b.w>=0&&b.w<=36&&b.k>=0&&b.k<5&&b.t>=0&&b.t<=minutes[b.k]*60
+}
+$('resume').onclick=()=>{
+ const b=bookmark;if(!validPlace(b))return;
+ setWeek(b.w);openLesson(b.c,b.g,b.k,b.t,b)
+};
+window.addEventListener('pagehide',savePlace);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)savePlace()});
+function adults(){
+ dashboard();$('adultLesson').hidden=!active;$('transfer').hidden=active;
+ $('adultGrade').textContent=gradeName(grade)+' · '+(active?subjects[course]:'Choose a class first to set up Meta Quest.');
+ if(active)gate();
+ $('adult').showModal()
+}
+$('adultBtn').onclick=adults;
+$('adult').addEventListener('close',()=>{mark=performance.now()});
+
+let logbook={},blocks=0,inStudio=false,adaptive='standard',lastCheck=null;
 function persist(){
  try{
  if(!$('remember').checked){localStorage.removeItem(key);return}
- localStorage.setItem(key,JSON.stringify({logbook,grade,week,settings:Object.fromEntries(prefs.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))}))
+ localStorage.setItem(key,JSON.stringify({logbook,bookmark,grade,week,settings:Object.fromEntries(prefs.map(id=>[id,$(id).type==='checkbox'?$(id).checked:$(id).value]))}))
  }catch{$('remember').checked=false;$('storageNote').textContent='Browser storage unavailable. Results will only last for this visit.'}
 }
 function appearance(){
@@ -271,7 +371,7 @@ function configure(){
  let saved;try{saved=JSON.parse(localStorage.getItem(key))}catch{}
  if(saved?.settings?.remember){
  for(let id of prefs){let el=$(id),v=saved.settings[id];if(el.type==='checkbox')el.checked=v===true;else if(el.tagName!=='SELECT'||Array.from(el.options).some(o=>o.value===v))el.value=v}
- if(saved.logbook&&typeof saved.logbook==='object')logbook=saved.logbook;
+ if(validPlace(saved.bookmark))bookmark=saved.bookmark;showBookmark();if(saved.logbook&&typeof saved.logbook==='object')logbook=saved.logbook;
  if(Number.isInteger(saved.grade)&&saved.grade>=0&&saved.grade<=12)grade=saved.grade;
  if(Number.isInteger(saved.week))setWeek(saved.week)
  }
@@ -282,11 +382,9 @@ function configure(){
  $('changeGrade').onclick=()=>{$('grades').hidden=!$('grades').hidden;$('changeGrade').setAttribute('aria-expanded',String(!$('grades').hidden))};
  $('classes').onclick=()=>{if($('grades').hidden)$('changeGrade').click();$('classroom').scrollIntoView();$('changeGrade').focus({preventScroll:true})};
  $('begin').onclick=()=>{$('meet').close();$('classes').click()};
- $('virtual').onclick=()=>{wantVR=true;$('vrNotice').hidden=false;$('classes').click()};
- $('regular').onclick=()=>{wantVR=false;$('vrNotice').hidden=true};
  $('talkNow').onclick=()=>{$('coach').open=true;$('coach').scrollIntoView();$('question').focus({preventScroll:true})};
  $('demo').onclick=()=>{if(!inStudio)startDemo();else endDemo()};
- $('erase').onclick=()=>{if(confirm('Remove all grades’ practice results in this browser?')){logbook={};persist();dashboard()}};
+ $('erase').onclick=()=>{if(confirm('Remove all grades’ practice results in this browser?')){logbook={};bookmark=null;showBookmark();persist();dashboard()}};
  photo.onload=()=>{if(active&&!paused&&step!==5)paintCard()};photo.src='studio.png';
  shelf(grade)
 }
@@ -463,8 +561,8 @@ if(!course&&!paused&&step!==5)for(let i=0;i<blocks;i++){
 if(d>0&&Math.abs(x)<1.4&&Math.abs(y)<.9)wall(x-.012,y+.012,-1.993,.024,.024,[1,.91,.38])}}
 return {select,draw}}
 vr.onclick=async()=>{if(!canVR||grade<7||!$('eligible').checked)return;vr.disabled=true;try{
-endDemo();globalThis.claire?.reset();const xr=await navigator.xr.requestSession('immersive-vr');session=xr;
-xr.addEventListener('end',()=>{session=null;pickMode(false);render()});
+endDemo();globalThis.claire?.reset();const xr=await navigator.xr.requestSession('immersive-vr');session=xr;$('adult').close();
+xr.addEventListener('end',()=>{session=null;render()});
 let gl=document.createElement('canvas').getContext('webgl',{xrCompatible:true});await gl.makeXRCompatible();let layer=new XRWebGLLayer(xr,gl);xr.updateRenderState({baseLayer:layer});let space=await xr.requestReferenceSpace('local'),room=scene(gl);dirty=true;
 xr.addEventListener('select',room.select);function frame(t,f){let pose=f.getViewerPose(space);if(pose)room.draw(pose,layer);xr.requestAnimationFrame(frame)}xr.requestAnimationFrame(frame)
 }catch(e){if(session)session.end().catch(()=>{});vr.disabled=false;statusBox.textContent='VR could not start. Continue here or retry in Quest Browser.'}};
