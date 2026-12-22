@@ -27,12 +27,12 @@ env.MASTER_AUTH.fetch=async(url,o)=>{
  return staff(new Request(url,{...o,headers:{...o.headers,'Content-Length':String(o.body.length)}}));
 };
 const loc=r=>r.headers.get('location');
-async function start(){
- const r=await worker.fetch(new Request(site+'/sso/start'),env);
+async function start(query=""){
+ const r=await worker.fetch(new Request(site+'/sso/start'+query),env);
  const landing=await staff(new Request(loc(r)));
  const href=(await landing.text()).match(/href="([^"]+)"/)[1].replace('&amp;','&');
  const url=loc(await staff(new Request(new URL(href,loc(r)))));
- return new Request(url,{headers:{cookie:r.headers.get('set-cookie').split(';')[0]}});
+ return new Request(url,{headers:{cookie:r.headers.getSetCookie().map(v=>v.split(';')[0]).join('; ')}});
 }
 const deny=async req=>assert.equal(loc(await ownerSSO(req,env)).split('#')[0],site+'/?access=separate');
 try{
@@ -55,6 +55,13 @@ try{
  const get=(path,cookie=token)=>worker.fetch(new Request(site+path,{headers:{cookie}}),env);
  assert.equal((await get('/api/planner')).status,200);
  assert.match(await (await get('/')).text(),/private planner/);
+ const reportLanding=await worker.fetch(await start('?view=executive'),env);
+ assert.match(await reportLanding.text(),/url=\/executive/);
+ assert.match(await (await get('/executive')).text(),/Executive report/);
+ assert.equal((await get('/executive','')).status,403);
+ assert.equal((await get('/api/gemini/public-task')).status,403);
+ const post=new Request(site+'/api/gemini/public-task',{method:'POST',headers:{cookie:token,Origin:site,'Content-Type':'application/x-www-form-urlencoded','Content-Length':'12'},body:'topic=review'});
+ assert.equal((await worker.fetch(post,env)).status,503);
  assert.equal((await get('/api/planner','')).status,403);
  const prev=env.MARKETING_OWNER_SUBJECT;
  delete env.MARKETING_OWNER_SUBJECT;
@@ -106,4 +113,3 @@ try{
  assert.equal(db.prepare('SELECT count(*) n FROM marketing_sessions').get().n,0);
  console.log('PASS independent staff and marketing databases, planner access, master and marketing logout, owner-only, role, enrollment, verifier binding, replay, expiry, disabled account, wrong subject, revocation');
 }finally{globalThis.fetch=old}
-

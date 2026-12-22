@@ -33,7 +33,11 @@ export async function ownerSSO(req,env){
   if(req.method!=='GET'||u.origin!==site||!valid(env.MARKETING_OWNER_SUBJECT))return fail();
   if(u.pathname==='/sso/start'){
     const verifier=random();
-    return redirect(staff+'/marketing/authorize?challenge='+await hash(verifier),cookie(verifier,90));
+    const result=redirect(staff+'/marketing/authorize?challenge='+await hash(verifier),cookie(verifier,90));
+    if(u.searchParams.get('view')==='executive'){
+      result.headers.append('Set-Cookie','__Host-mt_report='+await hash('report:'+verifier)+'; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=90');
+    }
+    return result;
   }
   reason='browser';
   const code=u.searchParams.get('code');
@@ -54,9 +58,11 @@ export async function ownerSSO(req,env){
     ]);
     if(created.meta.changes!==1){reason='approval';return fail();}
     // Commit the Strict session cookie before starting a fresh same-origin navigation.
-    const out=new Response('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><a href="/">Open marketing workspace</a>',{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'",'Set-Cookie':cookie('',0)}});
+    const tag=await hash('report:'+verifier);
+    const report=(req.headers.get('Cookie')||'').split(';').some(c=>c.trim()==='__Host-mt_report='+tag);
+    const path=report?'/executive':'/';
+    const out=new Response('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=' + path + '"><a href="' + path + '">Open workspace</a>',{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'",'Set-Cookie':cookie('',0)}});
     out.headers.append('Set-Cookie','__Host-mt_session='+session+'; Secure; HttpOnly; SameSite=Strict; Max-Age=900; Path=/');
     return out;
   }catch{return fail()}
 }
-

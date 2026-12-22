@@ -1,3 +1,5 @@
+import {geminiAction} from './gemini.mjs';
+import {executiveReport} from './executive.mjs';
 import {television} from './television.mjs';
 import {ownerSSO,ownerActive} from './owner-sso.mjs';
 import {manage,dispatch} from './dispatch.mjs';
@@ -51,6 +53,10 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
       login=login.replace('<main>', '<main><p role="status">Master Controller access could not be verified. Use an approved marketing sign-in below or <a href="https://medtells-api-preview8c73.scoryell.workers.dev/master-admin/sign-in/">sign in to the Master Controller</a> and try again.</p>');
     }
     return new Response(login,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'"}});
+  }
+  if(url.pathname==='/api/gemini/public-task')return geminiAction(request,env,user,origin);
+  if(url.pathname==='/executive'){
+    try{return await executiveReport(request,env,user)}catch{return reply(503)}
   }
   if(url.pathname==='/api/tv-studio'){
     if(user?.kind!=='master-owner-v1')return reply(403);
@@ -120,7 +126,5 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
   const html=await asset.text();
   if(!html.includes('<body>'))return reply(503);
   out.set('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
-  return new Response(html.replace("default-src 'self'; object-src", "default-src 'self'; media-src 'self' blob:; object-src").replace('</head>','<script defer src="/publishing.js"></script></head>').replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>'+(user.kind==='master-owner-v1'?'<a href="/tv-studio.html">Open TV Studio →</a>':'')).replace('<body>','<body data-storage="d1">'),{headers:out});
+  return new Response(html.replace("default-src 'self'; object-src", "default-src 'self'; media-src 'self' blob:; object-src").replace('</head>','<script defer src="/publishing.js"></script></head>').replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('<main>','<main><button id="logout">Sign out</button>'+(user.kind==='master-owner-v1'?'<a href="/executive">Executive report →</a> · <a href="/tv-studio.html">Open TV Studio →</a>':'')).replace('<body>','<body data-storage="d1">'),{headers:out});
 }};
-
-
