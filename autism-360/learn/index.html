@@ -149,6 +149,64 @@ header{justify-content:flex-start}header a{width:100%}header button{font-size:14
 #teacher .teacherKeys{display:flex;flex-direction:column;gap:6px}#teacher .teacherKeys button{margin:0}
 @media(max-width:810px){#teacher .teacherKeys{flex-flow:row wrap;align-items:center}#teacher strong{width:100%}}
 @media(max-width:550px){#sheet>div[aria-live]{order:-1}#boardTop small{width:100%}#boardTop button{flex:1}#teacher .teacherKeys button{padding:6px 8px}}
+body:has(#lesson:not([hidden])) main{max-width:1510px}
+#stage{grid-template-columns:clamp(162px,17%,210px) minmax(0,1fr);gap:16px}
+#sheet{min-height:clamp(425px,55vh,720px)}
+#sheet #picture{width:40%;max-width:455px}
+#boardTop #enlarge{background:#12585b;color:white;padding-inline:16px;font-size:17px}
+#boardTop #paper{color:#144d50;border-color:#55978c}
+#boardBox.blank #sheet>:not(canvas),#boardBox.blank :is(#walk,#guideCard,#previousCard,#walkthrough){display:none}
+#boardBox.blank #sheet{background:radial-gradient(#b9c9cb 1px,transparent 1px) 0 0 / 25px 25px white}
+#boardBox.blank #paper{background:#d1e4ff}
+#boardBox.blank #boardTip{display:none}
+#boardTop{flex-wrap:wrap}
+#boardTools{position:relative}
+#boardTop #stopBoard{display:none}
+#bigBoard:has(#boardBox) #stopBoard{display:block}
+#bigBoard{width:100%;height:100%;height:100dvh;max-height:none;max-width:none;padding:0;margin:0;border:0;border-radius:0;overflow:hidden}
+body:has(#bigBoard[open]){overflow:hidden}
+#bigBoard #boardBox{display:flex;flex-direction:column;height:100%;border:0;border-radius:0;overflow:auto;box-shadow:none}
+#bigBoard #boardTop{position:sticky;top:0;z-index:3;padding:8px 14px;flex:none}
+#bigBoard #sheet{min-height:155px;flex:1 0 auto;box-sizing:border-box;padding:22px}
+#bigBoard #sheet #words{font-size:clamp(21px,2.25vw,32px)}
+#bigBoard #boardTools{position:sticky;bottom:0;z-index:2;flex:none}
+#bigBoard #boardTip{display:none}
+#bigBoard #typeArea{order:0;flex:none}
+#bigBoard #boardTools{order:2}
+#bigBoard #walkthrough{flex:none}
+#bigBoard #draft{min-height:110px}
+#bigBoard #boardTools button{font-size:18px;min-height:48px}
+#bigBoard #sheet #picture{max-width:420px;width:32%}
+#bigBoard #boardBox.blank #sheet{min-height:120px}
+#boardTop #stopBoard{color:#823318}
+@media(max-width:950px){
+#boardTop small{width:100%}
+#boardTop button{flex:auto}
+#sheet #picture{width:45%}
+}
+@media(max-width:650px){
+#sheet #picture{width:100%}
+#sheet{min-height:380px}
+#boardTop small{display:none}
+#boardTop #enlarge,#boardTop #paper{font-size:15px;padding:6px 8px}
+#boardTop button{flex:1 0 42%;min-height:44px}
+#bigBoard #boardTop{padding:6px}
+#bigBoard #boardTools{padding:5px;gap:4px}
+#bigBoard #boardTools button{font-size:14px;min-height:44px;padding:5px}
+#bigBoard #sheet{padding:12px}
+#bigBoard #sheet #picture{width:100%;max-width:300px}
+#bigBoard #sheet #words{font-size:19px}
+#bigBoard #boardTop #stopBoard{flex:1 0 100%}
+}
+@media(max-height:500px){
+#bigBoard #boardTop small{display:none}
+#bigBoard #boardTop{padding:4px 6px}
+#bigBoard #boardTop button,#bigBoard #boardTools button{font-size:14px;padding:5px 8px;min-height:38px;flex:auto}
+#bigBoard #boardTools{padding:4px;gap:3px}
+#bigBoard #boardTop #stopBoard{flex:auto}
+#bigBoard #sheet #picture{width:29%}
+#bigBoard #sheet{padding:8px}
+}
 </style></head><body><main>
 <header><a href="https://medtells.com/autism-360/">MEDTells · Autism 360</a><button data-view="progressView" id="myProgress">My Progress</button><button data-view="settings">Preferences</button><button id="adultBtn">For Adults</button></header><dialog id="settings"><form method="dialog"><button class="close">Done</button></form><h2>My Preferences</h2>
 <label>Screen brightness <input id="light" type="range" min="65" max="100" value="100"></label>
@@ -173,7 +231,7 @@ header{justify-content:flex-start}header a{width:100%}header button{font-size:14
 <details><summary>Learning &amp; saving</summary><label>Learning support <select id="support"><option value="auto">Adjust as I practice</option><option value="guide">Step by step</option><option value="standard">Standard</option><option value="stretch">Extra challenge</option></select></label><label><input id="remember" type="checkbox"> Keep progress, lesson position and preferences on this device</label>
 <p id="storageNote">Off by default. Anyone using this browser can see saved results. Leave off on shared devices. Switching off removes saved results from storage.</p>
 </details>
-<details><summary>Voice and downloads</summary><p>First use downloads about 115 MB for voice or 66 MB for dictation. Use Wi-Fi. The lesson processes audio on this device.</p><p>Use Hear Ms. Claire to start speech. Guided replies are available without a separate conversation model. Check any AI replies together.</p></details><details id="transfer"><summary>Continue from another device</summary><p>Enter the place code from the lesson. It records only the class, activity and time remaining in that activity. No sign-in or student details.</p><form id="restore"><input aria-label="Place code" placeholder="Place code" maxlength="18" required> <button class="solid">Continue</button></form><div id="problem" role="status"></div></details><details><summary>Parent &amp; teacher dashboard</summary><p>These are practice results for this browser. Each lesson has two checks. A repeat replaces that check’s previous result. The checks are a starting point for discussion, not a proficiency rating.</p><div id="report"></div><button id="erase">Clear practice results</button></details><p>This menu is available to anyone using this browser.</p></dialog><div id="library"><div class="welcome">
+<details><summary>Voice and downloads</summary><p>First use downloads about 115 MB for voice or 66 MB for dictation. Use Wi-Fi. The lesson processes audio on this device.</p><p>Use Hear Ms. Claire to start speech. Guided replies are available without a separate conversation model. Check any AI replies together.</p></details><details id="transfer"><summary>Continue from another device</summary><p>Enter the place code from the lesson. It records only the class, activity and time remaining in that activity. No sign-in or student details.</p><form id="restore"><input aria-label="Place code" placeholder="Place code" maxlength="18" required> <button class="solid">Continue</button></form><div id="problem" role="status"></div></details><details><summary>Parent &amp; teacher dashboard</summary><p>These are practice results for this browser. Each lesson has two checks. A repeat replaces that check’s previous result. The checks are a starting point for discussion, not a proficiency rating.</p><div id="report"></div><button id="erase">Clear practice results</button></details><p>This menu is available to anyone using this browser.</p></dialog><dialog id="bigBoard" aria-label="Expanded whiteboard"></dialog><div id="library"><div class="welcome">
 <div class="face" role="img" aria-label="Ms. Claire, your AI teacher"></div>
 <div><div class="intro"><small>Welcome to school</small><h1>Hi, I’m Ms. Claire!</h1><p>Let’s learn together. Choose a door and we’ll go at your pace.</p></div>
 <div id="arrive"><button id="classes">Go to Class ↓</button><button id="resume" disabled aria-describedby="last">Continue My Last Lesson</button></div>
@@ -220,7 +278,7 @@ header{justify-content:flex-start}header a{width:100%}header button{font-size:14
 </g>
 </svg>
 <div class="teacherKeys"><strong>Ms. Claire</strong><button id="listen" aria-pressed="false">Hear Ms. Claire</button><button id="stopVoice" hidden>Stop audio</button><button id="animate" aria-pressed="false">Animate teacher</button></div><div id="sayState" role="status"></div></div>
-<section id="boardBox" aria-label="Interactive whiteboard"><div id="boardTop"><small>Whiteboard</small><button id="walk" aria-expanded="false" aria-controls="walkthrough">Show steps</button><button id="guideCard">Read picture</button></div>
+<section id="boardBox" aria-label="Interactive whiteboard"><div id="boardTop"><small>Whiteboard</small><button id="enlarge" aria-haspopup="dialog">Expand board</button><button id="paper" aria-pressed="false">Blank board</button><button id="stopBoard" hidden>Stop audio</button><button id="walk" aria-expanded="false" aria-controls="walkthrough">Show steps</button><button id="guideCard">Read picture</button></div>
 <div id="walkthrough" hidden><div aria-live="polite"><small id="walkLabel"></small><p id="walkText"></p></div><button id="walkBack">Back</button><button id="walkNext">Next part →</button></div>
 <div id="sheet"><canvas id="ink" aria-label="Draw with a mouse, pen or finger. Use Type for keyboard notes."></canvas><button id="picture"><canvas id="illustration" width="600" height="380" aria-hidden="true"></canvas><span id="caption" aria-live="polite"></span><span id="flip"></span></button><div aria-live="polite"><p id="words"></p></div></div>
 <div id="boardTools" role="group" aria-label="Whiteboard tools">
@@ -343,7 +401,7 @@ function toggle(){
 }
 function time(){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}
 function code(){return [week,course+1,grade,step+1,seconds].join('-')}
-function tick(){if(!active)return;let now=performance.now();if(busy||$('settings').open||$('adult').open||inStudio&&!session||$('timeless').checked)mark=now;if(!paused&&seconds>0&&!busy){let pace=adaptive==='guide'?1500:1000;let elapsed=Math.floor((now-mark)/pace);if(elapsed>0){seconds=Math.max(0,seconds-elapsed);mark+=elapsed*pace;dirty=true;if(seconds%10===0&&$('remember').checked)savePlace()}}
+function tick(){if(!active)return;let now=performance.now();if(workspace.open||busy||$('settings').open||$('adult').open||inStudio&&!session||$('timeless').checked)mark=now;if(!paused&&seconds>0&&!busy){let pace=adaptive==='guide'?1500:1000;let elapsed=Math.floor((now-mark)/pace);if(elapsed>0){seconds=Math.max(0,seconds-elapsed);mark+=elapsed*pace;dirty=true;if(seconds%10===0&&$('remember').checked)savePlace()}}
 $('clock').textContent=step===5?'✓':time();$('code').textContent=code();$('receipt').textContent=seconds===0&&step!==5?'Take more time or move on when ready.':''}
 const animals=Array.from('🐈☀🐖🦊🐞🐔🦇🐕🐀🐶🐟🐐🦆🐝🐌🐁🐸🦭🐦🐻🐄🦀🐑🐦🐇🐋🐸🐍🦈🦋🦌🦉🪿🐕🐈🦊');
 const props='🥤🐕 🛞🚚 🪑🥁 🌱🪴 🪁🌬 ✏📝 📚📖 🛤🚶 🥁🎵 🧵🪡 ⛵🌊 🗺📍 🔔🍎 🌳☀ 🌉🗳 🔄🎯 🛒🥪 🌙💡 🌧🫙 📖📄 🚩🏁 🚆🕒 📚✍ 👟🛣 🚪🎨 🌱🌻 📝⭐ ❄👣 🕯🎂 🎨🖌 🏷💵 🕓🤫 🔎📝 📷🖼 🔑🚪 📦✉'.split(' ');
@@ -631,7 +689,7 @@ function redrawInk(){
  const w=penCanvas.width,h=penCanvas.height;
  inkCtx.clearRect(0,0,w,h);
  for(const mark of strokes){
-  inkCtx.beginPath();inkCtx.lineWidth=mark.highlight?34:6;inkCtx.lineCap='round';inkCtx.lineJoin='round';
+  inkCtx.beginPath();inkCtx.lineWidth=(mark.highlight?17:3)*w/(penCanvas.clientWidth||w);inkCtx.lineCap='round';inkCtx.lineJoin='round';
   inkCtx.strokeStyle=mark.highlight?'rgba(255,189,22,.42)':'#214aac';
   for(const [x,y] of mark.points)inkCtx.lineTo(w*x,h*y);
   if(mark.points.length===1)inkCtx.lineTo(w*mark.points[0][0]+.1,h*mark.points[0][1]);
@@ -642,7 +700,8 @@ function redrawInk(){
 function sizeInk(){
  const box=penCanvas.getBoundingClientRect();
  if(!box.width||!box.height)return;
- penCanvas.width=Math.round(box.width*2);penCanvas.height=Math.round(box.height*2);redrawInk()
+ const scale=Math.min(2,4096/Math.max(box.width,box.height),Math.sqrt(8000000/(box.width*box.height)));
+ penCanvas.width=Math.round(box.width*scale);penCanvas.height=Math.round(box.height*scale);redrawInk()
 }
 new ResizeObserver(sizeInk).observe($('sheet'));
 function markPoint(e){
@@ -672,15 +731,52 @@ $('undo').onclick=()=>{stroke=null;strokes.pop();redrawInk()};
 $('wipe').onclick=()=>{stroke=null;strokes=[];redrawInk()};
 $('write').onclick=()=>{
  draftMode=!draftMode;$('write').setAttribute('aria-pressed',String(draftMode));$('typeArea').hidden=!draftMode;
- if(draftMode){boardMode('Look');$('draft').focus()}
+ if(draftMode){boardMode('Look');$('draft').focus();$('draft').scrollIntoView({block:'center'})}
 };
+// Move the same whiteboard between the lesson and a modal workspace.
+let spareInk=[],blankPaper=false;
+const workspace=$('bigBoard'),panel=$('boardBox');
+function expandBoard(){
+ if(workspace.open){workspace.close();return}
+ stroke=null;
+ workspace.append(panel);
+ $('enlarge').textContent='Back to class';
+ workspace.showModal();panel.scrollTop=0;
+ $('enlarge').focus({preventScroll:true});sizeInk();
+}
+function returnBoard(){
+ if(workspace.open||panel.parentNode!==workspace)return;
+ stroke=null;
+ $('stage').append(panel);$('enlarge').textContent='Expand board';
+ panel.scrollTop=0;mark=performance.now();sizeInk();
+ if(active&&!paused&&step<5)$('enlarge').focus({preventScroll:true})
+}
+workspace.onclose=returnBoard;
+$('enlarge').onclick=expandBoard;
+$('stopBoard').onclick=()=>$('stopVoice').click();
+new MutationObserver(()=>{$('stopBoard').hidden=$('stopVoice').hidden}).observe($('stopVoice'),{attributes:true,attributeFilter:['hidden']});
+function switchPaper(blank){
+ if(blank===blankPaper)return;
+ stroke=null;
+ [strokes,spareInk]=[spareInk,strokes];blankPaper=blank;
+ panel.classList.toggle('blank',blank);
+ $('paper').textContent=blank?'Show lesson':'Blank board';
+ $('paper').setAttribute('aria-pressed',String(blank));
+ boardMode(blank?'Draw':'Look');
+ panel.scrollTop=0;sizeInk();redrawInk()
+}
+$('paper').onclick=()=>switchPaper(!blankPaper);
+
 function newBoard(){closeSteps();
+ if(workspace.open)workspace.close();
+ switchPaper(false);spareInk=[];
+
  strokes=[];stroke=null;draftMode=false;$('draft').value='';$('typeArea').hidden=true;$('write').setAttribute('aria-pressed','false');
  boardMode('Look');redrawInk()
 }
 function stageUpdate(){
  const id=[grade,course,week,step,!!feedback].join('/');
- if(paused||step===5)closeSteps();if(id!==lastBoard){closeSteps();newBoard();lastBoard=id}
+ if(paused||step===5){closeSteps();if(workspace.open)workspace.close()}if(id!==lastBoard){closeSteps();newBoard();lastBoard=id}
  $('stage').classList.toggle('rest',paused||step===5);
  $('previousCard').disabled=cardIndex===0;
  $('animate').setAttribute('aria-pressed',String($('motion').checked));
