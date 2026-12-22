@@ -1,16 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Learning Library | MEDTells Autism 360</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f6f5;color:#152f43;font:17px/1.55 system-ui}main{max-width:990px;margin:auto;padding:22px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}a{color:#085e62;font-weight:700}header{padding:4px 0 24px}small,.tag{font-weight:750;letter-spacing:1.5px;font-size:13px;text-transform:uppercase}h1,h2{line-height:1.15;margin:12px 0}h1{font-size:clamp(30px,5vw,50px);letter-spacing:-1.2px}p{margin:10px 0 18px}.hero{background:#123c4a;color:white;border-radius:24px;padding:clamp(22px,5vw,44px);position:relative;overflow:hidden}.hero p{max-width:590px;color:#ddf5f0}.hero small{color:#9ee4ce}.hero svg{position:absolute;right:3%;top:16%;width:22%}.hero>div{max-width:75%}button,select,input{font:inherit;border:1px solid #abc2c2;border-radius:12px;background:white;color:inherit;padding:12px 16px;max-width:100%}button,select,summary{cursor:pointer;font-weight:650}button:hover,button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c77622;outline-offset:2px}button:disabled{cursor:default;opacity:.7}.solid{background:#096660;color:white;border-color:#096660}#grades{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 24px}#grades button{min-width:47px;flex:1;padding:10px}#grades [aria-pressed=true]{background:#123c4a;color:white}#shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:15px 0}.book{display:flex;flex-direction:column;text-align:left;padding:22px;gap:10px;min-height:245px;border:0;box-shadow:0 5px 18px #11384b0b;border-radius:20px}.book b{font-size:24px;line-height:1.18}.book span{font-family:Georgia,serif;font-size:29px;padding:4px 14px;border-radius:12px;background:#def3e9;color:#075947}.book:nth-child(2) span{background:#eee9fc;color:#523d85}.book:nth-child(3) span{background:#ffeed2;color:#883b16}.book em{font:650 16px system-ui;color:#05605d;margin-top:auto}article,details{background:white;padding:clamp(18px,4vw,32px);border-radius:20px;margin:18px 0}details{padding:18px 22px}summary{color:#085e62}#words{font-size:clamp(21px,3vw,27px);line-height:1.55;white-space:pre-line}#actions button{width:100%;text-align:left;margin:6px 0}#meter{height:8px;background:#dbebe8;border-radius:8px;margin-top:20px}#fill{height:100%;background:#08756b;border-radius:8px}#clock{font:700 22px monospace}aside,footer{color:#385465;font-size:15px;margin:18px 0}#receipt{color:#075e57}#phase{color:#08665c}#problem{color:#9d3023}#code{font:bold 19px monospace}form input{width:170px}#lesson h1{font-size:clamp(26px,4vw,38px)}#notes{white-space:pre-line}button[hidden],[hidden]{display:none!important}@media(max-width:730px){#shelf{grid-template-columns:1fr}.hero svg{display:none}.hero>div{max-width:none}.book{min-height:175px}main{padding:14px}#grades button{flex:1 0 12%}form input{width:100%}}
-.weekbar{background:#dfeeed;padding:12px;border-radius:15px}.weekbar select{color:#164451}#plan{color:#24586a;font-weight:600}#dialogue{max-height:330px;overflow:auto}#dialogue p{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef7f6;padding:14px;border-radius:14px}#dialogue p:nth-child(odd){background:#f3f3fa}.hints{display:flex;flex-wrap:wrap;gap:8px}#question{flex:1;min-width:140px}#coach nav{margin-top:16px}#coach button{font-size:16px}#chat .row{margin:8px 0}#transfer form input{width:210px}#notes{font-size:20px} @media(max-width:550px){.weekbar label{order:-1;width:100%}.weekbar button{font-size:14px}.weekbar select{width:56%}}#voicePanel{border:1px solid #98c5bb;border-radius:16px;background:#eef8f6;padding:15px;margin:15px 0}.voiceRow{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:9px 0}.voiceRow strong{margin-right:auto}.voiceRow button,#chat button{font-size:16px;padding:10px 13px}#voicePanel small{display:block;color:#3d575c;font-size:14px;letter-spacing:0;text-transform:none;font-weight:400}#listen,.dictate{background:#095d59;color:white}#voicePanel [aria-pressed=true],#chat [aria-pressed=true]{background:#893b21;color:white}#answerText{flex:1;min-width:140px}#dictState,#sayState{font-weight:650;color:#114755;margin:8px 0}#actions{counter-reset:opts}#actions button:not(:only-child)::before{counter-increment:opts;content:counter(opts) " · ";font-weight:700}</style></head><body><main>
+.weekbar{background:#dfeeed;padding:12px;border-radius:15px}.weekbar select{color:#164451}#plan{color:#24586a;font-weight:600}#dialogue{max-height:330px;overflow:auto}#dialogue p{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef7f6;padding:14px;border-radius:14px}#dialogue p:nth-child(odd){background:#f3f3fa}.hints{display:flex;flex-wrap:wrap;gap:8px}#question{flex:1;min-width:140px}#coach nav{margin-top:16px}#coach button{font-size:16px}#chat .row{margin:8px 0}#transfer form input{width:210px}#notes{font-size:20px} @media(max-width:550px){.weekbar label{order:-1;width:100%}.weekbar button{font-size:14px}.weekbar select{width:56%}}#voicePanel{border:1px solid #98c5bb;border-radius:16px;background:#eef8f6;padding:15px;margin:15px 0}.voiceRow{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:9px 0}.voiceRow strong{margin-right:auto}.voiceRow button,#chat button{font-size:16px;padding:10px 13px}#voicePanel small{display:block;color:#3d575c;font-size:14px;letter-spacing:0;text-transform:none;font-weight:400}#listen,.dictate{background:#095d59;color:white}#voicePanel [aria-pressed=true],#chat [aria-pressed=true]{background:#893b21;color:white}#answerText{flex:1;min-width:140px}#dictState,#sayState{font-weight:650;color:#114755;margin:8px 0}#actions{counter-reset:opts}#actions button:not(:only-child)::before{counter-increment:opts;content:counter(opts) " · ";font-weight:700}#formats{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}#formats button{padding:12px 4px;font-size:16px}#pics[aria-pressed=true],#quest[aria-expanded=true]{background:#12585b;color:white}#picture{background:#fff9ec;padding:0 0 10px;width:min(100%,340px);overflow:hidden;display:block;margin:16px auto;border:2px solid #aed3ce;color:#12585b}#illustration{width:100%;height:auto;display:block}#caption{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#actions{clear:both}@media(min-width:800px){#picture{float:right;width:35%;margin:10px 0 18px 22px}} </style></head><body><main>
 <header><a href="https://medtells.com/autism-360/">MEDTells · Autism 360</a><small>Learning library</small></header>
 <div id="library"><div class="hero"><div><small>Kindergarten through grade 12</small><h1>36 weeks of learning</h1><p>Three 15-minute classes each week. Read, draw, point or talk through your ideas. Take a break whenever you need one.</p></div>
 <svg viewBox="0 0 210 180" aria-hidden="true"><circle cx="109" cy="91" r="79" fill="#245462"/><path fill="#f4bd6c" d="M31 119h141l14 13v18H31a16 16 0 0 1 0-31"/><path fill="#fffae8" d="M42 124h139v19H42a10 10 0 0 1 0-19"/><path fill="#93ddc2" d="M179 85H50v32h129a16 16 0 0 0 0-32"/><path fill="#fff" d="M161 91H54v20h107a10 10 0 0 0 0-20"/><path fill="#c2b3e9" d="M49 74l14-26 105-29 8 28-104 31z"/><path fill="#f8f6ff" d="M69 52l96-26 4 15-96 27z"/><path fill="#f4bd6c" d="M30 7l5 14 14 5-14 5-5 14-5-14-14-5 14-5z"/></svg></div>
 <h2 style="margin-top:28px">Select a grade</h2><div id="grades" role="group" aria-label="Grade"></div><nav class="weekbar"><button id="prevWeek">← Earlier</button><label>Class week <select id="week"></select></label><button id="nextWeek">Later →</button></nav><p id="plan"></p><div class="row"><strong id="grade"></strong><small>15 minutes each</small></div><div id="shelf"></div>
 <details id="transfer"><summary>Continue from another device</summary><p>Enter the place code from the lesson. It records only the class, activity and time remaining in that activity. No sign-in or student details.</p><form id="restore"><input aria-label="Place code" placeholder="Place code" maxlength="18" required> <button class="solid">Continue</button></form><div id="problem" role="status"></div></details>
-<aside>For early readers, an adult can read the prompts aloud and help with paper and pencil. The screen version includes every activity. Headset practice is optional for eligible older learners.</aside></div>
+<aside>For early readers, an adult can read the prompts aloud and help with paper and pencil. The screen version includes every activity. Open a class to choose Picture lesson or Meta Quest VR. VR is optional for eligible learners in grades 7–12.</aside></div>
 <div id="lesson" hidden><nav><button id="home">← Classes</button><strong id="subject"></strong><button id="pause">Pause</button></nav>
-<article><div class="row"><small id="phase"></small><span id="clock"></span></div><div id="meter"><div id="fill"></div></div>
-<div aria-live="polite"><h1 id="title" tabindex="-1"></h1><p id="words"></p></div><div id="actions"></div><section id="voicePanel" aria-label="Teacher voice"><div class="voiceRow"><strong>Ms. Claire · AI teacher</strong><button id="listen" aria-pressed="false">Hear Ms. Claire</button><button id="stopVoice" hidden>Stop audio</button></div><div class="voiceRow"><button id="readStep">Read this step</button><button id="replay">Replay</button><button type="button" data-field="question" class="dictate">🎙 Ask Ms. Claire</button></div>
+<nav id="formats" aria-label="Choose lesson view"><button id="pics" aria-pressed="true">▧ Picture lesson</button><button id="quest" aria-controls="switcher" aria-expanded="false">Meta Quest VR</button></nav><details id="switcher"><summary>Headset setup and place code</summary>
+<p>To change devices, pause and enter this place code in the other browser under “Continue from another device.” On Quest, open medtells.com/autism-360/learn/ first. You can also change modes in the same browser.</p>
+<p>Place code <span id="code"></span></p>
+<div id="xrGate"><p>For grades 7–12 only in this pilot. Use a seated position, aim at a choice and press the trigger. Exit VR for the instructor, paper activities or screen changes.</p><label><input type="checkbox" id="eligible"> I am 13 or older and have permission to use this headset.</label><p><button class="solid" id="vr" disabled>Enter Quest mode</button></p></div>
+<p id="status" role="status"></p></details><article><div class="row"><small id="phase"></small><span id="clock"></span></div><div id="meter"><div id="fill"></div></div>
+<div aria-live="polite"><h1 id="title" tabindex="-1"></h1></div><button id="picture"><canvas id="illustration" width="600" height="380" aria-hidden="true"></canvas><span id="caption" aria-live="polite"></span><span id="flip"></span></button><div aria-live="polite"><p id="words"></p></div><div id="actions"></div><section id="voicePanel" aria-label="Teacher voice"><div class="voiceRow"><strong>Ms. Claire · AI teacher</strong><button id="listen" aria-pressed="false">Hear Ms. Claire</button><button id="stopVoice" hidden>Stop audio</button></div><div class="voiceRow"><button id="readStep">Read this step</button><button id="replay">Replay</button><button type="button" data-field="question" class="dictate">🎙 Ask Ms. Claire</button></div>
 <form id="dictForm" hidden autocomplete="off"><label for="answerText">Type or speak your answer. You can say “option one” or “option two.”</label><div class="voiceRow"><input id="answerText" maxlength="240" required spellcheck="false" placeholder="Your answer"><button type="button" class="dictate" data-field="answerText">🎙 Speak answer</button><button class="solid">Check answer</button></div></form>
 <div id="sayState" role="status"></div><small>First use downloads about 115 MB for voice or 66 MB for dictation. Use Wi-Fi. The lesson processes audio on this device.</small></section>
 <nav><button id="back">Previous activity</button><button id="again">Restart class</button></nav>
@@ -24,11 +28,7 @@
 <form id="chat" autocomplete="off"><label for="question">Your question or answer</label><div class="row"><input id="question" maxlength="240" spellcheck="false" autocomplete="off" required placeholder="Why does that work?"><button type="button" class="dictate" data-field="question">🎙 Microphone</button><button class="solid" id="send">Send</button></div></form><div id="dictState" role="status"></div>
 <nav><button id="reset">Clear conversation</button><button id="enable" hidden>Use on-device AI</button></nav>
 </details>
-<details id="switcher"><summary>Switch screens or use Meta Quest</summary>
-<p>To change devices, pause and enter this place code in the other browser under “Continue from another device.” On Quest, open medtells.com/autism-360/learn/ first. You can also change modes in the same browser.</p>
-<p>Place code <span id="code"></span></p>
-<div id="xrGate"><p>For grades 7–12 only in this pilot. Use a seated position, aim at a choice and press the trigger. Exit VR for the instructor, paper activities or screen changes.</p><label><input type="checkbox" id="eligible"> I am 13 or older and have permission to use this headset.</label><p><button class="solid" id="vr" disabled>Enter Quest mode</button></p></div>
-<p id="status" role="status"></p></details>
+
 <aside>The timer is a guide. Nothing advances automatically. Use the place code before closing this page. Answers are not saved.</aside></div>
 <footer>MEDTells Autism 360 · Educational pilot · No student account, microphone or camera input required.</footer>
 </main><script src="math.js?v=36a"></script><script src="literacy.js?v=36a"></script><script>
@@ -94,7 +94,7 @@ $('reset').onclick=clearChat;for(let id of ['hint','explain','quiz'])$(id).oncli
 function btn(text,fn){let b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
 function shelf(g){grade=g;$('grade').textContent=gradeName(g);$('grades').replaceChildren(...catalog[0].map((_,n)=>{let b=btn(n||'K',()=>shelf(n));b.setAttribute('aria-pressed',n===grade?'true':'false');return b}));
 $('shelf').replaceChildren(...subjects.map((t,n)=>{let b=btn('',()=>openLesson(n,grade,0));b.className='book';for(let [tag,val] of [['span',['2 + 3','Aa','¶'][n]],['small',t],['b',lesson(n,g,week)[0]],['em','Start lesson →']]){let el=document.createElement(tag);el.textContent=val;b.append(el)}return b}))}
-function openLesson(c,g,k,sec){clearChat();$('coach').open=false;course=c;grade=g;active=true;$('library').hidden=true;$('lesson').hidden=false;$('reference').open=false;$('switcher').open=false;$('eligible').checked=false;$('notes').textContent=entry()[2];$('refTitle').textContent=c===2?'Read the passage again':'Review the example';jump(k,sec)}
+function openLesson(c,g,k,sec){clearChat();$('coach').open=false;course=c;grade=g;active=true;$('library').hidden=true;$('lesson').hidden=false;$('reference').open=false;$('switcher').open=false;$('eligible').checked=false;$('notes').textContent=entry()[2];$('refTitle').textContent=c===2?'Read the passage again':'Review the example';jump(k,sec);window.scrollTo(0,0)}
 function jump(k,sec){pendingQuiz=null;level=0;step=k;feedback='';paused=false;seconds=sec??(minutes[k]||0)*60;mark=performance.now();render();$('title').focus()}
 function choices(){return entry()[step===2?3:5].split('~')}
 function state(){
@@ -112,8 +112,94 @@ function time(){return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,
 function code(){return [week,course+1,grade,step+1,seconds].join('-')}
 function tick(){if(!active)return;let now=performance.now();if(busy)mark=now;if(!paused&&seconds>0&&!busy){let elapsed=Math.floor((now-mark)/1000);if(elapsed>0){seconds=Math.max(0,seconds-elapsed);mark+=elapsed*1000;dirty=true}}
 $('clock').textContent=step===5?'✓':time();$('code').textContent=code();$('receipt').textContent=seconds===0&&step!==5?'Take more time or move on when ready.':''}
+const animals=Array.from('🐈☀🐖🦊🐞🐔🦇🐕🐀🐶🐟🐐🦆🐝🐌🐁🐸🦭🐦🐻🐄🦀🐑🐦🐇🐋🐸🐍🦈🦋🦌🦉🪿🐕🐈🦊');
+const props='🥤🐕 🛞🚚 🪑🥁 🌱🪴 🪁🌬 ✏📝 📚📖 🛤🚶 🥁🎵 🧵🪡 ⛵🌊 🗺📍 🔔🍎 🌳☀ 🌉🗳 🔄🎯 🛒🥪 🌙💡 🌧🫙 📖📄 🚩🏁 🚆🕒 📚✍ 👟🛣 🚪🎨 🌱🌻 📝⭐ ❄👣 🕯🎂 🎨🖌 🏷💵 🕓🤫 🔎📝 📷🖼 🔑🚪 📦✉'.split(' ');
+let cardIndex=0, cards=[];
+function pictureDeck(){
+ const e=entry(), sentences=e[2].match(/[^.!?]+[.!?]?/g).map(t=>t.trim()).filter(Boolean);
+ if(!week)return sentences.map((s,i)=>[['📐','✏','📖'][course],s]);
+ if(course){
+  const pair=course===1&&grade<=5?[animals[week-1]]:Array.from(props[week-1]);
+  return sentences.map((s,i)=>[pair[Math.min(i,pair.length-1)],s]);
+ }
+ const [q,rest]=e[2].split(' Answer: '),cut=rest.indexOf('. ');
+ const answer=rest.slice(0,cut),rule=rest.slice(cut+2);
+ let icon='🔢',id=strands[grade][Math.floor((week-1)/3)];
+ if(/circle|angle|area|perimeter|length|triangle|right|trig|shapes|scale|metric|symmetry/.test(id))icon='📐';
+ if(/line|slope|function|seq|change|derivative|integral|growth|vertex|quad|coord|intercept|distance|midpoint|decay/.test(id))icon='📈';
+ if(/chance|conditional|expected|combo/.test(id))icon='🎲';
+ if(/percent|discount|coin/.test(id))icon='🪙';
+ if(/volume|cyl/.test(id))icon='📦';
+ if(id==='clock')icon='⏰';
+ if(id==='join')icon='🐦';
+ if(/fraction|halves|fracadd|fracmul/.test(id))icon='🍕';
+ const deck=[[icon,q],[icon,rule],[icon,'Example answer · '+answer]];
+ if(id==='count')return Array.from({length:+answer+1},(_,i)=>['dots',i?'Count with me · '+i:'Tap to count',+answer,i]);
+ if(id==='ten')return [['dots',q,10,10-answer],['dots',rule,10,10-answer],['dots',answer+' spaces to fill',10,10-answer]];
+ return deck;
+}
+function paintCard(){
+ const canvas=$('illustration'),ctx=canvas.getContext('2d'),[icon,caption,total,on]=cards[cardIndex];
+ const rect=(x,y,w,h,r,color)=>{ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()};
+ rect(0,0,600,380,28,'#e1f4fa');
+ rect(444,28,85,85,43,'#ffda86');
+ for(let x of [50,330]){rect(x,70,112,25,13,'white');rect(x+25,50,58,40,20,'white')}
+ for(let [x,y,color] of [[60,260,'#9fdac5'],[480,270,'#75c5b1']]){
+ ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,380,130,0,0,7);ctx.fill()}
+ rect(0,205,600,175,0,'#fff9ec');
+ if(total){
+ for(let i=0;i<total;i++){ctx.beginPath();ctx.arc(300+(i%5-(Math.min(5,total)-1)/2)*75,total>5?62+Math.floor(i/5)*77:106,30,0,7);ctx.fillStyle=i<on?'#ffb44a':'white';ctx.fill();ctx.lineWidth=5;ctx.strokeStyle='#165967';ctx.stroke()}
+ }else if(!course&&week&&['array','area','perimeter','clock','shapes','join'].includes(strands[grade][Math.floor((week-1)/3)])){
+ const id=strands[grade][Math.floor((week-1)/3)],nums=cards[0][1].match(/[0-9]+/g).map(Number),[a,b]=nums;
+ if(id==='clock'){
+ ctx.beginPath();ctx.arc(300,102,91,0,7);ctx.fillStyle='white';ctx.fill();ctx.strokeStyle='#154a60';ctx.lineWidth=5;ctx.stroke();
+ ctx.translate(300,102);ctx.textAlign='center';ctx.font='bold 18px sans-serif';ctx.fillStyle='#154a60';
+ for(let i=1;i<=12;i++)ctx.fillText(i,72*Math.sin(i*Math.PI/6),6-72*Math.cos(i*Math.PI/6));
+ for(let [hour,length,color] of [[a,44,'#bc5519'],[0,57,'#155765']]){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(length*Math.sin(hour*Math.PI/6),-length*Math.cos(hour*Math.PI/6));ctx.strokeStyle=color;ctx.stroke()}
+ ctx.resetTransform()
+ }else if(id==='shapes'){
+ rect(335,41,125,125,2,'#225974');ctx.fillStyle='#b74727';ctx.beginPath();ctx.moveTo(205,34);ctx.lineTo(130,166);ctx.lineTo(280,166);ctx.fill()
+ }else if(id==='join'){
+ ctx.font='50px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';
+ for(let i=0;i<a+b;i++)ctx.fillText('🐦',300+(i-(a+b-1)/2)*58+(i<a?-20:20),125)
+ }else{
+ const side=Math.min(420/b,180/a);
+ for(let j=0;j<a;j++)for(let i=0;i<b;i++)rect(301+(i-b/2)*side,103+(j-a/2)*side,side-2,side-2,id==='array'?side/2:2,j%2?'#125262':'#28776e')
+ }
+ }else if(icon==='🥤'){
+ rect(317,84,74,73,34,'#135882');rect(326,97,50,47,23,'#a7dcc9');
+ rect(220,58,139,130,27,'#186eaa');rect(214,50,151,22,11,'#77caff');rect(226,55,127,11,6,'#124b77');
+ }else{
+ ctx.textAlign='center';ctx.font='142px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.fillText(icon,300,159);
+ }
+ ctx.textAlign='center';ctx.fillStyle='#144352';let lines,size=37;
+ do{ctx.font='bold '+size+'px sans-serif';lines=[''];for(const word of caption.split(' ')){let next=(lines.at(-1)+' '+word).trim();if(ctx.measureText(next).width>552&&lines.at(-1))lines.push(word);else lines[lines.length-1]=next}if(lines.length*(size+4)<=155)break;size-=1}while(size>12);
+ lines.forEach((line,i)=>ctx.fillText(line,300,292+size*.33+(i-(lines.length-1)/2)*(size+4),553));
+ $('caption').textContent=caption;
+ $('flip').textContent=(cardIndex===cards.length-1?'Start over':'Next picture')+' · '+(cardIndex+1)+' / '+cards.length+' →';
+ dirty=true;
+}
+function nextCard(){cardIndex=(cardIndex+1)%cards.length;paintCard()}
+function refreshPictures(){
+ $('picture').hidden=paused||step===5;
+ if($('picture').hidden)return;
+ cards=pictureDeck();
+ if(cards.length===1)cards.push(['💡',entry()[0]]);
+ cardIndex=0;paintCard()
+}
+$('picture').onclick=nextCard;
+function pickMode(isVR){
+ $('switcher').open=isVR;
+ $('pics').setAttribute('aria-pressed',String(!isVR));
+ $('quest').setAttribute('aria-expanded',String(isVR));
+ if(isVR)$('switcher').scrollIntoView({block:'nearest'});
+}
+$('pics').onclick=()=>{pickMode(false);if(!paused&&step!==5)$('picture').focus()};
+$('quest').onclick=()=>pickMode(!$('switcher').open);
+$('switcher').ontoggle=()=>pickMode($('switcher').open);
+
 function gate(){let allowed=grade>=7;$('xrGate').hidden=!allowed;vr.disabled=!canVR||!allowed||!$('eligible').checked||!!session;statusBox.textContent=!allowed?'This grade uses screen mode. A place code works on another screen.':canVR?'Headset detected. You can leave VR at any step.':'Screen mode available. Open the HTTPS lesson in a compatible Quest Browser for VR.'}
-function render(){$('coach').hidden=paused;let [s,h,p,c]=state();$('phase').textContent=s+(step<5&&!paused?' · '+minutes[step]+' min':'');$('title').textContent=h;$('words').textContent=p;$('subject').textContent=gradeName(grade)+' · '+subjects[course]+(week?' · W'+week:' · Starter');$('actions').replaceChildren(...c.map((t,n)=>{let b=btn(t,()=>choose(n));if(c.length===1)b.className='solid';return b}));$('fill').style.width=(step+1)*100/6+'%';$('pause').textContent=paused?'Resume':'Pause';$('pause').hidden=step===5;$('back').hidden=!step||paused;$('reference').hidden=step===0||paused;$('again').hidden=paused||step===5;tick();gate();dirty=true;globalThis.claire?.change()}
+function render(){$('coach').hidden=paused;let [s,h,p,c]=state();$('phase').textContent=s+(step<5&&!paused?' · '+minutes[step]+' min':'');$('title').textContent=h;$('words').textContent=p;$('subject').textContent=gradeName(grade)+' · '+subjects[course]+(week?' · W'+week:' · Starter');$('actions').replaceChildren(...c.map((t,n)=>{let b=btn(t,()=>choose(n));if(c.length===1)b.className='solid';return b}));$('fill').style.width=(step+1)*100/6+'%';$('pause').textContent=paused?'Resume':'Pause';$('pause').hidden=step===5;$('back').hidden=!step||paused;$('reference').hidden=step===0||paused;$('again').hidden=paused||step===5;tick();gate();refreshPictures();dirty=true;globalThis.claire?.change()}
 $('pause').onclick=toggle;$('back').onclick=()=>jump(step-1);$('again').onclick=()=>jump(0);
 $('home').onclick=()=>{clearChat();active=false;$('lesson').hidden=true;$('library').hidden=false;shelf(grade);$('grade').scrollIntoView({block:'center'})};
 $('restore').onsubmit=e=>{e.preventDefault();let v=e.target.querySelector('input').value.trim();let parts=v.split('-');let w=parts.length===5?parts.shift():'0';v=parts.join('-');let [c,g,k,t]=parts.map(Number);if(!/^(?:[0-9]|[12][0-9]|3[0-6])$/.test(w)){$('problem').textContent='Check the week number.';return}if(!/^[1-3]-(?:[0-9]|1[0-2])-[1-6]-[0-9]{1,3}$/.test(v)||t>(minutes[k-1]||0)*60){$('problem').textContent='Check all parts of the code.';return}$('problem').textContent='';setWeek(+w);openLesson(c-1,g,k-1,t)};
@@ -135,15 +221,17 @@ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());for(let k of [gl.TEXTURE_WRAP_S
 function plane(o,u,v,c){gl.uniform3fv(loc('o'),o);gl.uniform3fv(loc('u'),u);gl.uniform3fv(loc('v'),v);gl.uniform4fv(loc('color'),c?[...c,1]:[0,0,0,0]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 let targets=[],hover=-1,last=-1;
 function paint(x,y){
-let [s,h,p,c]=state();targets=c.map((t,n)=>[55,383+143*n,1290,122,t,n]);targets.push([55,715,610,99,paused?'Resume':step===5?'Again':'Pause',-2],[735,715,610,99,'Exit VR',-3]);
+let [s,h,p,c]=state();let showPic=!paused&&step!==5;
+targets=c.map((t,n)=>[showPic?505:55,388+143*n,showPic?840:1290,126,t,n]);
+if(showPic)targets.push([55,388,423,269,'',-4]);targets.push([55,715,610,99,paused?'Resume':step===5?'Again':'Pause',-2],[735,715,610,99,'Exit VR',-3]);
 hover=targets.findIndex(([l,t,w,b])=>x>=l&&x<l+w&&y>=t&&y<t+b);
 if(!dirty&&last===hover)return;dirty=false;last=hover;
 function box(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}
 function label(t,x,y,size,max=1260){ctx.font='600 '+size+'px sans-serif';ctx.fillStyle='white';let line='';for(let word of t.split(' ')){if(ctx.measureText(line+word).width>max){ctx.fillText(line,x,y);line='';y+=size+6}line+=word+' '}ctx.fillText(line,x,y)}
 box(0,0,1400,900,'#12374b');label('MEDTells   /   Autism 360                                      '+s+'   '+time(),58,65,30);label(h,55,145,47);label(p,55,201,p.length>310?22:p.length>240?25:p.length>160?28:p.length>100?32:37);
-targets.forEach(([l,t,w,b,title],n)=>{box(l,t,w,b,n===hover?'#a04a24':'#086961');label(title,l+26,t+37,title.length>95?23:title.length>65?26:31,w-52)});label('Look at a button and press the trigger.',55,870,32);
+targets.forEach(([l,t,w,b,title],n)=>{if(targets[n][5]===-4){box(l-6,t-6,w+12,b+12,n===hover?'#ffda86':'#086961');ctx.drawImage($('illustration'),l,t,w,b);label($('flip').textContent,l,t+b+36,26,w);return}box(l,t,w,b,n===hover?'#a04a24':'#086961');label(title,l+26,t+37,title.length>120?19:title.length>85?22:title.length>45?26:31,w-52)});label('Look at a button and press the trigger.',55,870,32);
 gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas)}
-function select(){let n=targets[hover]?.[5];hover=-1;if(n===-3)session.end();else if(n===-2){if(step===5)jump(0);else toggle()}else if(n>=0)choose(n)}
+function select(){let n=targets[hover]?.[5];hover=-1;if(n===-4)nextCard();else if(n===-3)session.end();else if(n===-2){if(step===5)jump(0);else toggle()}else if(n>=0)choose(n)}
 function draw(pose,layer){let m=pose.transform.matrix,d=(m[14]+2)/m[10],x=m[12]-m[8]*d,y=m[13]-m[9]*d;
 paint(d>0?(x+1.4)*500:-1,(.9-y)*500);
 gl.bindFramebuffer(gl.FRAMEBUFFER,layer.framebuffer);gl.clearColor(.73,.84,.84,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);
@@ -156,7 +244,7 @@ if(d>0&&Math.abs(x)<1.4&&Math.abs(y)<.9)wall(x-.012,y+.012,-1.993,.024,.024,[1,.
 return {select,draw}}
 vr.onclick=async()=>{if(!canVR||grade<7||!$('eligible').checked)return;vr.disabled=true;try{
 globalThis.claire?.reset();const xr=await navigator.xr.requestSession('immersive-vr');session=xr;
-xr.addEventListener('end',()=>{session=null;render()});
+xr.addEventListener('end',()=>{session=null;pickMode(false);render()});
 let gl=document.createElement('canvas').getContext('webgl',{xrCompatible:true});await gl.makeXRCompatible();let layer=new XRWebGLLayer(xr,gl);xr.updateRenderState({baseLayer:layer});let space=await xr.requestReferenceSpace('local'),room=scene(gl);dirty=true;
 xr.addEventListener('select',room.select);function frame(t,f){let pose=f.getViewerPose(space);if(pose)room.draw(pose,layer);xr.requestAnimationFrame(frame)}xr.requestAnimationFrame(frame)
 }catch(e){if(session)session.end().catch(()=>{});vr.disabled=false;statusBox.textContent='VR could not start. Continue here or retry in Quest Browser.'}};
