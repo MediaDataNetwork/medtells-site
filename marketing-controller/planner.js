@@ -76,6 +76,8 @@ function render(){
     if(brand===i)b.className='active';
   });
   [$('brandTitle').textContent,$('goal').textContent]=businesses[brand];
+  const linkCounts=shared?fetch('/api/campaign-hits',{cache:'no-store',redirect:'error'})
+    .then(r=>r.ok?r.json():null).then(rows=>Array.isArray(rows)?new Map(rows.map(r=>[r.campaign,r.hits])):null).catch(()=>null):null;
   const cs=db.campaigns.filter(c=>c.brand===brand),p=db.performance[brand]||{};
   $('metrics').replaceChildren();
   for(const [k,v] of [['Drafts',cs.filter(c=>c.status==='Draft').length],['Approved',cs.filter(c=>c.status==='Approved').length],['Leads',p.leads??'—'],['Sales',p.sales??'—'],['Revenue',p.revenue?.toLocaleString('en-US',{style:'currency',currency:'USD'})??'—'],['Visits to leads',p.visits?(100*p.leads/p.visits).toFixed(1)+'%':'—']]){
@@ -100,6 +102,17 @@ function render(){
     el('strong',c.title,n);
     el('p',new Date(c.date+'T12:00').toLocaleDateString('en-US',{dateStyle:'full'})+' · '+c.channel+' · '+c.status+(c.suggestedTime?' · Suggested '+c.suggestedTime+' PT':''),n);
     el('p',c.content,n);
+    if(shared&&/^[A-Za-z0-9_-]{8,100}$/.test(c.id)){
+      const count=el('p','Loading link activity…',n);
+      linkCounts.then(data=>{count.textContent=data?'Link requests · '+(data.get(c.id)??0)+' total (includes repeat visits)':'Link activity unavailable'});
+      const tracking=location.origin+'/r/'+c.id;
+      const destination=['medtells.com/app/','senior.giganzo.com/','greenbridgemobile.com/','stevencoryell.com/','mediadatanetwork.com/mdn-advantage/'][c.brand];
+      const panel=el('details','',n);
+      el('summary','Campaign link · '+destination,panel);
+      el('p','Only active while approved. Use this link in the copy or profile before scheduling. Automated previews can affect counts.',panel);
+      const input=el('input','',panel);
+      input.readOnly=true;input.value=tracking;input.setAttribute('aria-label','Campaign URL');input.onclick=()=>input.select();
+    }
     const warnings=reviewCopy(offer,c);
     if(warnings.length)el('p','Copy review • '+warnings.join(' '),n);
     button('Edit',n,()=>{
