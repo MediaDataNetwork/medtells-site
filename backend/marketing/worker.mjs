@@ -5,9 +5,32 @@ import {origin,auth,executive} from './auth.mjs';
 // This entry point must run before every static asset and API request.
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'};
 const reply=(status,data={})=>Response.json(data,{status,headers});
+
+// Only approved campaign links redirect. Store daily totals, never visitor identifiers.
+const destinations=['https://medtells.com/app/','https://senior.giganzo.com/','https://greenbridgemobile.com/','https://stevencoryell.com/','https://mediadatanetwork.com/mdn-advantage/'];
+async function campaignLink(request,env,url){
+  const id=url.pathname.slice(3);
+  if(!['GET','HEAD'].includes(request.method)||!/^[A-Za-z0-9_-]{8,100}$/.test(id))return reply(404);
+  if(env.LIMIT&&!(await env.LIMIT.limit({key:'links:'+request.headers.get('CF-Connecting-IP')})).success)return reply(429);
+  const c=await env.DB.prepare(`SELECT json_extract(c.value,'$.brand') brand,json_extract(c.value,'$.channel') channel
+    FROM planner,json_each(planner.body,'$.campaigns') c WHERE planner.id=1 AND json_extract(c.value,'$.id')=?
+    AND json_extract(c.value,'$.status')='Approved' LIMIT 1`).bind(id).first();
+  if(!c||!Number.isInteger(c.brand)||!destinations[c.brand])return reply(404);
+  const target=new URL(destinations[c.brand]);
+  target.searchParams.set('utm_campaign',id);
+  target.searchParams.set('utm_source',c.channel.toLowerCase());
+  target.searchParams.set('utm_medium',c.channel==='Email'?'email':'social');
+  if(request.method==='GET'&&!/bot|crawler|spider|preview|facebookexternalhit|slurp/i.test(request.headers.get('User-Agent')||'')&&!/prefetch/i.test(request.headers.get('Sec-Purpose')||request.headers.get('Purpose')||'')){
+    try{
+      await env.DB.prepare("INSERT INTO campaign_link_daily(campaign,day,hits) VALUES(?,date('now'),1) ON CONFLICT(campaign,day) DO UPDATE SET hits=hits+1").bind(id).run();
+    }catch{console.warn('Campaign counter unavailable')}
+  }
+  return new Response(null,{status:302,headers:{...headers,Location:target.href}});
+}
 export default {async scheduled(event,env){await dispatch(env)},async fetch(request,env){
   const url=new URL(request.url);
   if(url.origin!==origin||!env.DB)return reply(403);
+  if(url.pathname.startsWith('/r/'))return campaignLink(request,env,url);
   if(['/tv-feed','/tv-count'].includes(url.pathname)){
     try{return await television(request,env,null)}catch{return reply(503)}
   }
@@ -42,6 +65,12 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
     if(url.pathname.endsWith('.mjs'))h.set('Content-Type','text/javascript');
     h.set('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
     return new Response(asset.body,{headers:h});
+  }
+  if(url.pathname==='/api/campaign-hits'&&user&&request.method==='GET'){
+    try{
+      const data=await env.DB.prepare('SELECT campaign,SUM(hits) hits FROM campaign_link_daily GROUP BY campaign').all();
+      return reply(200,data.results);
+    }catch{return reply(503)}
   }
   if(url.pathname==='/api/deliveries')return manage(request,env,user);
   if(url.pathname==='/api/planner'){
