@@ -24,19 +24,19 @@ jobs:
           grep -F 'https://medtells-api-preview8c73.scoryell.workers.dev/autism-360/' autism-360/index.html
           if grep -E 'Phoenix monthly royalty|\$250,000|54 / 36' autism-360/index.html; then exit 1; fi
           verify_release() {
-            for page in autism-360 autism-360/classroom master-admin; do
+            for page in autism-360 autism-360/classroom autism-360/learn master-admin; do
               curl --max-time 15 -fsSL "https://medtells.com/$page/?release=$GITHUB_SHA&attempt=$1" -o /tmp/page.html || return 1
               cmp -s "$page/index.html" /tmp/page.html || return 1
             done
           }
-          if verify_release 0; then echo "All three public pages verified"; exit 0; fi
+          if verify_release 0; then echo "All four public pages verified"; exit 0; fi
           config=$(gh api "repos/$GH_REPO/pages")
           if echo "$config" | jq -e '.build_type == "legacy" and .source.branch == "main" and .source.path == "/"' >/dev/null; then
             gh api --method POST "repos/$GH_REPO/pages/builds" --jq '{status,url}' || echo 'Checking for an in-progress build'
           fi
           for n in $(seq 1 16); do
             sleep 8
-            if verify_release "$n"; then echo "All three public pages verified"; exit 0; fi
+            if verify_release "$n"; then echo "All four public pages verified"; exit 0; fi
           done
           echo 'One or more public pages differ from this revision.'
           exit 1
