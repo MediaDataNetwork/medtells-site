@@ -23,18 +23,20 @@ jobs:
           test -f autism-360/index.html
           grep -F 'https://medtells-api-preview8c73.scoryell.workers.dev/autism-360/' autism-360/index.html
           if grep -E 'Phoenix monthly royalty|\$250,000|54 / 36' autism-360/index.html; then exit 1; fi
-          status=$(curl -sSL -o /tmp/public360.html -w '%{http_code}' 'https://medtells.com/autism-360/')
-          echo "Public route HTTP $status"
-          if [ "$status" = 200 ] && grep -q 'Authorized visitors only' /tmp/public360.html && { [ ! -f autism-360/classroom/index.html ] || { grep -Fq '/autism-360/classroom/' /tmp/public360.html && curl -fsSL 'https://medtells.com/autism-360/classroom/' | grep -F 'Arriving at school' >/dev/null; }; }; then
-            echo 'Autism 360 entry page verified live.'
-            exit 0
-          fi
+          verify_release() {
+            for page in autism-360 autism-360/classroom master-admin; do
+              curl --max-time 15 -fsSL "https://medtells.com/$page/?release=$GITHUB_SHA&attempt=$1" -o /tmp/page.html || return 1
+              cmp -s "$page/index.html" /tmp/page.html || return 1
+            done
+          }
+          if verify_release 0; then echo "All three public pages verified"; exit 0; fi
           config=$(gh api "repos/$GH_REPO/pages")
-          echo "$config" | jq '{status,build_type,source,cname,html_url}'
           if echo "$config" | jq -e '.build_type == "legacy" and .source.branch == "main" and .source.path == "/"' >/dev/null; then
-            gh api --method POST "repos/$GH_REPO/pages/builds" --jq '{status,url}'
-            echo 'Requested a fresh build of the existing Pages configuration.'
-          else
-            echo 'Existing Pages configuration uses another deployment source; no settings changed.'
-            exit 1
+            gh api --method POST "repos/$GH_REPO/pages/builds" --jq '{status,url}' || echo 'Checking for an in-progress build'
           fi
+          for n in $(seq 1 16); do
+            sleep 8
+            if verify_release "$n"; then echo "All three public pages verified"; exit 0; fi
+          done
+          echo 'One or more public pages differ from this revision.'
+          exit 1
