@@ -35,7 +35,7 @@ function run(type,input,valid){
 }
 let gain;
 function volume(){if(gain)gain.gain.value=Number($('vol')?.value??80)/100}
-function quiet(){document.body.classList.remove('talking');version++;if(source){source.stop();source=null}finishSound?.();finishSound=null;$('stopVoice').hidden=true}
+function quiet(){window.teacherAudio?.(null);document.body.classList.remove('talking');version++;if(source){source.stop();source=null}finishSound?.();finishSound=null;$('stopVoice').hidden=true}
 function setVoice(on){enabled=on;$('listen').textContent=on?'Voice on · Turn off':'Hear Ms. Claire';$('listen').setAttribute('aria-pressed',String(on))}
 function promptText(){let [,title,body,c]=state();return title+'. '+body+(c.length===2&&$('uncover')?.hidden!==false?' Option one. '+c[0]+'. Option two. '+c[1]+'.':'')}
 async function speak(t){
@@ -53,9 +53,9 @@ async function speak(t){
  if(!valid())return;
  let data=await run('voice',line,valid);await done;if(!valid())return;
  let buf=player.createBuffer(1,data.length,24000);buf.copyToChannel(data,0);source=player.createBufferSource();source.buffer=buf;if(!gain){gain=player.createGain();gain.connect(player.destination)}volume();source.connect(gain);
- done=new Promise(ok=>{finishSound=ok;source.onended=ok});source.start();document.body.classList.toggle('talking',!!$('motion')?.checked);info('Ms. Claire is speaking.')
+ done=new Promise(ok=>{finishSound=ok;source.onended=ok});const start=player.currentTime;source.start(start);window.teacherAudio?.(data,player,start);document.body.classList.toggle('talking',!!$('motion')?.checked);info('Ms. Claire is speaking.')
  }
- await done;if(valid()){document.body.classList.remove('talking');source=null;$('stopVoice').hidden=true;info('Voice on. Choose Replay to listen again.')}
+ await done;if(valid()){window.teacherAudio?.(null);document.body.classList.remove('talking');source=null;$('stopVoice').hidden=true;info('Voice on. Choose Replay to listen again.')}
  }catch(e){if(valid()){console.warn('Voice',e.message);quiet();setVoice(false);info('Voice unavailable. Check your connection and try again, or keep reading.')}}
 }
 function cleanup(r){clearTimeout(r.timer);r.stream?.getTracks().forEach(t=>t.stop());r.node?.disconnect();r.source?.disconnect();if(r.ctx&&r.ctx.state!=='closed')r.ctx.close().catch(()=>{})}
@@ -110,7 +110,7 @@ $('dictForm').onsubmit=e=>{
 };
 function reset(){cancel();quiet();reply='';$('answerText').value='';info('')}
 function change(){reset();$('voicePanel').hidden=paused;$('dictForm').hidden=paused||state()[3].length!==2;if(!paused)speak(promptText())}
-window.claire={volume,change,reset,respond(t){reply=t;speak(t)}};
+window.claire={readCard(t){cancel();setVoice(true);speak(t)},volume,change,reset,respond(t){reply=t;speak(t)}};
 $('chat').addEventListener('submit',cancel,true);
 window.addEventListener('pagehide',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
 change()
