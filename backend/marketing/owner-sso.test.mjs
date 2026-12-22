@@ -9,11 +9,12 @@ const hash=s=>createHash('sha256').update(s).digest('hex');
 const owner='sample-owner',subject=hash('marketing-owner:'+owner),sid='e'.repeat(64);
 const db=new DatabaseSync(':memory:');
 db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+db.exec(readFileSync(new URL('./training.sql',import.meta.url),'utf8'));
 const staffDB=new DatabaseSync(':memory:');
 staffDB.exec("CREATE TABLE master_password_accounts(username,role,active,must_change);CREATE TABLE master_password_sessions(username,session_hash,expires_at)");
 staffDB.prepare("INSERT INTO master_password_accounts VALUES(?,'owner',1,0)").run(owner);
 staffDB.prepare('INSERT INTO master_password_sessions VALUES(?,?,200)').run(owner,hash(sid));
-const wrap=database=>({prepare(sql){let q=database.prepare(sql),params=[];return {bind(...args){params=args;return this},first:()=>q.get(...params),run:()=>({meta:q.run(...params)})}},batch:qs=>qs.map(q=>q.run())});
+const wrap=database=>({prepare(sql){let q=database.prepare(sql),params=[];return {bind(...args){params=args;return this},first:()=>q.get(...params),all:()=>({results:q.all(...params)}),run:()=>({meta:q.run(...params)})}},batch:qs=>qs.map(q=>q.run())});
 const env={MARKETING_OWNER_SUBJECT:subject,DB:wrap(db),MEDTELLS_DB:wrap(staffDB),ASSETS:{fetch:r=>new Response(new URL(r.url).pathname==="/index.html"?"<head></head><body><main>private planner</main></body>":"Sign in",{headers:{"Content-Type":"text/html"}})}},site='https://medtells-marketing-protected.scoryell.workers.dev';
 let current={id:owner,role:'owner',sid},now=100;
 const staff=req=>masterOwner(req,env,owner,async()=>current,hash,()=>now);
@@ -60,6 +61,18 @@ try{
  assert.match(await (await get('/executive')).text(),/Executive report/);
  assert.equal((await get('/executive','')).status,403);
  assert.equal((await get('/api/gemini/public-task')).status,403);
+ const trainingPath='/executive/training';
+ assert.equal((await get(trainingPath,'')).status,403);
+ assert.match(await (await get('/executive')).text(),/Autism 360 training totals/);
+ const data='day=2025-01-02&mode=screen&started=6&finished=5';
+ const writeTraining=()=>worker.fetch(new Request(site+trainingPath,{method:'POST',headers:{cookie:token,origin:site,'Content-Length':String(data.length),'Content-Type':'application/x-www-form-urlencoded'},body:data}),env);
+ assert.equal((await writeTraining()).status,303);
+ assert.match(await (await get(trainingPath)).text(),/<td>2025-01-02<\/td><td>screen<\/td><td>6<\/td><td>5<\/td>/);
+ now=201;
+ assert.equal((await get(trainingPath)).status,403);
+ assert.equal((await writeTraining()).status,403);
+ now=100;
+ console.log('Synthetic owner SSO, training report, save/reload and session expiry verified');
  const post=new Request(site+'/api/gemini/public-task',{method:'POST',headers:{cookie:token,Origin:site,'Content-Type':'application/x-www-form-urlencoded','Content-Length':'12'},body:'topic=review'});
  assert.equal((await worker.fetch(post,env)).status,503);
  assert.equal((await get('/api/planner','')).status,403);
@@ -113,3 +126,4 @@ try{
  assert.equal(db.prepare('SELECT count(*) n FROM marketing_sessions').get().n,0);
  console.log('PASS independent staff and marketing databases, planner access, master and marketing logout, owner-only, role, enrollment, verifier binding, replay, expiry, disabled account, wrong subject, revocation');
 }finally{globalThis.fetch=old}
+
