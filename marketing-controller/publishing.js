@@ -15,6 +15,21 @@
     el('p','All businesses, vendors, products and services use this one Google Drive library. Open it to upload, preview or download original media. No additional MEDTells size limit applies. Campaign attachment is not automatic.',library);
   };
 
+  const instructions=[["1. Sign in","Sign in as Owner at medtells.com/master-admin/ and open Marketing Orchestrator. Return to Master Controller if authorization expires."],["2. Select a business","Choose one of the five businesses and select or create the product or service."],["3. Generate campaign copy","Open Gemini Marketing AI, select the business campaign, generate and copy the draft into the campaign editor. AI drafts are not automatically saved."],["4. Prepare and save","Enter title, channel, date and copy. Save the draft or use Campaign Scheduler to create scheduled campaign drafts."],["5. Select media","Open Download / Select Media in the centralized Google Drive library. Check media and rights. Media is not automatically attached."],["6. Review before approval","Find the saved campaign and open Review Completed Campaign. Review copy, destination and schedule. Check the confirmation and approve only when satisfied. Approval alone does not publish."],["7. Authorize delivery","Reopen the approved review, check confirmation and open Review delivery. Verify actual account, time and media. Authorize public post only when ready. Unconnected channels and TikTok require manual posting."],["8. Monitor and troubleshoot","Check Delivery queue and verify publication on the network. Cancel pending deliveries if needed. For Gemini errors, sign in again or use Test All 8 Gemini Functions. Keep free-tier billing and do not use Vertex AI. Never submit patient or confidential information."]];
+  const help=el('details','',document.querySelector('main'));
+  help.id='how-to-operate';
+  document.querySelector('main').prepend(help);
+  const helpButton=el('summary','How To Operate',help);helpButton.className='btn primary';
+  el('h2','MEDTells Marketing Orchestrator — Operating Manual',help);
+  for(const [heading,body] of instructions){el('h3',heading,help);el('p',body,help);}
+  const jump=el('a','Go to saved campaigns for review',help);jump.href='#queue';jump.className='btn secondary';
+  const download=el('button','Download operating manual (Word-compatible)',help);download.type='button';
+  download.onclick=()=>{
+    const doc=['<html><head><meta charset="utf-8"></head><body><h1>MEDTells Marketing Orchestrator — How To Operate</h1>',...instructions.map(([h,p])=>'<h2>'+h+'</h2><p>'+p+'</p>'),'</body></html>'].join('');
+    const url=URL.createObjectURL(new Blob([doc],{type:'application/msword'}));
+    const link=document.createElement('a');link.href=url;link.download='MEDTells-How-To-Operate.doc';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+
   // Owner-only Gemini controls; the server independently enforces authorization.
   if(shared){
     const ai=document.createElement('section');ai.id='gemini-marketing';document.querySelector('.panes').before(ai);
