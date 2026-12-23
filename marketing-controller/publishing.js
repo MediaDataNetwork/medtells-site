@@ -16,10 +16,11 @@
   };
 
   // Owner-only Gemini controls; the server independently enforces authorization.
-  if(document.querySelector('a[href="/executive"]')){
-    const ai=document.createElement('section');ai.id='gemini-marketing';library.before(ai);
+  if(shared){
+    const ai=document.createElement('section');ai.id='gemini-marketing';document.querySelector('.panes').before(ai);
+    const shortcut=el('a','Gemini Marketing AI ↓',document.querySelector('main'));shortcut.href='#gemini-marketing';shortcut.className='btn primary';document.querySelector('main').prepend(shortcut);
     el('h2','Gemini Marketing AI',ai);
-    el('p','Generate public marketing drafts only. No patient records, private campaign data or media are transmitted. Each generation may incur Google Cloud API charges. Nothing is automatically saved or published.',ai);
+    el('p','Master Controller owner authorization is required to generate drafts. Generate public marketing drafts only. No patient records, private campaign data or media are transmitted. Each generation may incur Google Cloud API charges. Nothing is automatically saved or published.',ai);
     const task=el('select','',el('label','AI function',ai));
     for(const [value,label] of [['campaign-medtells','MEDTells campaign'],['campaign-giganzo','GIGANZO Senior 360 campaign'],['campaign-greenbridge','GreenBridge Mobile campaign'],['campaign-book','StevenCoryell.com campaign'],['campaign-mdn','Media Data Network campaign'],['audience','Audience targeting'],['outline','Demonstration outline'],['review','Marketing review checklist']])task.add(new Option(label,value));
     const status=el('p','Ready to request a draft. API availability is not yet verified.',ai);status.setAttribute('role','status');
