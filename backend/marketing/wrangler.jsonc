@@ -5,7 +5,10 @@
   "workers_dev": true,
   "preview_urls": false,
   "services": [
-    { "binding": "MASTER_AUTH", "service": "medtells-api-preview8c73" }
+    {
+      "binding": "MASTER_AUTH",
+      "service": "medtells-api-preview8c73"
+    }
   ],
   "assets": {
     "directory": "../../marketing-controller",
@@ -38,6 +41,9 @@
     "crons": [
       "*/5 * * * *"
     ]
+  },
+  "vars": {
+    "GEMINI_PUBLIC_TASKS": "approved",
+    "GEMINI_MODEL": "gemini-2.5-flash"
   }
 }
-
