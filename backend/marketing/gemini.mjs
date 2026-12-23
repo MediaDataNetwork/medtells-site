@@ -43,7 +43,9 @@ export async function publicGeminiDraft(topic,{apiKey,model,enabled},request=(ur
     try{catalog=await call('https://generativelanguage.googleapis.com/v1beta/models');}
     catch(cause){const err=new Error('Model catalog unavailable');err.stage='Generation HTTP 404; model catalog '+(cause.googleStatus?'HTTP '+cause.googleStatus:cause.stage||'unavailable');throw err;}
     const names=(Array.isArray(catalog.models)?catalog.models:[]).filter(m=>m.supportedGenerationMethods?.includes('generateContent')&&/^models\/gemini-[a-z0-9.-]+$/.test(m.name)).map(m=>m.name.slice(7));
-    const err=new Error('Model availability');err.stage=names.includes(model)?'Configured model is listed but generation returned HTTP 404':'Configured model not listed; available generation models: '+(names.slice(0,15).join(', ')||'none');throw err;
+    if(!names.includes(model)){const err=new Error('Model availability');err.stage='Configured model not listed; available generation models: '+(names.slice(0,15).join(', ')||'none');throw err;}
+    try{result=await call('https://generativelanguage.googleapis.com/v1/models/'+model+':generateContent',{contents:payload.contents,generationConfig:{maxOutputTokens:2048}});}
+    catch(cause){const err=new Error('Generation unavailable');err.stage='Model listed; v1beta generation HTTP 404; v1 generation '+(cause.googleStatus?'HTTP '+cause.googleStatus:cause.stage||'unavailable');throw err;}
   }
   const answer=result.candidates?.[0];
   const text=answer?.content?.parts?.filter(p=>!p.thought).map(p=>p.text).join('').trim();
