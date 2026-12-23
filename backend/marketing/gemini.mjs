@@ -31,7 +31,11 @@ export async function publicGeminiDraft(topic,{apiKey,model,enabled},request=(ur
     }
     catch(cause){if(cause?.stage)throw cause;const e=new Error('Gemini transport failed');e.stage=controller.signal.aborted?'Request timeout':/illegal invocation/i.test(cause?.message||'')?'Fetch invocation failed':cause?.name==='TypeError'?'Fetch transport TypeError: '+(/invalid header|header value|byte.?string|latin.?1/i.test(cause.message||'')?'invalid header encoding':/network|connection|connect|dns|socket|tls/i.test(cause.message||'')?'network connection failure':/redirect/i.test(cause.message||'')?'unexpected redirect':/fetch failed/i.test(cause.message||'')?'fetch failed':/signal|abort/i.test(cause.message||'')?'abort signal error':/not a function/i.test(cause.message||'')?'function unavailable':/invalid|unsupported/i.test(cause.message||'')?'invalid request option':'unclassified runtime error'):'Fetch transport failure';throw e;}
     finally{clearTimeout(timer);}
-    if(!r.ok){const e=new Error('Google Gemini API returned HTTP '+r.status);e.googleStatus=r.status;throw e;}
+    if(!r.ok){
+      const e=new Error('Google Gemini API returned HTTP '+r.status);e.googleStatus=r.status;
+      try{const data=await r.json();const msg=data?.error?.message;if(typeof msg==='string'){e.googleDetail=msg.replaceAll(apiKey.trim(),'[redacted]').replace(/AIza[\w-]+/g,'[redacted]').replace(/https?:\/\/\S+/g,'[url]').replace(/[\r\n]/g,' ').slice(0,400);}}catch{}
+      throw e;
+    }
     try{return await r.json();}catch{const e=new Error('Invalid response');e.stage='Google response JSON parsing failed';throw e;}
   };
   const payload={contents:[{role:'user',parts:[{text:topics.get(topic)}]}],generationConfig:{maxOutputTokens:2048,thinkingConfig:{thinkingBudget:0}}};
@@ -45,7 +49,7 @@ export async function publicGeminiDraft(topic,{apiKey,model,enabled},request=(ur
     const names=(Array.isArray(catalog.models)?catalog.models:[]).filter(m=>m.supportedGenerationMethods?.includes('generateContent')&&/^models\/gemini-[a-z0-9.-]+$/.test(m.name)).map(m=>m.name.slice(7));
     if(!names.includes(model)){const err=new Error('Model availability');err.stage='Configured model not listed; available generation models: '+(names.slice(0,15).join(', ')||'none');throw err;}
     try{result=await call('https://generativelanguage.googleapis.com/v1/models/'+model+':generateContent',{contents:payload.contents,generationConfig:{maxOutputTokens:2048}});}
-    catch(cause){const err=new Error('Generation unavailable');err.stage='Model listed; v1beta generation HTTP 404; v1 generation '+(cause.googleStatus?'HTTP '+cause.googleStatus:cause.stage||'unavailable');throw err;}
+    catch(cause){const err=new Error('Generation unavailable');err.stage='Model listed; v1beta generation HTTP 404; v1 generation '+(cause.googleStatus?'HTTP '+cause.googleStatus+(cause.googleDetail?' — '+cause.googleDetail:''):cause.stage||'unavailable')+(e.googleDetail?' | beta: '+e.googleDetail:'');throw err;}
   }
   const answer=result.candidates?.[0];
   const text=answer?.content?.parts?.filter(p=>!p.thought).map(p=>p.text).join('').trim();
