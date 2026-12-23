@@ -34,8 +34,17 @@ export async function publicGeminiDraft(topic,{apiKey,model,enabled},request=(ur
     if(!r.ok){const e=new Error('Google Gemini API returned HTTP '+r.status);e.googleStatus=r.status;throw e;}
     try{return await r.json();}catch{const e=new Error('Invalid response');e.stage='Google response JSON parsing failed';throw e;}
   };
-  const result=await call('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
-    contents:[{role:'user',parts:[{text:topics.get(topic)}]}],generationConfig:{maxOutputTokens:2048,thinkingConfig:{thinkingBudget:0}}});
+  const payload={contents:[{role:'user',parts:[{text:topics.get(topic)}]}],generationConfig:{maxOutputTokens:2048,thinkingConfig:{thinkingBudget:0}}};
+  let result;
+  try{result=await call('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',payload);}
+  catch(e){
+    if(e.googleStatus!==404)throw e;
+    let catalog;
+    try{catalog=await call('https://generativelanguage.googleapis.com/v1beta/models');}
+    catch(cause){const err=new Error('Model catalog unavailable');err.stage='Generation HTTP 404; model catalog '+(cause.googleStatus?'HTTP '+cause.googleStatus:cause.stage||'unavailable');throw err;}
+    const names=(Array.isArray(catalog.models)?catalog.models:[]).filter(m=>m.supportedGenerationMethods?.includes('generateContent')&&/^models\/gemini-[a-z0-9.-]+$/.test(m.name)).map(m=>m.name.slice(7));
+    const err=new Error('Model availability');err.stage=names.includes(model)?'Configured model is listed but generation returned HTTP 404':'Configured model not listed; available generation models: '+(names.slice(0,15).join(', ')||'none');throw err;
+  }
   const answer=result.candidates?.[0];
   const text=answer?.content?.parts?.filter(p=>!p.thought).map(p=>p.text).join('').trim();
   if(!text||answer.finishReason!=='STOP'){const e=new Error('Gemini did not return a complete draft');e.finishReason=['STOP','MAX_TOKENS','SAFETY','RECITATION','OTHER','BLOCKLIST','PROHIBITED_CONTENT','SPII','MALFORMED_FUNCTION_CALL'].includes(answer?.finishReason)?answer.finishReason:'UNKNOWN';throw e;}
