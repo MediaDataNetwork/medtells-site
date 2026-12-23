@@ -31,10 +31,25 @@ export async function publicGeminiDraft(topic,{token,model,enabled},request=fetc
 // Only allow fixed nonclinical requests. Never accept free text or report content.
 export async function geminiAction(req,env,user,origin){
   const result=(message,status)=>new Response(message,{status,headers:{'Content-Type':'text/plain;charset=utf-8','Cache-Control':'private,no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"}});
-  if(user?.kind!=='master-owner-v1'||req.method!=='POST'||req.headers.get('Origin')!==origin||
-    req.headers.get('Content-Type')!=='application/x-www-form-urlencoded'||!/^(?:1[0-9]|2[0-9]|3[0-2])$/.test(req.headers.get('Content-Length')||''))return result('Denied',403);
+  if(user?.kind!=='master-owner-v1')return result('Sign in through Master Controller as the verified owner.',403);
+  if(req.method!=='POST'||req.headers.get('Origin')!==origin)return result('Invalid request origin or method.',403);
+  if(req.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase()!=='application/x-www-form-urlencoded')return result('Unsupported request format.',415);
+  const reader=req.body?.getReader();
+  if(!reader)return result('Missing task',400);
+  let size=0,body='';
+  const decoder=new TextDecoder();
+  try{
+    while(true){
+      const {done,value}=await reader.read();
+      if(done)break;
+      size+=value.byteLength;
+      if(size>64){await reader.cancel();return result('Task too large',413);}
+      body+=decoder.decode(value,{stream:true});
+    }
+    body+=decoder.decode();
+  }catch{return result('Invalid task body',400);}
   if(env.GEMINI_PUBLIC_TASKS!=='approved'||!env.VERTEX_ACCESS_TOKEN||!env.GEMINI_MODEL)return result('API disabled',503);
-  const match=/^topic=(outline|review|audience|campaign-medtells|campaign-giganzo|campaign-greenbridge|campaign-book|campaign-mdn)$/.exec(await req.text());
+  const match=/^topic=(outline|review|audience|campaign-medtells|campaign-giganzo|campaign-greenbridge|campaign-book|campaign-mdn)$/.exec(body);
   if(!match)return result('Unknown task',400);
   if(!env.LIMIT||!(await env.LIMIT.limit({key:'executive-model'})).success)return result('Busy',429);
   try{return result(await publicGeminiDraft(match[1],{token:env.VERTEX_ACCESS_TOKEN,model:env.GEMINI_MODEL,enabled:true}),200)}
