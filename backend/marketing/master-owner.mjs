@@ -19,7 +19,10 @@ export async function masterOwner(req,env,owner,allowedIdentity,hash10,now10){
         {headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'; base-uri 'none'"}});
     }
     const i=await allowedIdentity(req,env);
-    if(!i||i.id!==owner||i.role!=='owner'||i.mustChange||!valid(i.sid))return go('/?access=separate');
+    if(!i)return go('/?access=separate#master-session');
+    if(i.id!==owner||i.role!=='owner')return go('/?access=separate#master-identity');
+    if(i.mustChange)return go('/?access=separate#master-password');
+    if(!valid(i.sid))return go('/?access=separate#master-session-format');
     const code=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
     await db.prepare('CREATE TABLE IF NOT EXISTS marketing_owner_codes (digest TEXT PRIMARY KEY,challenge TEXT NOT NULL,session_hash TEXT NOT NULL,expires INTEGER NOT NULL)').run();
     await db.batch([
