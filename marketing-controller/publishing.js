@@ -20,21 +20,55 @@
     const ai=document.createElement('section');ai.id='gemini-marketing';document.querySelector('.panes').before(ai);
     const shortcut=el('a','Gemini Marketing AI ↓',document.querySelector('main'));shortcut.href='#gemini-marketing';shortcut.className='btn primary';document.querySelector('main').prepend(shortcut);
     el('h2','Gemini Marketing AI',ai);
-    el('p','Master Controller owner authorization is required to generate drafts. Generate public marketing drafts only. No patient records, private campaign data or media are transmitted. Clicking Generate with Gemini requests one draft and may incur Google Cloud API charges. Nothing is automatically saved or published.',ai);
+    el('p','Master Controller owner authorization is required to generate drafts. Generate public marketing drafts only. No patient records, private campaign data or media are transmitted. Clicking Generate with Gemini requests one draft and uses Gemini Developer API quota; verify free-tier eligibility in Google AI Studio. Nothing is automatically saved or published.',ai);
     const task=el('select','',el('label','AI function',ai));
     for(const [value,label] of [['campaign-medtells','MEDTells campaign'],['campaign-giganzo','GIGANZO Senior 360 campaign'],['campaign-greenbridge','GreenBridge Mobile campaign'],['campaign-book','StevenCoryell.com campaign'],['campaign-mdn','Media Data Network campaign'],['audience','Audience targeting'],['outline','Demonstration outline'],['review','Marketing review checklist']])task.add(new Option(label,value));
     const status=el('p','Ready to request a draft. API availability is not yet verified.',ai);status.setAttribute('role','status');
     const output=el('textarea','',el('label','Generated draft for executive review',ai));output.readOnly=true;output.rows=12;
     const generate=el('button','Generate with Gemini',ai);generate.type='button';
     generate.onclick=async()=>{
-      generate.disabled=true;output.value='';status.textContent='Requesting Gemini draft…';
+      generate.disabled=true;test.disabled=true;output.value='';status.textContent='Requesting Gemini draft…';
       try{
         const response=await fetch('/api/gemini/public-task',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'topic='+task.value,cache:'no-store'});
         const result=await response.text();
         if(!response.ok){status.textContent='Gemini unavailable ('+response.status+'): '+result.slice(0,250);return;}
         output.value=result;status.textContent='Draft received. Review all claims before use.';
       }catch{status.textContent='Connection failed. No automatic retry.'}
-      finally{generate.disabled=false;}
+      finally{generate.disabled=false;test.disabled=false;}
+    };
+    const test=el('button','Test All 8 Gemini Functions',ai);test.type='button';test.className='secondary';
+    const report=el('section','',ai);report.hidden=true;
+    const summary=el('p','',report);summary.setAttribute('role','status');
+    const results=el('ol','',report);
+    test.onclick=async()=>{
+      if(generate.disabled||test.disabled)return;
+      if(!window.confirm('Run eight sequential public Gemini requests? This consumes API quota. Nothing will be published.'))return;
+      test.disabled=true;generate.disabled=true;task.disabled=true;report.hidden=false;results.replaceChildren();
+      const entries=Array.from(task.options,o=>({value:o.value,label:o.text}));
+      let passed=0,failed=0,skipped=0,stop=false;
+      try{
+        for(const entry of entries){
+          const line=el('li',entry.label+' — Pending',results);
+          if(stop){line.textContent=entry.label+' — NOT RUN';skipped++;continue;}
+          summary.textContent='Testing '+entry.label+'…';
+          const start=performance.now();
+          try{
+            const response=await fetch('/api/gemini/public-task',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'topic='+encodeURIComponent(entry.value),cache:'no-store',credentials:'same-origin'});
+            const body=await response.text();
+            const elapsed=((performance.now()-start)/1000).toFixed(1)+'s';
+            if(response.ok&&body.trim()&&response.headers.get('Content-Type')?.includes('text/plain')){
+              passed++;line.textContent=entry.label+' — PASS ('+elapsed+')';
+              const detail=el('details','',line);el('summary','Review generated draft',detail);const draft=el('pre',body,detail);draft.style.whiteSpace='pre-wrap';
+            }else{
+              failed++;line.textContent=entry.label+' — FAIL ('+response.status+', '+elapsed+'): '+body.slice(0,300);
+              if([401,403,429].includes(response.status)||/HTTP 429/.test(body))stop=true;
+            }
+          }catch{failed++;line.textContent=entry.label+' — FAIL: connection error';stop=true;}
+        }
+      }finally{
+        summary.textContent=passed+' / '+entries.length+' passed; '+failed+' failed; '+skipped+' not run. PASS confirms a draft response, not content accuracy or free-tier billing.';
+        test.disabled=false;generate.disabled=false;task.disabled=false;
+      }
     };
     const copy=el('button','Copy generated draft',ai);copy.type='button';copy.className='secondary';
     copy.onclick=async()=>{if(!output.value)return;try{await navigator.clipboard.writeText(output.value);status.textContent='Draft copied.'}catch{output.select();status.textContent='Copy the selected text.'}};
