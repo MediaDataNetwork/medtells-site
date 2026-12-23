@@ -120,12 +120,31 @@ function render(){
       editing=c.id;selectedOffer=c.productId;fields.forEach(k=>$(k).value=c[k]);
       $('editor').textContent='Edit campaign • Saves as draft';$('title').focus();
     }).className='secondary';
-    button(c.status==='Approved'?'Revoke approval':'Approve',n,()=>{
+    const review=el('details','',n);
+    const reviewButton=el('summary','Review Completed Campaign',review);
+    reviewButton.className='btn secondary';
+    el('h3','Private campaign preview — not published',review);
+    el('p',businesses[c.brand][0]+' • '+(offer?.name||'No product selected'),review);
+    el('p','Destination: '+c.channel+' • '+c.date+' • '+(c.suggestedTime||'08:00')+' Pacific (suggested)',review);
+    el('strong',c.title,review);
+    const preview=el('textarea','',el('label','Complete advertising copy',review));
+    preview.value=c.content;preview.readOnly=true;preview.rows=12;
+    el('p','Media is not automatically attached. Review the selected asset separately in the Marketing Media Library and confirm the actual destination and media in the delivery step.',review);
+    const library=el('a','Open Marketing Media Library',review);
+    library.href='https://drive.google.com/drive/u/0/home';library.target='_blank';library.rel='noopener noreferrer';
+    el('p',warnings.length?'Review warnings: '+warnings.join(' '):'No automated copy warnings. Verify all claims, links and media rights yourself.',review);
+    const checked=el('input','',el('label','I have reviewed the complete campaign copy, destination and proposed schedule.',review));checked.type='checkbox';
+    const approval=button(c.status==='Approved'?'Revoke approval':'Approve reviewed campaign',review,()=>{
       const status=c.status==='Draft'?'Approved':'Draft';
+      if(status==='Approved'&&!checked.checked)return;
       if(status==='Approved'&&warnings.length&&!confirm(reviewMessage(warnings)))return;
       save({...db,campaigns:db.campaigns.map(x=>x.id===c.id?{...x,status}:x)},status+' • No messages sent');
     });
-    if(shared&&c.status==='Approved')window.offerDelivery?.(n,c);
+    approval.disabled=c.status!=='Approved';
+    const delivery=el('div','',review);
+    delivery.hidden=true;
+    checked.onchange=()=>{approval.disabled=c.status!=='Approved'&&!checked.checked;delivery.hidden=!checked.checked;};
+    if(shared&&c.status==='Approved')window.offerDelivery?.(delivery,c);
     button('Delete',n,()=>{
       if(confirm('Delete this campaign?'))save({...db,campaigns:db.campaigns.filter(x=>x.id!==c.id)},'Campaign deleted',editing===c.id);
     }).className='secondary';
