@@ -14,14 +14,14 @@ export async function publicGeminiDraft(topic,{apiKey,model,enabled},request=fet
   if(enabled!==true||!topics.has(topic)||!apiKey||!/^gemini-[a-z0-9.-]+$/.test(model||''))throw Error('Gemini is disabled or unavailable');
   const call=async(url,body)=>{
     const r=await request(url,{method:body?'POST':'GET',headers:{'x-goog-api-key':apiKey,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(15000)});
-    if(!r.ok)throw Error('Google request unavailable');
+    if(!r.ok){const e=new Error('Google Gemini API returned HTTP '+r.status);e.googleStatus=r.status;throw e;}
     return r.json();
   };
   const result=await call('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
     contents:[{role:'user',parts:[{text:topics.get(topic)}]}],generationConfig:{maxOutputTokens:2048,thinkingConfig:{thinkingBudget:0}}});
   const answer=result.candidates?.[0];
   const text=answer?.content?.parts?.filter(p=>!p.thought).map(p=>p.text).join('').trim();
-  if(!text||answer.finishReason!=='STOP')throw Error('No complete draft');
+  if(!text||answer.finishReason!=='STOP'){const e=new Error('Gemini did not return a complete draft');e.finishReason=['STOP','MAX_TOKENS','SAFETY','RECITATION','OTHER','BLOCKLIST','PROHIBITED_CONTENT','SPII','MALFORMED_FUNCTION_CALL'].includes(answer?.finishReason)?answer.finishReason:'UNKNOWN';throw e;}
   return text;
 }
 
@@ -55,5 +55,5 @@ export async function geminiAction(req,env,user,origin){
   if(!match)return result('Unknown task',400);
   if(!env.LIMIT||!(await env.LIMIT.limit({key:'executive-model'})).success)return result('Busy',429);
   try{return result(await publicGeminiDraft(match[1],{apiKey:env.GEMINI_API_KEY,model:env.GEMINI_MODEL,enabled:true}),200)}
-  catch{return result('Gemini unavailable. Check the Gemini API key, model availability and free-tier quota.',503)}
+  catch(e){const status=e?.googleStatus;const reason=Number.isInteger(status)&&status>=400&&status<=599?'Google Gemini API HTTP '+status:e?.finishReason?'Incomplete generation: '+e.finishReason:e?.name==='TimeoutError'||e?.name==='AbortError'?'Google request timed out':'Google request or response processing failed';console.warn('Gemini generation: '+reason);return result(reason,503)}
 }
