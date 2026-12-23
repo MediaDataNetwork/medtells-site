@@ -45,7 +45,12 @@ export async function geminiAction(req,env,user,origin){
     }
     body+=decoder.decode();
   }catch{return result('Invalid task body',400);}
-  if(env.GEMINI_PUBLIC_TASKS!=='approved'||!env.GEMINI_API_KEY||!env.GEMINI_MODEL)return result('API disabled',503);
+  const missing=[];
+  if(env.GEMINI_PUBLIC_TASKS!=='approved')missing.push('GEMINI_PUBLIC_TASKS must be approved');
+  if(!env.GEMINI_API_KEY)missing.push('GEMINI_API_KEY missing');
+  if(!env.GEMINI_MODEL)missing.push('GEMINI_MODEL missing');
+  else if(!/^gemini-[a-z0-9.-]+$/.test(env.GEMINI_MODEL))missing.push('GEMINI_MODEL invalid');
+  if(missing.length){console.warn('Gemini configuration: '+missing.join('; '));return result('API disabled: '+missing.join('; '),503);}
   const match=/^topic=(outline|review|audience|campaign-medtells|campaign-giganzo|campaign-greenbridge|campaign-book|campaign-mdn)$/.exec(body);
   if(!match)return result('Unknown task',400);
   if(!env.LIMIT||!(await env.LIMIT.limit({key:'executive-model'})).success)return result('Busy',429);
