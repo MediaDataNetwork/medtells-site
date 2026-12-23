@@ -20,14 +20,13 @@
     const ai=document.createElement('section');ai.id='gemini-marketing';document.querySelector('.panes').before(ai);
     const shortcut=el('a','Gemini Marketing AI ↓',document.querySelector('main'));shortcut.href='#gemini-marketing';shortcut.className='btn primary';document.querySelector('main').prepend(shortcut);
     el('h2','Gemini Marketing AI',ai);
-    el('p','Master Controller owner authorization is required to generate drafts. Generate public marketing drafts only. No patient records, private campaign data or media are transmitted. Each generation may incur Google Cloud API charges. Nothing is automatically saved or published.',ai);
+    el('p','Master Controller owner authorization is required to generate drafts. Generate public marketing drafts only. No patient records, private campaign data or media are transmitted. Clicking Generate with Gemini requests one draft and may incur Google Cloud API charges. Nothing is automatically saved or published.',ai);
     const task=el('select','',el('label','AI function',ai));
     for(const [value,label] of [['campaign-medtells','MEDTells campaign'],['campaign-giganzo','GIGANZO Senior 360 campaign'],['campaign-greenbridge','GreenBridge Mobile campaign'],['campaign-book','StevenCoryell.com campaign'],['campaign-mdn','Media Data Network campaign'],['audience','Audience targeting'],['outline','Demonstration outline'],['review','Marketing review checklist']])task.add(new Option(label,value));
     const status=el('p','Ready to request a draft. API availability is not yet verified.',ai);status.setAttribute('role','status');
     const output=el('textarea','',el('label','Generated draft for executive review',ai));output.readOnly=true;output.rows=12;
     const generate=el('button','Generate with Gemini',ai);generate.type='button';
     generate.onclick=async()=>{
-      if(!confirm('Request this public marketing draft from Gemini? Google Cloud API charges may apply.'))return;
       generate.disabled=true;output.value='';status.textContent='Requesting Gemini draft…';
       try{
         const response=await fetch('/api/gemini/public-task',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'topic='+task.value,cache:'no-store'});
