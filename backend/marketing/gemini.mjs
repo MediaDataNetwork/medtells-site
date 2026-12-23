@@ -16,8 +16,20 @@ export async function publicGeminiDraft(topic,{apiKey,model,enabled},request=(ur
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),25000);
     let r;
-    try{r=await request(url,{method:body?'POST':'GET',headers:{'x-goog-api-key':apiKey.trim(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,redirect:'error',signal:controller.signal});}
-    catch(cause){const e=new Error('Gemini transport failed');e.stage=controller.signal.aborted?'Request timeout':/illegal invocation/i.test(cause?.message||'')?'Fetch invocation failed':cause?.name==='TypeError'?'Fetch transport TypeError: '+(/invalid header|header value|byte.?string|latin.?1/i.test(cause.message||'')?'invalid header encoding':/network|connection|connect|dns|socket|tls/i.test(cause.message||'')?'network connection failure':/redirect/i.test(cause.message||'')?'unexpected redirect':/fetch failed/i.test(cause.message||'')?'fetch failed':/signal|abort/i.test(cause.message||'')?'abort signal error':/not a function/i.test(cause.message||'')?'function unavailable':/invalid|unsupported/i.test(cause.message||'')?'invalid request option':'unclassified runtime error'):'Fetch transport failure';throw e;}
+    try{
+      const options={method:body?'POST':'GET',headers:{'x-goog-api-key':apiKey.trim(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,redirect:'manual',signal:controller.signal};
+      for(let hop=0;hop<3;hop++){
+        r=await request(url,options);
+        if(![301,302,303,307,308].includes(r.status))break;
+        const location=r.headers.get('location');
+        let next;try{next=new URL(location||'',url);}catch{}
+        if(!location||!next||next.origin!=='https://generativelanguage.googleapis.com'||next.username||next.password||next.search||next.hash||!/^\/v1(?:beta)?\/models\/gemini-[a-z0-9.-]+:generateContent$/.test(next.pathname)||next.href===url||hop===2||r.status===303){
+          const e=new Error('Redirect blocked');e.stage='Google redirect HTTP '+r.status+' blocked (destination not approved or redirect loop)';throw e;
+        }
+        url=next.href;
+      }
+    }
+    catch(cause){if(cause?.stage)throw cause;const e=new Error('Gemini transport failed');e.stage=controller.signal.aborted?'Request timeout':/illegal invocation/i.test(cause?.message||'')?'Fetch invocation failed':cause?.name==='TypeError'?'Fetch transport TypeError: '+(/invalid header|header value|byte.?string|latin.?1/i.test(cause.message||'')?'invalid header encoding':/network|connection|connect|dns|socket|tls/i.test(cause.message||'')?'network connection failure':/redirect/i.test(cause.message||'')?'unexpected redirect':/fetch failed/i.test(cause.message||'')?'fetch failed':/signal|abort/i.test(cause.message||'')?'abort signal error':/not a function/i.test(cause.message||'')?'function unavailable':/invalid|unsupported/i.test(cause.message||'')?'invalid request option':'unclassified runtime error'):'Fetch transport failure';throw e;}
     finally{clearTimeout(timer);}
     if(!r.ok){const e=new Error('Google Gemini API returned HTTP '+r.status);e.googleStatus=r.status;throw e;}
     try{return await r.json();}catch{const e=new Error('Invalid response');e.stage='Google response JSON parsing failed';throw e;}
