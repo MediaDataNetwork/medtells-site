@@ -10,12 +10,17 @@ const topics=new Map([
   ['outline','Give a five-item checklist for a business demonstration using only fictional examples.'],
   ['review','List five questions to review public marketing copy for unsupported claims.']
 ]);
-export async function publicGeminiDraft(topic,{apiKey,model,enabled},request=fetch){
+export async function publicGeminiDraft(topic,{apiKey,model,enabled},request=(url,options)=>globalThis.fetch(url,options)){
   if(enabled!==true||!topics.has(topic)||!apiKey||!/^gemini-[a-z0-9.-]+$/.test(model||''))throw Error('Gemini is disabled or unavailable');
   const call=async(url,body)=>{
-    const r=await request(url,{method:body?'POST':'GET',headers:{'x-goog-api-key':apiKey,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,redirect:'error',signal:AbortSignal.timeout(15000)});
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),25000);
+    let r;
+    try{r=await request(url,{method:body?'POST':'GET',headers:{'x-goog-api-key':apiKey.trim(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,redirect:'error',signal:controller.signal});}
+    catch(cause){const e=new Error('Gemini transport failed');e.stage=controller.signal.aborted?'Request timeout':/illegal invocation/i.test(cause?.message||'')?'Fetch invocation failed':cause?.name==='TypeError'?'Fetch transport TypeError':'Fetch transport failure';throw e;}
+    finally{clearTimeout(timer);}
     if(!r.ok){const e=new Error('Google Gemini API returned HTTP '+r.status);e.googleStatus=r.status;throw e;}
-    return r.json();
+    try{return await r.json();}catch{const e=new Error('Invalid response');e.stage='Google response JSON parsing failed';throw e;}
   };
   const result=await call('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
     contents:[{role:'user',parts:[{text:topics.get(topic)}]}],generationConfig:{maxOutputTokens:2048,thinkingConfig:{thinkingBudget:0}}});
@@ -55,5 +60,5 @@ export async function geminiAction(req,env,user,origin){
   if(!match)return result('Unknown task',400);
   if(!env.LIMIT||!(await env.LIMIT.limit({key:'executive-model'})).success)return result('Busy',429);
   try{return result(await publicGeminiDraft(match[1],{apiKey:env.GEMINI_API_KEY,model:env.GEMINI_MODEL,enabled:true}),200)}
-  catch(e){const status=e?.googleStatus;const reason=Number.isInteger(status)&&status>=400&&status<=599?'Google Gemini API HTTP '+status:e?.finishReason?'Incomplete generation: '+e.finishReason:e?.name==='TimeoutError'||e?.name==='AbortError'?'Google request timed out':'Google request or response processing failed';console.warn('Gemini generation: '+reason);return result(reason,503)}
+  catch(e){const status=e?.googleStatus;const reason=Number.isInteger(status)&&status>=400&&status<=599?'Google Gemini API HTTP '+status:e?.stage?e.stage:e?.finishReason?'Incomplete generation: '+e.finishReason:e?.name==='TimeoutError'||e?.name==='AbortError'?'Google request timed out':'Google request or response processing failed';console.warn('Gemini generation: '+reason);return result(reason,503)}
 }
