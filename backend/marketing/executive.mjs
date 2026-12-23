@@ -7,7 +7,7 @@ const headers={'Cache-Control':'private, no-store','Referrer-Policy':'no-referre
 
 export async function executiveReport(req,env,user){
   if(user?.kind!=='master-owner-v1'||req.method!=='GET')return new Response(null,{status:403,headers});
-  const ai=env.GEMINI_PUBLIC_TASKS==='approved'&&env.VERTEX_ACCESS_TOKEN&&env.GEMINI_MODEL;
+  const ai=env.GEMINI_PUBLIC_TASKS==='approved'&&env.GEMINI_API_KEY&&env.GEMINI_MODEL;
   const row=await env.DB.prepare(`SELECT revision,updated_at,json_extract(body,'$.performance') metrics,
     (SELECT json_group_array(json_object('brand',json_extract(value,'$.brand'),'status',json_extract(value,'$.status')))
      FROM json_each(body,'$.campaigns')) campaigns FROM planner WHERE id=1`).first();
@@ -40,6 +40,6 @@ export async function executiveReport(req,env,user){
 <b>Automatic delivery is ${env.DELIVERY_ENABLED==='yes'?'enabled':'off'}.</b> Approval alone does not schedule a post. Accepted receipts do not prove publication.</section>
 <section class="external"><h2>Executive Knowledge Base</h2><p><a target="_blank" rel="noopener noreferrer" href="${source}">Open current document in Google Drive ↗</a></p><p>Google checks document access. This report stays inside MEDTells.</p></section>
 <section class="external"><h2>Gemini · Primary AI</h2><p>Opening Gemini does not send any reports or files. Use only nonclinical material approved for Google.</p><a target="_blank" rel="noopener noreferrer" href="https://gemini.google.com/app">Open Gemini ↗</a> · <a href="/report-review">Review report for Gemini</a>
-${ai?'<form action="/api/gemini/public-task" method="post"><p>Paid Gemini requests use fixed, generic prompts only. Select a task to send it.</p><button name="topic" value="outline">Draft a demo checklist</button> <button name="topic" value="review">Draft marketing review questions</button></form>':'<p><small>General API tasks are off. This report uses MEDTells data only.</small></p>'}</section></main></html>`,{headers});
+${ai?'<form action="/api/gemini/public-task" method="post"><p>Gemini Developer API requests use fixed, generic prompts only. Free-tier limits apply. Select a task to send it.</p><button name="topic" value="outline">Draft a demo checklist</button> <button name="topic" value="review">Draft marketing review questions</button></form>':'<p><small>General API tasks are off. This report uses MEDTells data only.</small></p>'}</section></main></html>`,{headers});
 }
 
