@@ -37,8 +37,8 @@ async function start(query=""){
 }
 const deny=async req=>assert.equal(loc(await ownerSSO(req,env)).split('#')[0],site+'/?access=separate');
 try{
- for(const i of [null,{id:owner,role:'staff',sid},{id:'other',role:'owner',sid},{id:owner,role:'owner',sid,mustChange:true}]){
-   current=i;assert.equal((await start()).url,site+'/?access=separate');
+ for(const [i,reason] of [[null,'master-session'],[{id:owner,role:'staff',sid},'master-identity'],[{id:'other',role:'owner',sid},'master-identity'],[{id:owner,role:'owner',sid,mustChange:true},'master-password'],[{id:owner,role:'owner',sid:'invalid'},'master-session-format']]){
+    current=i;assert.equal((await start()).url,site+'/?access=separate#'+reason);
  }
  current={id:owner,role:'owner',sid};
  await deny(await start());
