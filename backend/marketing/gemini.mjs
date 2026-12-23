@@ -38,7 +38,7 @@ export async function publicGeminiDraft(topic,{apiKey,model,enabled},request=(ur
     }
     try{return await r.json();}catch{const e=new Error('Invalid response');e.stage='Google response JSON parsing failed';throw e;}
   };
-  const payload={contents:[{role:'user',parts:[{text:topics.get(topic)}]}],generationConfig:{maxOutputTokens:2048,thinkingConfig:{thinkingBudget:0}}};
+  const payload={contents:[{role:'user',parts:[{text:topics.get(topic)}]}],generationConfig:{maxOutputTokens:2048}};
   let result;
   try{result=await call('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',payload);}
   catch(e){
