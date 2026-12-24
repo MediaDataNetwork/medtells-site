@@ -117,3 +117,10 @@
 @media(min-width:651px) and (max-width:1100px){
 #main > .medtells-saas-hero .mt-assistant-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);}
 }
+
+/* Large family welcome cinema, above the two-column welcome and assistant. */
+#main > .medtells-saas-hero .mt-assistant-layout{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"guide guide" "copy chat"!important;align-items:center!important;}
+#main .mt-guide-portrait{grid-area:guide!important;width:100%!important;max-width:1020px!important;justify-self:center!important;}
+#mt-family-welcome{display:block;width:100%;max-width:1020px;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:20px;background:#eaf6fa;}
+#mt-family-play{display:block;margin:12px auto;padding:12px 24px;border-radius:20px;border:1px solid #b5d7df;background:white;color:#174c56;cursor:pointer;}
+@media(max-width:650px){#main > .medtells-saas-hero .mt-assistant-layout{grid-template-columns:1fr!important;grid-template-areas:"guide" "copy" "chat"!important;}}
