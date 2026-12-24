@@ -80,6 +80,16 @@ function render(){
     b.setAttribute('aria-pressed',String(brand===i));
     if(brand===i)b.className='active';
   });
+  const sponsorTab=button('Autism 360 Donations',$('brands'),()=>{
+    if(brand!==0){
+      if(($('content').value||$('title').value)&&!confirm('Discard unsaved campaign edits?'))return;
+      if(!productForm.hidden&&!confirm('Discard unsaved product changes?'))return;
+      closeProduct();queueFilters.reset();brand=0;try{sessionStorage.setItem('marketingSelectedBrand','0');}catch{}clearEditor();render();
+    }
+    document.getElementById('autism-donation-hub')?.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  sponsorTab.style.cssText='background:#126b70;color:white;font-weight:700;border:1px solid #126b70;border-radius:6px';
+  sponsorTab.setAttribute('aria-label','Open Autism 360 family sponsorship dashboard');
   [$('brandTitle').textContent,$('goal').textContent]=businesses[brand];
   const linkCounts=shared?fetch('/api/campaign-hits',{cache:'no-store',redirect:'error'})
     .then(r=>r.ok?r.json():null).then(rows=>Array.isArray(rows)?new Map(rows.map(r=>[r.campaign,r.hits])):null).catch(()=>null):null;
