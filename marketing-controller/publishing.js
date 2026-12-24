@@ -135,7 +135,7 @@
     for(const ch of Array.from($('channel').options,o=>o.value)){
       const label=el('label',ch,form),input=el('input','',label);input.type='checkbox';input.checked=ch==='Facebook';picks.push([ch,input]);
     }
-    const media=el('a','Open Google Drive Media Library',form);media.href=mediaDrive;media.target='_blank';media.rel='noopener noreferrer';
+    const media=el('a','Open Google Drive Media Library',form);media.href=mediaDrive;media.target='_blank';media.rel='noopener noreferrer';styleAction(media);media.style.marginRight='10px';media.style.marginBottom='8px';
     el('button','Create scheduled campaign drafts',form).type='submit';
     form.onsubmit=async e=>{
       e.preventDefault();
