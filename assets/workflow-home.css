@@ -53,3 +53,11 @@
 
 /* Balance the breathing room above and below the two medallion rows. */
 #main .hero.hero-no-photo .hero-inner{padding-block:clamp(2.5rem,5vw,4rem)!important;}
+
+/* Dimensional medallions: raised rim, embossed face, and rotating rim on hover. */
+#main .hero.hero-no-photo .hero-circles .action{position:relative;isolation:isolate;overflow:visible;border:4px solid #79bfc0!important;box-shadow:0 0 0 2px #e2ffff,0 7px 0 #075b6070,0 12px 20px #075b6030,inset 0 0 0 3px #ffffff70,inset 0 5px 12px #ffffff45!important;transition:transform .35s ease,box-shadow .35s ease;}
+#main .hero.hero-no-photo .hero-circles .action::before{content:"";position:absolute;inset:5px;border-radius:50%;border:2px solid transparent;border-top-color:#ffffffcc;border-bottom-color:#087f8070;pointer-events:none;z-index:-1;}
+#main .hero.hero-no-photo .hero-circles .action:hover,#main .hero.hero-no-photo .hero-circles .action:focus-visible{transform:perspective(700px) rotateY(12deg) translateY(-5px) scale(1.035);}
+#main .hero.hero-no-photo .hero-circles .action:hover::before,#main .hero.hero-no-photo .hero-circles .action:focus-visible::before{animation:mt-medallion-spin 1.5s linear infinite;}
+@keyframes mt-medallion-spin{to{transform:rotate(360deg);}}
+@media(prefers-reduced-motion:reduce){#main .hero.hero-no-photo .hero-circles .action,#main .hero.hero-no-photo .hero-circles .action::before{animation:none!important;transition:none!important;transform:none!important;}}
