@@ -80,3 +80,9 @@
 
 /* Tighten desktop transition from assistant to medallions, including centered grid children. */
 @media(min-width:1101px){#main > .medtells-saas-hero .mt-assistant-layout{align-items:end!important;min-height:0!important;height:auto!important;}#main > .medtells-saas-hero .mt-shell{padding-bottom:0!important;margin-bottom:0!important;}#main > .medtells-saas-hero .mt-hero-copy .mt-actions{margin-bottom:0!important;}#main > .medtells-saas-hero{padding-bottom:0!important;}#main > section.hero.hero-no-photo > .hero-inner{padding-top:24px!important;padding-bottom:16px!important;}}
+
+/* Integrate medallions into the same background section as the assistant. */
+#main .medtells-saas-hero .hero.hero-no-photo{display:block!important;height:auto!important;min-height:0!important;margin:0!important;padding:0!important;}
+#main .medtells-saas-hero .hero.hero-no-photo .hero-inner{width:100%;padding-block:24px!important;margin:0 auto!important;}
+#main .medtells-saas-hero .mt-assistant-layout{margin-bottom:0!important;padding-bottom:0!important;}
+#main > .medtells-saas-hero{padding-bottom:0!important;}
