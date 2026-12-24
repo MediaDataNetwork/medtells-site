@@ -461,8 +461,22 @@ function renderProducts(){
   const items=(db.products||[]).filter(p=>p.brand===brand);
   heading.textContent=businesses[brand][0]+' products & services ('+items.length+')';
   list.replaceChildren();
-  if(brand===0&&!items.some(isDonation)){
-    button('Set up Autism 360 Donations',list,()=>openProduct({name:'Autism 360 Donations',audience:'Community supporters and prospective sponsors',benefit:'Help expand access to autism education, VR learning experiences, Autism 360 TV educational programming and caregiver resources through the proposed family sponsorship initiative.',action:'Learn about family sponsorship',url:'https://medtells.com/'}));
+  if(brand===0){
+    const donation=items.find(isDonation);
+    const launch=button('Build Autism 360 Donation Campaign',list,async()=>{
+      if(!productForm.hidden||$('title').value||$('content').value)return alert('Save or clear the open editor first.');
+      const p=donation||{id:crypto.randomUUID(),brand:0,state:'Active',name:'Autism 360 Donations',audience:'Community supporters and prospective sponsors',price:'',benefit:'Help expand access to autism education, VR learning experiences, Autism 360 TV educational programming and caregiver resources.',action:'Learn about family sponsorship',url:'https://medtells.com/'};
+      if(p.state&&p.state!=='Active')return alert('Activate the donation product first.');
+      const start=nextMonday();
+      const drafts=draftSeries({...p,price:'',action:'Learn about family sponsorship',url:'https://medtells.com/'},start,['Facebook','Instagram','Facebook']);
+      if(drafts.some(c=>db.campaigns.some(x=>x.brand===0&&x.productId===p.id&&x.date===c.date&&x.channel===c.channel)))return alert('Donation drafts already exist for this calendar. Review the existing campaigns.');
+      if(!confirm('Create 12 private Autism 360 donation awareness drafts starting '+start+'? Includes VR and Autism 360 TV. No posts or payments will be sent.'))return;
+      const next={...db,products:donation?db.products:[...(db.products||[]),p],campaigns:[...db.campaigns,...drafts]};
+      queueFilters.reset();
+      await save(next,'Autism 360 donation campaign saved: 12 private drafts.');
+      if(db===next)$('queue').scrollIntoView({block:'start'});
+    });
+    el('p','Create four weeks of private family sponsorship awareness drafts, including VR education and Autism 360 TV. Review fundraising terms and media before approval.',list);
   }
   if(brand===0&&!items.some(isAutism)){
     button('Set up Autism 360 clinic outreach',list,()=>openProduct({
