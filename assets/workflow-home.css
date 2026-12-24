@@ -50,3 +50,6 @@
 
 #main .hero.hero-no-photo .hero-circles{grid-template-columns:repeat(4,minmax(0,1fr));max-width:56rem;gap:clamp(1rem,2.5vw,2rem)!important;}
 @media(max-width:540px){#main .hero.hero-no-photo .hero-circles{grid-template-columns:repeat(2,minmax(0,1fr));max-width:22rem;}}
+
+/* Balance the breathing room above and below the two medallion rows. */
+#main .hero.hero-no-photo .hero-inner{padding-block:clamp(2.5rem,5vw,4rem)!important;}
