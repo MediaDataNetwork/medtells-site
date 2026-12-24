@@ -583,7 +583,7 @@ function renderAudience(){
   };
   for(const a of own){
     const row=el('article','',panel);el('strong',a.name+' • '+a.platform,row);el('p',a.status+' • '+a.consent+' • '+a.industry,row);
-    if(/^https:\/\//i.test(a.profile)){const link=el('a','Open public profile',row);link.href=a.profile;link.target='_blank';link.rel='noopener noreferrer';Object.assign(link.style,{display:'inline-flex',alignItems:'center',justifyContent:'center',background:'#126b70',color:'#fff',padding:'12px 14px',borderRadius:'8px',textDecoration:'none',minHeight:'44px',boxSizing:'border-box',marginRight:'6px'});}
+    if(/^https:\/\//i.test(a.profile)){button('Open public profile',row,()=>window.open(a.profile,'_blank','noopener,noreferrer'));}
     button('Edit relationship',row,()=>{editingId=a.id;name.value=a.name;platform.value=a.platform;profile.value=a.profile;industry.value=a.industry;product.value=a.productId;status.value=a.status;consent.value=a.consent;evidence.value=a.evidence;last.value=a.last;notes.value=a.notes;form.scrollIntoView();});
     button('Archive',row,async()=>{if(confirm('Archive this account?'))await save({...db,audience:records.map(x=>x.id===a.id?{...x,status:'Archived'}:x)},'Audience account archived.');});
   }
