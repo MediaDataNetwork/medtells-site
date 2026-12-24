@@ -22,6 +22,31 @@
     }
     for(const node of [executive,tv])if(node){const next=node.nextSibling;if(next?.nodeType===3&&next.textContent.trim()==='·')next.remove();styleAction(node);navigation.append(node);}
     main.prepend(navigation);
+    const workspace=el('nav','',main);workspace.setAttribute('aria-label','Workspace sections');
+    Object.assign(workspace.style,{display:'flex',flexWrap:'wrap',gap:'8px',margin:'12px 0'});
+    document.getElementById('brands').after(workspace);
+    const overview=document.getElementById('brandTitle').closest('section');
+    const panes=main.querySelector('.panes');
+    const catalogPanel=typeof catalog!=='undefined'?catalog:null;
+    const groups=[['Overview',[overview]],['Products & Services',[catalogPanel]],['Audience Growth',[document.getElementById('audience-growth')]],['Create & Review Campaigns',[panes]],['Media Library',[library]],['Schedule & Publish',[scheduler,section]],['Gemini AI',[document.getElementById('gemini-marketing')]],['Performance & Backups',[document.getElementById('performance')?.closest('section'),document.getElementById('export')?.closest('section')]]];
+    const managed=groups.flatMap(g=>g[1]).filter(Boolean);
+    const original=new Map(managed.map(n=>[n,n.style.display]));
+    const controls=[];
+    const show=(index,scroll=false)=>{
+      managed.forEach(n=>{n.style.display=groups[index][1].includes(n)?original.get(n):'none';});
+      controls.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===index));b.style.opacity=i===index?'1':'.78';});
+      if(scroll)workspace.scrollIntoView({block:'start'});
+    };
+    groups.forEach(([label],i)=>{const b=el('button',label,workspace);b.type='button';styleAction(b);controls.push(b);b.onclick=()=>show(i,true);});
+    const revealTarget=target=>{if(!target)return;const i=groups.findIndex(g=>g[1].some(n=>n&&(n===target||n.contains(target))));if(i>=0)show(i);};
+    main.addEventListener('click',e=>{
+      const a=e.target.closest('a[href^="#"]');if(a){const id=a.getAttribute('href').slice(1);revealTarget(document.getElementById(id));}
+      const b=e.target.closest('button');if(b?.textContent==='Autism 360 Donations')show(1);
+      if(b?.textContent==='Review Campaign Queue')show(3);
+    },true);
+    window.addEventListener('hashchange',()=>revealTarget(document.getElementById(location.hash.slice(1))));
+    show(0);if(location.hash)revealTarget(document.getElementById(location.hash.slice(1)));
+
   };
   queueMicrotask(arrangeActions);
   const section=document.createElement('section');
