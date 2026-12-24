@@ -397,7 +397,9 @@ const autismPlan=[
  ['Who should join the walkthrough?', 'Invite the person who takes the first call and the person who schedules the visit. Ask each to bring one question about the handoff.'],
  ['Plan a clinic walkthrough', 'Would your team start with referral intake, visit preparation or follow-up? Tell MEDTells which step to focus on when you request an Autism 360 demo.']
 ];
-const isAutism=p=>p.brand===0&&/autism\s*360\b/i.test(p.name);
+const isDonation=p=>p.brand===0&&/autism\s*360\b/i.test(p.name)&&/donation|sponsor/i.test(p.name);
+const isAutism=p=>p.brand===0&&/autism\s*360\b/i.test(p.name)&&!isDonation(p);
+const donationPlan=[["Help families access education","Support the goal of making autism education and caregiver resources more accessible."],["Learning together","Explore educational resources for families, educators and support staff."],["Become a family sponsor","Learn about the proposed family sponsorship initiative."],["Support everyday learning","Help expand access to practical educational tools for autism families."],["Caregiver education matters","Discover resources designed to support parents and caregivers."],["Community support","Share the family sponsorship initiative with your community."],["Inclusive education","Help promote accessible learning opportunities."],["Training for support teams","Explore educational training for families and support professionals."],["Make a difference","Learn how the proposed sponsorship program aims to help families."],["Build awareness","Share Autism 360 educational resources with your network."],["Support family learning","Explore ways to help families access educational tools."],["Join the initiative","Learn more about the family sponsorship initiative and its goals."]];
 function draftSeries(p,start,channels,clinic=false){
   const d=new Date(start+'T12:00Z');
   if(!Number.isFinite(+d)||d.getUTCDay()!==1||d.toISOString().slice(0,10)!==start||start<nextMonday())throw Error('Choose a future Monday.');
@@ -405,7 +407,7 @@ function draftSeries(p,start,channels,clinic=false){
     const day=i%3,week=Math.floor(i/3),channel=channels[day];
     const date=new Date(+d+(week*7+day*2)*86400000).toISOString().slice(0,10);
     const custom=clinic&&isAutism(p);
-    const [hook,body]=custom?autismPlan[i]:[themes[week][day+1],p.benefit];
+    const [hook,body]=isDonation(p)?donationPlan[i]:custom?autismPlan[i]:[themes[week][day+1],p.benefit];
     const opening=channel==='Email'?'Subject: '+p.name+' • '+hook:
       channel==='TikTok'||channel==='YouTube'?'Video script • '+hook:
       channel==='LinkedIn'&&p.audience?p.audience+' — '+hook:hook;
@@ -420,6 +422,7 @@ function planProduct(p,row){
   el('p','Choose a future Monday and one channel per day. Times are Pacific suggestions. Review holidays, media and copy before approval. No deliveries will be scheduled.',panel);
   const form=el('form','',panel);
   let clinic;
+  if(isDonation(p))el('p','Private review: verify fundraising authorization, payment destination, sponsorship fee and allocation before approval. Do not claim tax deductibility or request patient details.',panel);
   if(isAutism(p)){
     clinic=el('input','',el('label','Use Autism 360 clinic outreach copy',form));
     clinic.type='checkbox';clinic.checked=true;
@@ -431,7 +434,7 @@ function planProduct(p,row){
   const picks=['Monday • 10 am','Wednesday • noon','Friday • 10 am'].map((label,i)=>{
     const select=el('select','',el('label',label,grid));
     for(const name of ['LinkedIn','Facebook','Instagram','TikTok','Email','YouTube'])el('option',name,select);
-    select.value=[p.brand===0||p.brand===4?'LinkedIn':'Facebook','Instagram','Email'][i];
+    select.value=(isDonation(p)?['Facebook','Instagram','Facebook']:[p.brand===0||p.brand===4?'LinkedIn':'Facebook','Instagram','Email'])[i];
     return select;
   });
   el('button','Preview calendar',form).type='submit';
@@ -458,6 +461,9 @@ function renderProducts(){
   const items=(db.products||[]).filter(p=>p.brand===brand);
   heading.textContent=businesses[brand][0]+' products & services ('+items.length+')';
   list.replaceChildren();
+  if(brand===0&&!items.some(isDonation)){
+    button('Set up Autism 360 Donations',list,()=>openProduct({name:'Autism 360 Donations',audience:'Community supporters and prospective sponsors',benefit:'Help expand access to autism education and caregiver resources through the proposed family sponsorship initiative.',action:'Learn about family sponsorship',url:'https://medtells.com/'}));
+  }
   if(brand===0&&!items.some(isAutism)){
     button('Set up Autism 360 clinic outreach',list,()=>openProduct({
       name:'MEDTells Autism 360',audience:'Autism clinic leaders',
