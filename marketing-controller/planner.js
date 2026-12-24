@@ -28,24 +28,29 @@ function validate(d){
 }
 async function save(next,message,reset=false){
   document.querySelector('main').inert=true;
+  let stage='Input validation';
   try{
     validate(next);
     const data=JSON.stringify(next);
     if(new Blob([data]).size>1000000)throw Error();
     if(shared){
+      stage='Database write';
       const res=await fetch('/api/planner',{method:'PUT',headers:{'Content-Type':'application/json','If-Match':String(revision)},body:data,redirect:'error'});
-      if(!res.ok)throw Error();
+      if(!res.ok)throw Error('HTTP '+res.status);
       revision=(await res.json()).revision;
+      stage='Database read-back';
       const verify=await fetch('/api/planner',{cache:'no-store',redirect:'error'});
-      if(!verify.ok)throw Error('Read-back failed');
+      if(!verify.ok)throw Error('HTTP '+verify.status);
       const stored=await verify.json();
       if(stored.revision!==revision||JSON.stringify(stored.data.audience||[])!==JSON.stringify(next.audience||[]))throw Error('Read-back mismatch');
     }else localStorage.setItem(key,data);
     db=next;
     if(reset)clearEditor();
+    stage='Screen refresh (data already saved)';
     render();notify(message);if(shared)window.refreshDelivery?.();
-  }catch{
-    alert('Save failed. Check your inputs and storage. If another session made changes, copy your draft before reloading.');
+  }catch(err){
+    const detail=/^HTTP (400|401|403|409|413|428|429|500|503)$/.test(err.message)?err.message:err.message==='Read-back mismatch'?'Read-back mismatch':'';
+    alert('Save issue: '+stage+(detail?' — '+detail:'')+'. Preserve your draft. '+(detail==='HTTP 409'?'Another save changed the database; reload before retrying.':detail==='HTTP 401'||detail==='HTTP 403'?'Return to Master Controller and sign in again.':'Do not repeatedly submit until the cause is identified.'));
   }finally{document.querySelector('main').inert=false}
 }
 function el(tag,text,parent){
