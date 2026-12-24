@@ -30,6 +30,7 @@ jobs:
       - name: Check browser script syntax
         run: |
           node --check assets/family-hero.js
+          node --check assets/home-logo-replay.js
           node --check app/app.js
           node --check app/sw.js
           for script in autism-hub/assets/*.js autism-hub/sw.js mobile-apps/assets/*.js mobile-apps/sw.js practice360/app.js practice360/sw.js; do node --check "$script" || exit 1; done
@@ -46,7 +47,9 @@ jobs:
           assert.ok(app.includes('Remote sign-in is not connected'));
           assert.ok(app.includes('medtells_autism_hub_v1_'));
           assert.ok(app.includes('AutismParents.lock()'));
-          assert.ok(read('index.html').includes('family-hero-loop.mp4'));
+          assert.ok(read('index.html').includes('medtells-logo-web.mp4'));
+          assert.ok(read('index.html').includes('/assets/home-logo-replay.js'));
+          assert.ok(read('assets/home-logo-replay.js').includes('5000'));
           assert.ok(read('wireless/index.html').includes('https://greenbridgemobile.com/'));
           JS
   browser-preview:
