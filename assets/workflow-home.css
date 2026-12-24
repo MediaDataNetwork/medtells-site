@@ -27,3 +27,5 @@
 #main .home-workspace-grid > .home-workspace:nth-of-type(n) > summary.wf-module {background:linear-gradient(135deg,#087f80,#006c70)!important;color:#fff!important;border:1px solid #a4d9d8!important;border-radius:24px;box-shadow:0 3px 10px #075e631a;}
 #main .home-workspace-grid > .home-workspace:nth-of-type(even) > summary.wf-module {background:linear-gradient(135deg,#f4ffff,#d9f3f3)!important;color:#075b60!important;border-color:#a4d9d8!important;}
 #main .home-workspace-grid > .home-workspace > summary.wf-module:hover {filter:brightness(1.04);box-shadow:0 5px 14px #075e6326;}
+
+.mt-contact-on-demand:not(:has(#contact:target)){display:none;}
