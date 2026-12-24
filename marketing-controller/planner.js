@@ -479,7 +479,7 @@ function renderProducts(){
     el('p','In partnership with Ladies Turn Global • Autism education, immersive VR, Autism 360 TV and caregiver training.',hub);
     const campaigns=db.campaigns.filter(c=>items.some(p=>isDonation(p)&&p.id===c.productId));
     const metrics=el('div','',hub);metrics.className='grid';
-    for(const [label,value] of [['Campaign drafts',campaigns.filter(c=>c.status==='Draft').length],['Approved campaigns',campaigns.filter(c=>c.status==='Approved').length],['Total campaign records',campaigns.length],['Confirmed donations','Awaiting partner reports'],['Recurring donors','Awaiting partner reports'],['Families sponsored','Awaiting partner reports']]){
+    for(const [label,value] of [['Campaign drafts',campaigns.filter(c=>c.status==='Draft').length],['Approved campaigns',campaigns.filter(c=>c.status==='Approved').length],['Total campaign records',campaigns.length],['Confirmed donations','Reported by partner'],['Recurring donors','Reported by partner'],['Families sponsored','Reported by partner']]){
       const tile=el('div','',metrics);tile.style.cssText='background:white;border:1px solid #d4e5e4;border-radius:9px;padding:12px';
       el('small',label,tile);el('h3',String(value),tile);
     }
@@ -502,7 +502,13 @@ function renderProducts(){
     });
     el('p','Create four weeks of private family sponsorship awareness drafts, including VR education and Autism 360 TV. Donations go through Ladies Turn Global. Confirm Autism 360 fund designation and review media before approval.',list);
     button('Open Ladies Turn Global Donation Page',hub,()=>window.open(donationUrl,'_blank','noopener,noreferrer'));
-    button('Visit Ladies Turn Global',hub,()=>window.open('https://www.ladiesturnglobal.org/','_blank','noopener,noreferrer'));
+    const partner=el('section','',hub);partner.style.cssText='margin-top:16px;padding:14px;border:1px solid #b9d6d5;border-radius:10px;background:white';
+    el('h3','Ladies Turn Global — Partner Reporting Center',partner);
+    el('p','All donation collection, financial reporting and verification are handled by Ladies Turn Global. These links open the partner website; request official reports directly from the partner. No dedicated reporting portal has been confirmed.',partner);
+    for(const label of ['Partner Financial Reporting','Donation Verification','Monthly Financial Reports','Visit Ladies Turn Global']){
+      const b=button(label,partner,()=>window.open('https://www.ladiesturnglobal.org/','_blank','noopener,noreferrer'));
+      b.style.cssText='background:#126b70;color:white;border:1px solid #126b70;border-radius:8px;padding:10px 14px;margin:4px;font-weight:600';
+    }
   }
   if(brand===0&&!items.some(isAutism)){
     button('Set up Autism 360 clinic outreach',list,()=>openProduct({
