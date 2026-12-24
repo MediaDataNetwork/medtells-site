@@ -65,3 +65,9 @@
 /* Compact, symmetrical spacing around the medallion grid. */
 #main .hero.hero-no-photo .hero-inner{padding-block:1.5rem!important;}
 #main .hero.hero-no-photo .hero-circles{margin-block:0!important;row-gap:1.5rem!important;}
+
+/* Remove legacy hero sizing and compact the actual grid tracks. */
+#main > section.hero.hero-no-photo{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;margin-block:0!important;padding:0!important;}
+#main > section.hero.hero-no-photo > .hero-inner{display:block!important;height:auto!important;min-height:0!important;margin-block:0!important;padding-block:12px!important;}
+#main > section.hero.hero-no-photo .hero-circles{height:auto!important;min-height:0!important;grid-auto-rows:max-content!important;align-content:start!important;margin-block:0!important;padding-block:0!important;row-gap:16px!important;}
+#main > section.hero.hero-no-photo + .home-workspace-grid{margin-top:0!important;padding-top:12px!important;}
