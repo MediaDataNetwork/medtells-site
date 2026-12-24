@@ -88,7 +88,7 @@
 #main > .medtells-saas-hero{padding-bottom:0!important;}
 
 /* Homepage breathing room — scoped to the public landing page. */
-#main > .medtells-saas-hero{background:linear-gradient(155deg,#fff 0%,#f0fafb 70%,#e9f5f8 100%)!important;padding:clamp(36px,5vw,76px) clamp(20px,5vw,80px) 48px!important;}
+#main > .medtells-saas-hero{background:transparent!important;padding:clamp(36px,5vw,76px) clamp(20px,5vw,80px) 48px!important;}
 #main > .medtells-saas-hero .mt-shell{max-width:1240px!important;}
 #main > .medtells-saas-hero .mt-assistant-layout{grid-template-columns:minmax(0,.65fr) minmax(0,1.5fr) minmax(0,1.35fr);gap:clamp(24px,4vw,56px)!important;align-items:center!important;padding:0!important;margin:0 0 40px!important;}
 #main .mt-guide-portrait .mt-assistant-portrait{max-width:220px;}
