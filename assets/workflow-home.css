@@ -125,7 +125,7 @@
 #mt-family-play{display:block;margin:12px auto;padding:12px 24px;border-radius:20px;border:1px solid #b5d7df;background:white;color:#174c56;cursor:pointer;}
 @media(max-width:650px){#main > .medtells-saas-hero .mt-assistant-layout{grid-template-columns:1fr!important;grid-template-areas:"guide" "copy" "chat"!important;}}
 
-/* Match the welcome video to the medallion grid width. */
-#main > .medtells-saas-hero .mt-assistant-layout > .mt-guide-portrait{width:100%!important;max-width:960px!important;margin-inline:auto!important;justify-self:center!important;align-self:center!important;}
-#main #mt-family-welcome{display:block;width:100%!important;max-width:960px!important;height:auto!important;aspect-ratio:16/9;object-fit:contain;border-radius:20px;}
+/* Welcome video 25% wider than desktop medallion grid. */
+#main > .medtells-saas-hero .mt-assistant-layout > .mt-guide-portrait{width:100%!important;max-width:1200px!important;margin-inline:auto!important;justify-self:center!important;align-self:center!important;}
+#main #mt-family-welcome{display:block;width:100%!important;max-width:1200px!important;height:auto!important;aspect-ratio:16/9;object-fit:contain;border-radius:20px;}
 @media(max-width:650px){#main > .medtells-saas-hero .mt-assistant-layout > .mt-guide-portrait{max-width:380px!important;}}
