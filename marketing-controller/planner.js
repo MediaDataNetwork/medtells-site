@@ -478,6 +478,8 @@ function renderProducts(){
       if(db===next)$('queue').scrollIntoView({block:'start'});
     });
     el('p','Create four weeks of private family sponsorship awareness drafts, including VR education and Autism 360 TV. Donations go through Ladies Turn Global. Confirm Autism 360 fund designation and review media before approval.',list);
+    button('Open Ladies Turn Global Donation Page',list,()=>window.open(donationUrl,'_blank','noopener,noreferrer'));
+    button('Visit Ladies Turn Global',list,()=>window.open('https://www.ladiesturnglobal.org/','_blank','noopener,noreferrer'));
   }
   if(brand===0&&!items.some(isAutism)){
     button('Set up Autism 360 clinic outreach',list,()=>openProduct({
