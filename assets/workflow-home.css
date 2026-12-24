@@ -11,3 +11,14 @@
 #main > .home-workspace > summary.wf-module:hover {filter:brightness(1.06);box-shadow:0 5px 14px #12303e30;}
 #main > .home-workspace > summary.wf-module:focus-visible {outline:3px solid #167b67;outline-offset:3px;}
 #main > .home-workspace[open] > summary.wf-module .wf-arrow {transform:rotate(45deg);}
+
+/* Three-column homepage navigation, full-width expanded content. */
+#main > .home-workspace-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start;padding-block:18px;}
+#main .home-workspace-grid > .home-workspace {width:100%;max-width:none;margin:0;padding:0;min-width:0;}
+#main .home-workspace-grid > .home-workspace > summary.wf-module {background:linear-gradient(135deg,#075b48,#126b59)!important;color:#fff!important;border:2px solid #d7b45d!important;border-radius:12px;min-height:76px;cursor:pointer;box-shadow:0 3px 8px #12303e18;}
+#main .home-workspace-grid > .home-workspace:nth-of-type(even) > summary.wf-module {background:linear-gradient(135deg,#f5d98b,#d6ad50)!important;color:#17382e!important;border-color:#126b59!important;}
+#main .home-workspace-grid > .home-workspace > summary.wf-module strong,#main .home-workspace-grid > .home-workspace > summary.wf-module .wf-arrow {color:inherit!important;}
+#main .home-workspace-grid > .home-workspace[open] {grid-column:1/-1;}
+#main .home-workspace-grid > .home-workspace[open] > summary .wf-arrow {transform:rotate(45deg);}
+@media(max-width:850px){#main > .home-workspace-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:540px){#main > .home-workspace-grid{grid-template-columns:1fr;}}
