@@ -61,3 +61,7 @@
 #main .hero.hero-no-photo .hero-circles .action:hover::before,#main .hero.hero-no-photo .hero-circles .action:focus-visible::before{animation:mt-medallion-spin 1.5s linear infinite;}
 @keyframes mt-medallion-spin{to{transform:rotate(360deg);}}
 @media(prefers-reduced-motion:reduce){#main .hero.hero-no-photo .hero-circles .action,#main .hero.hero-no-photo .hero-circles .action::before{animation:none!important;transition:none!important;transform:none!important;}}
+
+/* Compact, symmetrical spacing around the medallion grid. */
+#main .hero.hero-no-photo .hero-inner{padding-block:1.5rem!important;}
+#main .hero.hero-no-photo .hero-circles{margin-block:0!important;row-gap:1.5rem!important;}
