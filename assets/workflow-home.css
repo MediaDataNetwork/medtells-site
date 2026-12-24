@@ -29,3 +29,5 @@
 #main .home-workspace-grid > .home-workspace > summary.wf-module:hover {filter:brightness(1.04);box-shadow:0 5px 14px #075e6326;}
 
 .mt-contact-on-demand:not(:has(#contact:target)){display:none;}
+
+#main .home-workspace-grid > .home-workspace > summary.wf-module{height:92px;box-sizing:border-box;align-items:center;}
