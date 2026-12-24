@@ -464,7 +464,20 @@ function renderProducts(){
   list.replaceChildren();
   if(brand===0){
     const donation=items.find(isDonation);
-    const launch=button('Build Autism 360 Donation Campaign',list,async()=>{
+    const hub=el('section','',list);hub.id='autism-donation-hub';hub.style.cssText='border:1px solid #b9d6d5;border-radius:14px;padding:18px;margin:12px 0;background:#f4fbfa;color:#173b40';
+    el('h3','Autism 360 • Family Sponsorship',hub);
+    el('p','In partnership with Ladies Turn Global • Autism education, immersive VR, Autism 360 TV and caregiver training.',hub);
+    const campaigns=db.campaigns.filter(c=>items.some(p=>isDonation(p)&&p.id===c.productId));
+    const metrics=el('div','',hub);metrics.className='grid';
+    for(const [label,value] of [['Campaign drafts',campaigns.filter(c=>c.status==='Draft').length],['Approved campaigns',campaigns.filter(c=>c.status==='Approved').length],['Total campaign records',campaigns.length],['Confirmed donations','Awaiting partner reports'],['Recurring donors','Awaiting partner reports'],['Families sponsored','Awaiting partner reports']]){
+      const tile=el('div','',metrics);tile.style.cssText='background:white;border:1px solid #d4e5e4;border-radius:9px;padding:12px';
+      el('small',label,tile);el('h3',String(value),tile);
+    }
+    el('p','Proposed sponsorship: $100 monthly. Proposed allocation: 90% family support / 10% administration. Confirm the funding agreement before public use. Donation totals are not inferred from campaign activity.',hub);
+    button('Open Autism 360 Media Library',hub,()=>window.open('https://drive.google.com/drive/folders/1GIJJDjaeTqe6VSYQCh2u_EOQ_3XElfiD','_blank','noopener,noreferrer'));
+    button('Review Campaign Queue',hub,()=>{$('queue').scrollIntoView({block:'start'});});
+
+    const launch=button('Build Autism 360 Donation Campaign',hub,async()=>{
       if(!productForm.hidden||$('title').value||$('content').value)return alert('Save or clear the open editor first.');
       const p=donation?{...donation,action:'Donate through Ladies Turn Global',url:donationUrl}:{id:crypto.randomUUID(),brand:0,state:'Active',name:'Autism 360 Donations',audience:'Community supporters and prospective sponsors',price:'',benefit:'Help expand access to autism education, VR learning experiences, Autism 360 TV educational programming and caregiver resources.',action:'Donate through Ladies Turn Global',url:donationUrl};
       if(p.state&&p.state!=='Active')return alert('Activate the donation product first.');
@@ -478,8 +491,8 @@ function renderProducts(){
       if(db===next)$('queue').scrollIntoView({block:'start'});
     });
     el('p','Create four weeks of private family sponsorship awareness drafts, including VR education and Autism 360 TV. Donations go through Ladies Turn Global. Confirm Autism 360 fund designation and review media before approval.',list);
-    button('Open Ladies Turn Global Donation Page',list,()=>window.open(donationUrl,'_blank','noopener,noreferrer'));
-    button('Visit Ladies Turn Global',list,()=>window.open('https://www.ladiesturnglobal.org/','_blank','noopener,noreferrer'));
+    button('Open Ladies Turn Global Donation Page',hub,()=>window.open(donationUrl,'_blank','noopener,noreferrer'));
+    button('Visit Ladies Turn Global',hub,()=>window.open('https://www.ladiesturnglobal.org/','_blank','noopener,noreferrer'));
   }
   if(brand===0&&!items.some(isAutism)){
     button('Set up Autism 360 clinic outreach',list,()=>openProduct({
