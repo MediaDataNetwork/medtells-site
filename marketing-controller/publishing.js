@@ -35,7 +35,7 @@
     library.replaceChildren();
     el('h2','Marketing Orchestrator • Media Library',library);
     const drive=el('a','Download / Select Media',library);
-    drive.className='btn primary';drive.href=mediaDrive;drive.target='_blank';drive.rel='noopener noreferrer';
+    drive.className='btn primary';styleAction(drive);drive.href=mediaDrive;drive.target='_blank';drive.rel='noopener noreferrer';
     el('p','All businesses, vendors, products and services use this one Google Drive library. Open it to upload, preview or download original media. No additional MEDTells size limit applies. Campaign attachment is not automatic.',library);
   };
 
