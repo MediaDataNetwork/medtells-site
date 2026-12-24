@@ -1,6 +1,7 @@
 // No access to D1, Drive, request text or report data. The owner route is disabled unless explicitly activated.
 // Public fixed prompts only; Developer API key stays server-side.
 const topics=new Map([
+  ['campaign-autism-donations','Draft three public awareness posts for the proposed Autism 360 family sponsorship initiative. Focus on education and caregiver resources. Use learn-more calls to action only. Do not assert nonprofit status, tax deductibility, verified payment links, funding allocations, prices, clinical outcomes or personal stories. Require executive review before publication.'],
   ['campaign-medtells','Draft a public-facing MEDTells healthcare technology campaign outline for Monday, Wednesday and Friday. Focus on autism education and clinic engagement. Do not invent clinical outcomes, prices, endorsements or capabilities. Include suggested channels, copy and calls to action for executive review.'],
   ['campaign-giganzo','Draft a three-post public marketing campaign outline for GIGANZO Senior 360. Focus on senior engagement and accessibility. Do not invent features, prices or health outcomes.'],
   ['campaign-greenbridge','Draft a three-post public marketing campaign outline for GreenBridge Mobile wireless services. Do not invent prices, coverage or plan terms.'],
@@ -83,7 +84,7 @@ export async function geminiAction(req,env,user,origin){
   if(!env.GEMINI_MODEL)missing.push('GEMINI_MODEL missing');
   else if(!/^gemini-[a-z0-9.-]+$/.test(env.GEMINI_MODEL))missing.push('GEMINI_MODEL invalid');
   if(missing.length){console.warn('Gemini configuration: '+missing.join('; '));return result('API disabled: '+missing.join('; '),503);}
-  const match=/^topic=(outline|review|audience|campaign-medtells|campaign-giganzo|campaign-greenbridge|campaign-book|campaign-mdn)$/.exec(body);
+  const match=/^topic=(outline|review|audience|campaign-autism-donations|campaign-medtells|campaign-giganzo|campaign-greenbridge|campaign-book|campaign-mdn)$/.exec(body);
   if(!match)return result('Unknown task',400);
   if(!env.LIMIT||!(await env.LIMIT.limit({key:'executive-model'})).success)return result('Busy',429);
   try{return result(await publicGeminiDraft(match[1],{apiKey:env.GEMINI_API_KEY,model:env.GEMINI_MODEL,enabled:true}),200)}
