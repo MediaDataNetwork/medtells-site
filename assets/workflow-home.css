@@ -31,3 +31,10 @@
 .mt-contact-on-demand:not(:has(#contact:target)){display:none;}
 
 #main .home-workspace-grid > .home-workspace > summary.wf-module{height:92px;box-sizing:border-box;align-items:center;}
+
+/* Circles sit directly on the existing homepage background. */
+#main .hero.hero-no-photo{background:transparent!important;color:#075b60!important;min-height:0!important;padding:0!important;overflow:visible;}
+#main .hero.hero-no-photo::after{display:none!important;}
+#main .hero.hero-no-photo .hero-inner{padding-block:1.5rem!important;}
+#main .hero.hero-no-photo .hero-copy{display:none;}
+#main .hero.hero-no-photo .hero-circles{margin-top:0!important;}
