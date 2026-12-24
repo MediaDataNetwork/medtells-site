@@ -39,7 +39,7 @@
     el('p','All businesses, vendors, products and services use this one Google Drive library. Open it to upload, preview or download original media. No additional MEDTells size limit applies. Campaign attachment is not automatic.',library);
   };
 
-  const instructions=[["1. Sign in","Sign in as Owner at medtells.com/master-admin/ and open Marketing Orchestrator. Return to Master Controller if authorization expires."],["2. Select a business","Choose one of the five businesses and select or create the product or service."],["3. Generate campaign copy","Open Gemini Marketing AI, select the business campaign, generate and copy the draft into the campaign editor. AI drafts are not automatically saved."],["4. Prepare and save","Enter title, channel, date and copy. Save the draft or use Campaign Scheduler to create scheduled campaign drafts."],["5. Select media","Open Download / Select Media in the centralized Google Drive library. Check media and rights. Media is not automatically attached."],["6. Review before approval","Find the saved campaign and open Review Completed Campaign. Review copy, destination and schedule. Check the confirmation and approve only when satisfied. Approval alone does not publish."],["7. Authorize delivery","Reopen the approved review, check confirmation and open Review delivery. Verify actual account, time and media. Authorize public post only when ready. Unconnected channels and TikTok require manual posting."],["8. Monitor and troubleshoot","Check Delivery queue and verify publication on the network. Cancel pending deliveries if needed. For Gemini errors, sign in again or use Test All 8 Gemini Functions. Keep free-tier billing and do not use Vertex AI. Never submit patient or confidential information."]];
+  const instructions=[["1. Sign in","Sign in as Owner at medtells.com/master-admin/ and open Marketing Orchestrator. Return to Master Controller if authorization expires."],["2. Select a business","Choose one of the five businesses and select or create the product or service."],["3. Generate campaign copy","Open Gemini Marketing AI, select the business campaign, generate and copy the draft into the campaign editor. AI drafts are not automatically saved."],["4. Prepare and save","Enter title, channel, date and copy. Save the draft or use Campaign Scheduler to create scheduled campaign drafts."],["5. Select media","Open Download / Select Media in the centralized Google Drive library. Check media and rights. Media is not automatically attached."],["6. Review before approval","Find the saved campaign and open Review Completed Campaign. Review copy, destination and schedule. Check the confirmation and approve only when satisfied. Approval alone does not publish."],["7. Authorize delivery","Reopen the approved review, check confirmation and open Review delivery. Verify actual account, time and media. Authorize public post only when ready. Unconnected channels and TikTok require manual posting."],["8. Monitor and troubleshoot","Check Delivery queue and verify publication on the network. Cancel pending deliveries if needed. For Gemini errors, sign in again or use Test All 9 Gemini Functions. Keep free-tier billing and do not use Vertex AI. Never submit patient or confidential information."]];
   const help=el('details','',document.querySelector('main'));
   help.id='how-to-operate';
   document.querySelector('main').prepend(help);
@@ -61,7 +61,7 @@
     el('h2','Gemini Marketing AI',ai);
     el('p','Master Controller owner authorization is required to generate drafts. Generate public marketing drafts only. No patient records, private campaign data or media are transmitted. Clicking Generate with Gemini requests one draft and uses Gemini Developer API quota; verify free-tier eligibility in Google AI Studio. Nothing is automatically saved or published.',ai);
     const task=el('select','',el('label','AI function',ai));
-    for(const [value,label] of [['campaign-medtells','MEDTells campaign'],['campaign-giganzo','GIGANZO Senior 360 campaign'],['campaign-greenbridge','GreenBridge Mobile campaign'],['campaign-book','StevenCoryell.com campaign'],['campaign-mdn','Media Data Network campaign'],['audience','Audience targeting'],['outline','Demonstration outline'],['review','Marketing review checklist']])task.add(new Option(label,value));
+    for(const [value,label] of [['campaign-medtells','MEDTells campaign'],['campaign-autism-donations','Autism 360 Donations campaign'],['campaign-giganzo','GIGANZO Senior 360 campaign'],['campaign-greenbridge','GreenBridge Mobile campaign'],['campaign-book','StevenCoryell.com campaign'],['campaign-mdn','Media Data Network campaign'],['audience','Audience targeting'],['outline','Demonstration outline'],['review','Marketing review checklist']])task.add(new Option(label,value));
     const status=el('p','Ready to request a draft. API availability is not yet verified.',ai);status.setAttribute('role','status');
     const output=el('textarea','',el('label','Generated draft for executive review',ai));output.readOnly=true;output.rows=12;
     const generate=el('button','Generate with Gemini',ai);generate.type='button';
@@ -75,13 +75,13 @@
       }catch{status.textContent='Connection failed. No automatic retry.'}
       finally{generate.disabled=false;test.disabled=false;}
     };
-    const test=el('button','Test All 8 Gemini Functions',ai);test.type='button';test.className='secondary';
+    const test=el('button','Test All 9 Gemini Functions',ai);test.type='button';test.className='secondary';
     const report=el('section','',ai);report.hidden=true;
     const summary=el('p','',report);summary.setAttribute('role','status');
     const results=el('ol','',report);
     test.onclick=async()=>{
       if(generate.disabled||test.disabled)return;
-      if(!window.confirm('Run eight sequential public Gemini requests? This consumes API quota. Nothing will be published.'))return;
+      if(!window.confirm('Run nine sequential public Gemini requests? This consumes API quota. Nothing will be published.'))return;
       test.disabled=true;generate.disabled=true;task.disabled=true;report.hidden=false;results.replaceChildren();
       const entries=Array.from(task.options,o=>({value:o.value,label:o.text}));
       let passed=0,failed=0,skipped=0,stop=false;
