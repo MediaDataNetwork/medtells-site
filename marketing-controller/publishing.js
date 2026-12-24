@@ -1,5 +1,29 @@
 (()=>{
   if(!shared)return;
+  const main=document.querySelector('main');
+  const navigation=el('nav','',main);
+  navigation.setAttribute('aria-label','Marketing quick actions');
+  Object.assign(navigation.style,{display:'flex',flexWrap:'wrap',gap:'10px',alignItems:'center',margin:'12px 0'});
+  const styleAction=node=>Object.assign(node.style,{display:'inline-flex',alignItems:'center',justifyContent:'center',background:'#126b70',color:'#fff',padding:'12px 18px',border:'1px solid #126b70',borderRadius:'8px',fontWeight:'600',textDecoration:'none',cursor:'pointer',minHeight:'44px',boxSizing:'border-box'});
+  const arrangeActions=()=>{
+    const gemini=main.querySelector('a[href="#gemini-marketing"]');
+    const help=main.querySelector('#how-to-operate');
+    const executive=main.querySelector('a[href="/executive"]');
+    const tv=main.querySelector('a[href="/tv-studio.html"]');
+    if(gemini){styleAction(gemini);navigation.append(gemini);}
+    if(help){
+      const summary=help.querySelector('summary');
+      const toggle=el('button','How To Operate',navigation);toggle.type='button';styleAction(toggle);
+      toggle.setAttribute('aria-controls',help.id);toggle.setAttribute('aria-expanded',String(help.open));
+      toggle.onclick=()=>{help.open=!help.open;toggle.setAttribute('aria-expanded',String(help.open));if(help.open)help.scrollIntoView({block:'nearest'});};
+      help.addEventListener('toggle',()=>toggle.setAttribute('aria-expanded',String(help.open)));
+      if(summary)summary.textContent='Operating instructions';
+      navigation.after(help);
+    }
+    for(const node of [executive,tv])if(node){const next=node.nextSibling;if(next?.nodeType===3&&next.textContent.trim()==='·')next.remove();styleAction(node);navigation.append(node);}
+    main.prepend(navigation);
+  };
+  queueMicrotask(arrangeActions);
   const section=document.createElement('section');
   section.id='outbox';
   document.querySelector('.panes').after(section);
