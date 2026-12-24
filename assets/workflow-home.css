@@ -77,3 +77,6 @@
 #main > .medtells-saas-hero .mt-assistant-layout{margin-bottom:0!important;padding-bottom:0!important;}
 #main > section.hero.hero-no-photo > .hero-inner{padding-block:16px!important;}
 #main > section.hero.hero-no-photo + .home-workspace-grid{padding-top:16px!important;}
+
+/* Tighten desktop transition from assistant to medallions, including centered grid children. */
+@media(min-width:1101px){#main > .medtells-saas-hero .mt-assistant-layout{align-items:end!important;min-height:0!important;height:auto!important;}#main > .medtells-saas-hero .mt-shell{padding-bottom:0!important;margin-bottom:0!important;}#main > .medtells-saas-hero .mt-hero-copy .mt-actions{margin-bottom:0!important;}#main > .medtells-saas-hero{padding-bottom:0!important;}#main > section.hero.hero-no-photo > .hero-inner{padding-top:24px!important;padding-bottom:16px!important;}}
