@@ -405,14 +405,13 @@ jobs:
             for(const width of [1440,390]){
             await p.setViewportSize({width,height:900});
             await visit('https://medtells.com/?donation-browser='+Date.now());
-            const donate=p.locator('.mt-hero-copy .mt-actions #mt-autism-donate');
+            const donate=p.locator('.hero-circles a.fund-hero-action[href="/autism-family-support/"]');
             await donate.waitFor({state:'visible'});
-            assert.equal(await donate.innerText(),'Donate to our Autism Program');
-            assert.equal(await p.locator('.mt-hero-copy .mt-actions a').count(),4);
+            assert.equal((await donate.innerText()).trim(),'Donate for Autism');
             const bounds=await donate.boundingBox();
             assert.ok(bounds&&bounds.width>0&&bounds.x>=0&&bounds.x+bounds.width<=width+1,'Donation button must fit viewport');
             await donate.click();
-            await p.waitForURL('**/autism-family-support/#giving');
+            await p.waitForURL('**/autism-family-support/');
             await p.locator('#donate-link').waitFor({state:'visible'});
             console.log('PASS live donation button and giving destination at '+width+'px');
           }
