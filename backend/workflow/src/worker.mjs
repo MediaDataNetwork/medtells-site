@@ -1,3 +1,4 @@
+import {stripeTestRequest} from './stripe-sandbox.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 let keys,issuerCache;
 const headers={'Cache-Control':'private, no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
@@ -37,13 +38,30 @@ async function handler(req,env){
   return json({id:org,status:'prospect'},201);
  }
  if(url.pathname==='/api/organizations'&&method==='GET'){const result=await q(env,'SELECT o.id,o.name,m.role,s.status,s.monthly_cents,s.currency FROM memberships m JOIN organizations o ON o.id=m.org_id LEFT JOIN subscriptions s ON s.org_id=o.id WHERE m.subject=? ORDER BY o.name',sub).all();return json(result.results)}
- const match=url.pathname.match(/^\/api\/organizations\/([A-Za-z0-9_-]{1,80})(?:\/(projects|tasks|audit|services)(?:\/([A-Za-z0-9_-]{1,80}))?)?$/);
+ const match=url.pathname.match(/^\/api\/organizations\/([A-Za-z0-9_-]{1,80})(?:\/(projects|tasks|audit|services|checkout|billing)(?:\/([A-Za-z0-9_-]{1,80}))?)?$/);
  if(!match)fail(404,'Not found');const [,org,route,object]=match;const m=await membership(env,org,sub);
  if(route==='projects'&&method==='GET'&&!object){const r=await q(env,'SELECT id,name,template,created_at FROM projects WHERE org_id=? ORDER BY created_at DESC',org).all();return json(r.results)}
  if(route==='projects'&&method==='POST'&&!object){writeAllowed(m);const b=await body(req),name=safe(b?.name,120),template=b?.template;if(!name||!Object.hasOwn(templates,template))fail(400,'Invalid project');const p=id();const statements=[q(env,'INSERT INTO projects(id,org_id,name,template) VALUES(?,?,?,?)',p,org,name,template),...templates[template].map(([title,owner])=>q(env,'INSERT INTO tasks(id,org_id,project_id,title,owner_role) VALUES(?,?,?,?,?)',id(),org,p,title,owner)),audit(env,org,sub,'project.created',p)];await env.DB.batch(statements);return json({id:p},201)}
  if(route==='tasks'&&method==='GET'&&!object){const p=url.searchParams.get('project');if(!safe(p,80))fail(400,'Project required');const r=await q(env,'SELECT id,title,owner_role,status FROM tasks WHERE org_id=? AND project_id=? ORDER BY rowid',org,p).all();return json(r.results)}
  if(route==='tasks'&&method==='POST'&&!object){writeAllowed(m);const b=await body(req),p=safe(b?.project,80),title=safe(b?.title,120),owner=safe(b?.owner_role,80);if(!p||!title||!owner)fail(400,'Invalid task');if(!await q(env,'SELECT id FROM projects WHERE org_id=? AND id=?',org,p).first())fail(404,'Project not found');const t=id();await env.DB.batch([q(env,'INSERT INTO tasks(id,org_id,project_id,title,owner_role) VALUES(?,?,?,?,?)',t,org,p,title,owner),audit(env,org,sub,'task.created',t)]);return json({id:t},201)}
  if(route==='tasks'&&method==='PATCH'&&object){writeAllowed(m);const b=await body(req);if(!['todo','doing','blocked','done'].includes(b?.status))fail(400,'Invalid status');if(!await q(env,'SELECT id FROM tasks WHERE org_id=? AND id=?',org,object).first())fail(404,'Task not found');await env.DB.batch([q(env,'UPDATE tasks SET status=?,updated_at=CURRENT_TIMESTAMP WHERE org_id=? AND id=?',b.status,org,object),audit(env,org,sub,'task.status_changed',object)]);return json({ok:true})}
+ if(['checkout','billing'].includes(route)&&method==='POST'&&!object){
+  if(m.role!=='admin')fail(403,'Admin required');
+  if(env.CUSTOMER_SANDBOX_BILLING!=='enabled')fail(403,'Sandbox billing unavailable');
+  const account=await q(env,"SELECT provider_customer_id,provider_subscription_id FROM customer_billing_accounts WHERE org_id=? AND environment='test'",org).first();
+  if(!account)fail(409,'Sandbox billing account must be provisioned');
+  const origin=url.origin;
+  if(route==='checkout'){
+   if(m.status!=='prospect'||account.provider_subscription_id)fail(409,'Checkout unavailable for this subscription');
+   if(!/^price_[A-Za-z0-9]+$/.test(env.STRIPE_TEST_PRICE||''))fail(503,'Sandbox price not configured');
+   const session=await stripeTestRequest(env,'/v1/checkout/sessions',{mode:'subscription',customer:account.provider_customer_id,'line_items[0][price]':env.STRIPE_TEST_PRICE,'line_items[0][quantity]':'1',client_reference_id:org,success_url:origin+'/?checkout=returned',cancel_url:origin+'/?checkout=cancelled','subscription_data[metadata][org_id]':org});
+   if(new URL(session.url).origin!=='https://checkout.stripe.com')fail(502,'Invalid checkout destination');
+   return json({url:session.url});
+  }
+  const session=await stripeTestRequest(env,'/v1/billing_portal/sessions',{customer:account.provider_customer_id,return_url:origin+'/'});
+  if(new URL(session.url).origin!=='https://billing.stripe.com')fail(502,'Invalid billing destination');
+  return json({url:session.url});
+ }
  if(route==='services'&&method==='GET'&&!object){const r=await q(env,'SELECT id,service_code,status,created_at FROM customer_service_requests WHERE org_id=? ORDER BY created_at DESC',org).all();return json(r.results)}
  if(route==='services'&&method==='POST'&&!object){writeAllowed(m);const b=await body(req);if(!['clinic','autism','business'].includes(b?.service_code))fail(400,'Invalid service');const requestId=id();await env.DB.batch([q(env,'INSERT INTO customer_service_requests(id,org_id,requested_by,service_code) VALUES(?,?,?,?)',requestId,org,sub,b.service_code),audit(env,org,sub,'service.requested',requestId)]);return json({id:requestId,status:'requested'},201)}
  if(route==='audit'&&method==='GET'&&!object){if(m.role!=='admin')fail(403,'Admin required');const r=await q(env,'SELECT action,object_id,created_at FROM audit_events WHERE org_id=? ORDER BY created_at DESC LIMIT 100',org).all();return json(r.results)}
