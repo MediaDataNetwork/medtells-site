@@ -135,7 +135,7 @@
 .mt-strengths-meetings > .mt-strengths { margin:0!important; width:auto!important; min-width:0; }
 .mt-strengths-meetings > .mt-meetings-medallion { display:flex!important; align-items:center!important; justify-content:center!important; width:100%!important; min-width:0; margin:0!important; }
 .mt-strengths-meetings .mt-meetings-medallion a { display:block; max-width:100%; }
-.mt-strengths-meetings .mt-meetings-medallion img { display:block; width:200px; max-width:100%; height:auto; margin:auto; border-radius:50%; object-fit:contain; }
+.mt-strengths-meetings .mt-meetings-medallion img { display:block; width:140px; max-width:100%; height:auto; margin:auto; border-radius:50%; object-fit:contain; }
 
 /* Connected solutions transition */
 #main .hero.hero-no-photo .hero-inner > .mt-ecosystem-intro{display:block!important;text-align:center;grid-column:1/-1;width:100%;max-width:850px;margin:0 auto 20px!important;padding:0 12px 18px;border-bottom:1px solid #9bcfd3;box-sizing:border-box;}
@@ -146,3 +146,7 @@
 #main .hero.hero-no-photo:has(.mt-ecosystem-intro){padding-top:12px!important;margin-top:0!important;}
 #main .hero.hero-no-photo .hero-circles .action{border-color:#82b8bd!important;box-shadow:0 0 0 2px #e2ffff,0 5px 0 #547e86,0 9px 18px #075b6025,inset 0 0 0 3px #ffffff90,inset 0 8px 14px #ffffff38!important;}
 @media(prefers-reduced-motion:no-preference){#main .hero.hero-no-photo .hero-circles .action:hover,#main .hero.hero-no-photo .hero-circles .action:focus-visible{transform:translateY(-4px) scale(1.06);box-shadow:0 0 0 2px #e2ffff,0 0 22px #37b9bd88,0 8px 18px #075b6040!important;}}
+
+/* Align the welcome video and assistant at the top of their columns. */
+#main > .medtells-saas-hero .mt-assistant-layout{align-items:start!important;}
+#main > .medtells-saas-hero .mt-assistant-layout > .mt-hero-copy,#main > .medtells-saas-hero .mt-assistant-layout > .mt-assistant{align-self:start!important;margin-top:0!important;}
