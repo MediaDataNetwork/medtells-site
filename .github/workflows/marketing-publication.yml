@@ -296,23 +296,22 @@ jobs:
             assert.equal(await sc.locator('.sc-card:visible').count(),12);
             console.log('PASS Solution Center categories, menus, local search and customer filters');
             const circles=p.locator('.hero-actions.hero-circles > a');
-            assert.equal(await circles.count(),7);
-            assert.equal(await circles.first().getAttribute('href'),'/marketing/');
-            assert.match(await circles.first().innerText(),/About MEDTells/);
-            const boxes=await Promise.all(Array.from({length:7},(_,i)=>circles.nth(i).boundingBox()));
-            assert.ok(boxes.every(x=>x&&Math.abs(x.y-boxes[0].y)<3&&Math.abs(x.width-x.height)<3),'Seven circles must align on desktop');
+            const destinations=['/marketing/','/healthcare/','/autism-hub/','/tv/','/autism-360/learn/','https://medtells-api-preview8c73.scoryell.workers.dev/integrators/','/partners/','/autism-family-support/'];
+            assert.deepEqual(await circles.evaluateAll(nodes=>nodes.map(n=>n.getAttribute('href'))),destinations);
+            assert.match(await circles.first().innerText(),/MEDTells Solutions/);
+            for(const width of [1440,390]){
+              await p.setViewportSize({width,height:900});
+              for(let i=0;i<destinations.length;i++){const x=await circles.nth(i).boundingBox();assert.ok(x&&x.width>0&&x.height>0&&x.x>=0&&x.x+x.width<=width+1,'Medallion overflow '+i);}
+            }
             await circles.first().click();
             await p.waitForURL('**/marketing/');
             assert.equal(await p.locator('video').count(),10);
-            await p.setViewportSize({width:390,height:844});
-            await visit('https://medtells.com/?verify='+Date.now());
-            assert.equal(await circles.count(),7);
-            for(let i=0;i<7;i++){const x=await circles.nth(i).boundingBox();assert.ok(x&&x.x>=0&&x.x+x.width<=391,'Mobile circle overflow');}
-            console.log('PASS seven homepage circles, first About MEDTells link, marketing destination and mobile fit');
+            console.log('PASS eight homepage medallions, destinations and responsive fit');
             await p.setViewportSize({width:1440,height:1000});
             await visit('https://medtells.com/?verify='+Date.now());
-            const mobileCircle=p.locator('.hero-circles a[href="/mobile-solutions/"]');
+            const mobileCircle=p.locator('.sc-nav a[href="/mobile-solutions/"]');
             assert.equal(await mobileCircle.count(),1);
+            await p.locator('.sc-nav summary').filter({hasText:'Mobile Apps'}).click();
             await mobileCircle.click();
             await p.waitForURL('**/mobile-solutions/');
             assert.equal(await p.locator('video').count(),4);
