@@ -74,7 +74,7 @@ try{
  now=100;
  console.log('Synthetic owner SSO, training report, save/reload and session expiry verified');
  const post=new Request(site+'/api/gemini/public-task',{method:'POST',headers:{cookie:token,Origin:site,'Content-Type':'application/x-www-form-urlencoded','Content-Length':'12'},body:'topic=review'});
- assert.equal((await worker.fetch(post,env)).status,503);
+ assert.equal((await worker.fetch(post,env)).status,403);
  assert.equal((await get('/api/planner','')).status,403);
  const prev=env.MARKETING_OWNER_SUBJECT;
  delete env.MARKETING_OWNER_SUBJECT;
