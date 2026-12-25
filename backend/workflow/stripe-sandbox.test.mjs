@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {createHmac} from 'node:crypto';
+import {stripeTestRequest,verifyStripeEvent} from './src/stripe-sandbox.mjs';
+const secret='whsec_synthetic',now=1700000000;
+const raw=JSON.stringify({id:'evt_test',created:now,livemode:false});
+const sign=(body,t=now)=>'t='+t+',v1='+createHmac('sha256',secret).update(t+'.'+body).digest('hex');
+assert.equal((await verifyStripeEvent(raw,sign(raw),secret,now)).id,'evt_test');
+await assert.rejects(verifyStripeEvent(raw+' ',sign(raw),secret,now));
+await assert.rejects(verifyStripeEvent(raw,sign(raw,now-301),secret,now));
+const live=JSON.stringify({id:'evt_live',created:now,livemode:true});
+await assert.rejects(verifyStripeEvent(live,sign(live),secret,now));
+const env={CUSTOMER_SANDBOX_BILLING:'enabled',STRIPE_TEST_SECRET:'sk_test_synthetic'};
+const mock=async(url,options)=>{assert.equal(url,'https://api.stripe.com/v1/checkout/sessions');assert.equal(options.redirect,'error');return Response.json({livemode:false,id:'cs_test_sample'})};
+assert.equal((await stripeTestRequest(env,'/v1/checkout/sessions',{mode:'subscription'},mock)).id,'cs_test_sample');
+await assert.rejects(stripeTestRequest({...env,STRIPE_TEST_SECRET:'sk_live_synthetic'},'/v1/checkout/sessions',{},mock));
+await assert.rejects(stripeTestRequest(env,'/v1/checkout/sessions',{},async()=>Response.json({livemode:true})));
+console.log('Synthetic signature and test-mode transport checks passed; no Stripe network calls.');
