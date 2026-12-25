@@ -1,0 +1,16 @@
+name: Customer lifecycle sandbox
+on:
+  push:
+    branches: [customer-lifecycle-sandbox]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 backend/workflow/customer-lifecycle.test.py
+      - run: node --check backend/workflow/src/worker.mjs
