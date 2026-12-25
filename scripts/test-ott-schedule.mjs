@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {schedule} from '../tv/playout/schedule.mjs';
+const a={id:'a',channel:'Training',approved:true,mediaPath:'/a.mp4',durationSeconds:10};
+const b={...a,id:'b',mediaPath:'/b.mp4',durationSeconds:20};
+const entries=[a,{...a,id:'private',approved:false},{...a,id:'future',publishAt:'2099-01-01'},b];
+const epoch=100000;
+assert.deepEqual(schedule(entries,'Training',epoch,epoch+5000),{programId:'a',mediaPath:'/a.mp4',offsetSeconds:5,startMs:epoch,endMs:epoch+10000,nextProgramId:'b'});
+assert.equal(schedule(entries,'Training',epoch,epoch+10000).programId,'b');
+assert.equal(schedule(entries,'Training',epoch,epoch+30000).programId,'a');
+assert.equal(schedule(entries,'Training',epoch,epoch+86400000).offsetSeconds,0);
+assert.equal(schedule(entries,'Other',epoch,epoch),null);
+assert.throws(()=>schedule([{...a,durationSeconds:0}],'Training',epoch,epoch),/durations/);
+assert.throws(()=>schedule(entries,'Training',epoch,epoch-1),RangeError);
+console.log('OTT schedule tests passed');
