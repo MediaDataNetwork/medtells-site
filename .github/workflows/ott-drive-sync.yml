@@ -22,9 +22,7 @@ jobs:
       - run: node scripts/test-ott-drive-inventory.mjs
       - name: Refresh authorization and scan private media
         env:
-          OTT_DRIVE_CLIENT_ID: ${{ secrets.OTT_DRIVE_CLIENT_ID }}
-          OTT_DRIVE_CLIENT_SECRET: ${{ secrets.OTT_DRIVE_CLIENT_SECRET }}
-          OTT_DRIVE_REFRESH_TOKEN: ${{ secrets.OTT_DRIVE_REFRESH_TOKEN }}
+          OTT_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.OTT_DRIVE_SERVICE_ACCOUNT_JSON }}
           OTT_DRIVE_FOLDER_ID: ${{ vars.OTT_DRIVE_FOLDER_ID }}
         run: node scripts/run-ott-drive-sync.mjs
       - name: Remove private temporary inventory
