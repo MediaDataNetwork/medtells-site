@@ -1,0 +1,18 @@
+name: OTT scheduled playout checks
+on:
+  pull_request:
+    paths: ['tv/playout/**','scripts/test-ott-schedule.mjs','.github/workflows/ott-schedule.yml']
+  push:
+    branches: [main]
+    paths: ['tv/playout/**','scripts/test-ott-schedule.mjs','.github/workflows/ott-schedule.yml']
+permissions:
+  contents: read
+jobs:
+  schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-ott-schedule.mjs
