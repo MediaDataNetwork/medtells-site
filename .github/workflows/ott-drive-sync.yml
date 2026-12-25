@@ -1,5 +1,10 @@
 name: OTT private Drive synchronization
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/ott-drive-sync.yml'
+      - 'scripts/run-ott-drive-sync.mjs'
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'
@@ -20,7 +25,7 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/test-ott-drive-inventory.mjs
-      - name: Refresh authorization and scan private media
+      - name: Authorize service account and scan private media
         env:
           OTT_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.OTT_DRIVE_SERVICE_ACCOUNT_JSON }}
           OTT_DRIVE_FOLDER_ID: ${{ vars.OTT_DRIVE_FOLDER_ID }}
