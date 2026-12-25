@@ -28,7 +28,7 @@
     const overview=document.getElementById('brandTitle').closest('section');
     const panes=main.querySelector('.panes');
     const catalogPanel=typeof catalog!=='undefined'?catalog:null;
-    const groups=[['Overview',[overview]],['Products & Services',[catalogPanel]],['Audience Growth',[document.getElementById('audience-growth')]],['Create & Review Campaigns',[panes]],['Media Library',[library]],['Schedule & Publish',[scheduler,section]],['Gemini AI',[document.getElementById('gemini-marketing')]],['Performance & Backups',[document.getElementById('performance')?.closest('section'),document.getElementById('export')?.closest('section')]]];
+    const groups=[['Overview',[overview]],['Products & Services',[catalogPanel]],['Audience Growth',[document.getElementById('audience-growth')]],['Create & Review Campaigns',[panes]],['Media Library',[library]],['Schedule & Publish',[scheduler,section]],['Creative Studio',[document.getElementById('gemini-marketing')]],['Performance & Backups',[document.getElementById('performance')?.closest('section'),document.getElementById('export')?.closest('section')]]];
     const managed=groups.flatMap(g=>g[1]).filter(Boolean);
     const original=new Map(managed.map(n=>[n,n.style.display]));
     const controls=[];
@@ -64,7 +64,7 @@
     el('p','All businesses, vendors, products and services use this one Google Drive library. Open it to upload, preview or download original media. No additional MEDTells size limit applies. Campaign attachment is not automatic.',library);
   };
 
-  const instructions=[["1. Sign in","Sign in as Owner at medtells.com/master-admin/ and open Marketing Orchestrator. Return to Master Controller if authorization expires."],["2. Select a business","Choose one of the five businesses and select or create the product or service."],["3. Generate campaign copy","Open Gemini Marketing AI, select the business campaign, generate and copy the draft into the campaign editor. AI drafts are not automatically saved."],["4. Prepare and save","Enter title, channel, date and copy. Save the draft or use Campaign Scheduler to create scheduled campaign drafts."],["5. Select media","Open Download / Select Media in the centralized Google Drive library. Check media and rights. Media is not automatically attached."],["6. Review before approval","Find the saved campaign and open Review Completed Campaign. Review copy, destination and schedule. Check the confirmation and approve only when satisfied. Approval alone does not publish."],["7. Authorize delivery","Reopen the approved review, check confirmation and open Review delivery. Verify actual account, time and media. Authorize public post only when ready. Unconnected channels and TikTok require manual posting."],["8. Monitor and troubleshoot","Check Delivery queue and verify publication on the network. Cancel pending deliveries if needed. For Gemini errors, sign in again or use Test All 9 Gemini Functions. Keep free-tier billing and do not use Vertex AI. Never submit patient or confidential information."]];
+  const instructions=[["1. Sign in","Sign in as Owner at medtells.com/master-admin/ and open Marketing Orchestrator. Return to Master Controller if authorization expires."],["2. Select a business","Choose one of the five businesses and select or create the product or service."],["3. Generate campaign copy","Open Creative Studio and prepare a brand-specific production brief. No external AI is invoked."],["4. Prepare and save","Enter title, channel, date and copy. Save the draft or use Campaign Scheduler to create scheduled campaign drafts."],["5. Select media","Open Download / Select Media in the centralized Google Drive library. Check media and rights. Media is not automatically attached."],["6. Review before approval","Find the saved campaign and open Review Completed Campaign. Review copy, destination and schedule. Check the confirmation and approve only when satisfied. Approval alone does not publish."],["7. Authorize delivery","Reopen the approved review, check confirmation and open Review delivery. Verify actual account, time and media. Authorize public post only when ready. Unconnected channels and TikTok require manual posting."],["8. Monitor and troubleshoot","Check Delivery queue and verify publication on the network. Cancel pending deliveries if needed. External AI generation is disabled in this development version. Do not use Vertex AI. Never submit patient or confidential information."]];
   const help=el('details','',document.querySelector('main'));
   help.id='how-to-operate';
   document.querySelector('main').prepend(help);
@@ -79,64 +79,24 @@
     const link=document.createElement('a');link.href=url;link.download='MEDTells-How-To-Operate.doc';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
 
-  // Owner-only Gemini controls; the server independently enforces authorization.
-  if(shared){
-    const ai=document.createElement('section');ai.id='gemini-marketing';document.querySelector('.panes').before(ai);
-    const shortcut=el('a','Gemini Marketing AI ↓',document.querySelector('main'));shortcut.href='#gemini-marketing';shortcut.className='btn primary';document.querySelector('main').prepend(shortcut);
-    el('h2','Gemini Marketing AI',ai);
-    el('p','Master Controller owner authorization is required to generate drafts. Generate public marketing drafts only. No patient records, private campaign data or media are transmitted. Clicking Generate with Gemini requests one draft and uses Gemini Developer API quota; verify free-tier eligibility in Google AI Studio. Nothing is automatically saved or published.',ai);
-    const task=el('select','',el('label','AI function',ai));
-    for(const [value,label] of [['campaign-medtells','MEDTells campaign'],['campaign-autism-donations','Autism 360 Donations campaign'],['campaign-giganzo','GIGANZO Senior 360 campaign'],['campaign-greenbridge','GreenBridge Mobile campaign'],['campaign-book','StevenCoryell.com campaign'],['campaign-mdn','Media Data Network campaign'],['audience','Audience targeting'],['outline','Demonstration outline'],['review','Marketing review checklist']])task.add(new Option(label,value));
-    const status=el('p','Ready to request a draft. API availability is not yet verified.',ai);status.setAttribute('role','status');
-    const output=el('textarea','',el('label','Generated draft for executive review',ai));output.readOnly=true;output.rows=12;
-    const generate=el('button','Generate with Gemini',ai);generate.type='button';
-    generate.onclick=async()=>{
-      generate.disabled=true;test.disabled=true;output.value='';status.textContent='Requesting Gemini draft…';
-      try{
-        const response=await fetch('/api/gemini/public-task',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'topic='+task.value,cache:'no-store'});
-        const result=await response.text();
-        if(!response.ok){status.textContent='Gemini unavailable ('+response.status+'): '+result.slice(0,250);return;}
-        output.value=result;status.textContent='Draft received. Review all claims before use.';
-      }catch{status.textContent='Connection failed. No automatic retry.'}
-      finally{generate.disabled=false;test.disabled=false;}
-    };
-    const test=el('button','Test All 9 Gemini Functions',ai);test.type='button';test.className='secondary';
-    const report=el('section','',ai);report.hidden=true;
-    const summary=el('p','',report);summary.setAttribute('role','status');
-    const results=el('ol','',report);
-    test.onclick=async()=>{
-      if(generate.disabled||test.disabled)return;
-      if(!window.confirm('Run nine sequential public Gemini requests? This consumes API quota. Nothing will be published.'))return;
-      test.disabled=true;generate.disabled=true;task.disabled=true;report.hidden=false;results.replaceChildren();
-      const entries=Array.from(task.options,o=>({value:o.value,label:o.text}));
-      let passed=0,failed=0,skipped=0,stop=false;
-      try{
-        for(const entry of entries){
-          const line=el('li',entry.label+' — Pending',results);
-          if(stop){line.textContent=entry.label+' — NOT RUN';skipped++;continue;}
-          summary.textContent='Testing '+entry.label+'…';
-          const start=performance.now();
-          try{
-            const response=await fetch('/api/gemini/public-task',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'topic='+encodeURIComponent(entry.value),cache:'no-store',credentials:'same-origin'});
-            const body=await response.text();
-            const elapsed=((performance.now()-start)/1000).toFixed(1)+'s';
-            if(response.ok&&body.trim()&&response.headers.get('Content-Type')?.includes('text/plain')){
-              passed++;line.textContent=entry.label+' — PASS ('+elapsed+')';
-              const detail=el('details','',line);el('summary','Review generated draft',detail);const draft=el('pre',body,detail);draft.style.whiteSpace='pre-wrap';
-            }else{
-              failed++;line.textContent=entry.label+' — FAIL ('+response.status+', '+elapsed+'): '+body.slice(0,300);
-              if([401,403,429].includes(response.status)||/HTTP 429/.test(body))stop=true;
-            }
-          }catch{failed++;line.textContent=entry.label+' — FAIL: connection error';stop=true;}
-        }
-      }finally{
-        summary.textContent=passed+' / '+entries.length+' passed; '+failed+' failed; '+skipped+' not run. PASS confirms a draft response, not content accuracy or free-tier billing.';
-        test.disabled=false;generate.disabled=false;task.disabled=false;
-      }
-    };
-    const copy=el('button','Copy generated draft',ai);copy.type='button';copy.className='secondary';
-    copy.onclick=async()=>{if(!output.value)return;try{await navigator.clipboard.writeText(output.value);status.textContent='Draft copied.'}catch{output.select();status.textContent='Copy the selected text.'}};
-  }
+  // Draft-only creative planning; no external provider calls or expenditure.
+  const ai=el('section','',main);ai.id='gemini-marketing';
+  el('h2','AI Marketing & Creative Studio 2.0',ai);
+  el('p','Prepare a brand-specific production brief. No AI provider is invoked, no media is generated and nothing is sent.',ai);
+  const goal=el('input','',el('label','Campaign objective',ai));goal.maxLength=300;
+  const audience=el('input','',el('label','Public business audience',ai));audience.maxLength=300;
+  const offer=el('input','',el('label','Verified product or service',ai));offer.maxLength=300;
+  const format=el('select','',el('label','Creative format',ai));
+  for(const f of ['15-second vertical video','30-second vertical video','Static image advertisement','Five-channel campaign'])format.add(new Option(f,f));
+  const output=el('textarea','',el('label','Editable production brief',ai));output.rows=12;
+  const build=el('button','Prepare creative brief',ai);build.type='button';
+  build.onclick=()=>{
+    const name=businesses[brand][0];
+    const conversions=['Clinic workflow demo','Senior 360 signup','Wireless activation','Digital book purchase','AI consultation'];
+    output.value=[name+' — '+format.value,'Primary conversion: '+conversions[brand],'Product: '+(offer.value.trim()||'Confirm approved product'),'Audience: '+(audience.value.trim()||'Confirm public audience'),'Objective: '+(goal.value.trim()||conversions[brand]),'Creative: open with a customer question; show an actual verified product example; close with one conversion CTA.','Prepare Facebook, Instagram, LinkedIn, TikTok and email variants as appropriate.','Use approved brand assets only. No patient data or unverified claims.','Verify destination, rights, pricing and claims before approval.','Draft only. No publishing, spending or account changes.'].join('\n');
+  };
+  const copy=el('button','Copy production brief',ai);copy.type='button';copy.onclick=async()=>{try{await navigator.clipboard.writeText(output.value)}catch{output.select()}};
+  const media=el('a','Open existing media library',ai);media.href=mediaDrive;media.target='_blank';media.rel='noopener noreferrer';
   const scheduler=document.createElement('section');
   section.before(scheduler);
   const renderScheduler=()=>{
