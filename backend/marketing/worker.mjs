@@ -1,6 +1,6 @@
 import {training} from './training.mjs';
-import {pilot} from './report-pilot.mjs';
-import {geminiAction} from './gemini.mjs';
+
+
 import {executiveReport} from './executive.mjs';
 import {television} from './television.mjs';
 import {ownerSSO,ownerActive} from './owner-sso.mjs';
@@ -56,8 +56,8 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
     }
     return new Response(login,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'"}});
   }
-  if(url.pathname==='/api/gemini/public-task')return geminiAction(request,env,user,origin);
-  if(url.pathname==='/report-review')return pilot(request,env,user,origin);
+  if(url.pathname==='/api/gemini/public-task')return reply(403);
+  if(url.pathname==='/report-review')return reply(403);
   if(url.pathname==='/executive/training'){
     try{return await training(request,env,user)}catch{return reply(503)}
   }
