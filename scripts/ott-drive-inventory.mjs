@@ -15,7 +15,7 @@ export async function discoverMedia({folderId,accessToken,request=fetch}){
  if(file.mimeType==='application/vnd.google-apps.folder'&&/^[\w-]+$/.test(file.id))queue.push(file.id);
  else if(file.mimeType?.startsWith('video/')){
  const ms=Number(file.videoMediaMetadata?.durationMillis);
- videos.set(file.id,{id:file.id,name:file.name,modifiedTime:file.modifiedTime,checksum:file.md5Checksum||null,durationSeconds:Number.isFinite(ms)&&ms>0?Math.ceil(ms/1000):null,approved:false});
+ videos.set(file.id,{id:file.id,name:file.name,modifiedTime:file.modifiedTime,checksum:file.md5Checksum||null,size:typeof file.size==='string'?file.size:null,durationSeconds:Number.isFinite(ms)&&ms>0?Math.ceil(ms/1000):null,approved:false});
  }}
  pageToken=data.nextPageToken;
  }while(pageToken);
