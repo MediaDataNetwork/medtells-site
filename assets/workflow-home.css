@@ -150,3 +150,8 @@
 /* Align the welcome video and assistant at the top of their columns. */
 #main > .medtells-saas-hero .mt-assistant-layout{align-items:start!important;}
 #main > .medtells-saas-hero .mt-assistant-layout > .mt-hero-copy,#main > .medtells-saas-hero .mt-assistant-layout > .mt-assistant{align-self:start!important;margin-top:0!important;}
+
+/* Balance welcome columns and reduce meetings logo. */
+#main .mt-strengths-meetings .mt-meetings-medallion img{width:140px!important;height:auto!important;max-width:100%!important;}
+#main > .medtells-saas-hero .mt-assistant-layout{align-items:start!important;}
+#main > .medtells-saas-hero .mt-assistant-layout > .mt-hero-copy,#main > .medtells-saas-hero .mt-assistant-layout > .mt-assistant{align-self:start!important;margin-top:0!important;}
