@@ -1,7 +1,8 @@
 import {discoverMedia} from './ott-drive-inventory.mjs';
 import {writeFile} from 'node:fs/promises';
 const {OTT_DRIVE_CLIENT_ID,OTT_DRIVE_CLIENT_SECRET,OTT_DRIVE_REFRESH_TOKEN,OTT_DRIVE_FOLDER_ID,RUNNER_TEMP}=process.env;
-if(![OTT_DRIVE_CLIENT_ID,OTT_DRIVE_CLIENT_SECRET,OTT_DRIVE_REFRESH_TOKEN,OTT_DRIVE_FOLDER_ID,RUNNER_TEMP].every(Boolean))throw new Error('Missing OTT Drive runtime configuration');
+const missing=Object.entries({OTT_DRIVE_CLIENT_ID,OTT_DRIVE_CLIENT_SECRET,OTT_DRIVE_REFRESH_TOKEN,OTT_DRIVE_FOLDER_ID,RUNNER_TEMP}).filter(([,value])=>!value?.trim()).map(([name])=>name);
+if(missing.length)throw new Error('Missing OTT Drive runtime configuration: '+missing.join(', '));
 const response=await fetch('https://oauth2.googleapis.com/token',{method:'POST',body:new URLSearchParams({client_id:OTT_DRIVE_CLIENT_ID,client_secret:OTT_DRIVE_CLIENT_SECRET,refresh_token:OTT_DRIVE_REFRESH_TOKEN,grant_type:'refresh_token'})});
 if(!response.ok)throw new Error('Drive OAuth refresh failed: '+response.status);
 const {access_token}=await response.json();
