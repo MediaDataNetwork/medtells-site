@@ -1,0 +1,56 @@
+name: Marketing 2.0 isolated validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [marketing-orchestrator-v2]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Declared dependency license gate
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const packages=JSON.parse(fs.readFileSync('backend/marketing/package-lock.json','utf8')).packages;
+          const allowed=new Set(['MIT','BSD-3-Clause','Apache-2.0','0BSD']);
+          for(const [path,p] of Object.entries(packages)) if(path) assert.ok(allowed.has(p.license),'License review required: '+path);
+          console.log('Declared marketing dependency licenses passed; notices and legal review remain required.');
+          JS
+      - name: Private workspace tests
+        working-directory: backend/marketing
+        run: |
+          npm ci --ignore-scripts --no-audit
+          node training.test.mjs
+          node test.mjs
+          node publishing.test.mjs
+          node owner-sso.test.mjs
+          node --check ../../marketing-controller/planner.js
+          node --check ../../marketing-controller/publishing.js
+      - name: Synthetic SQLite backup and restore
+        run: |
+          python3 - <<'PY'
+          import sqlite3,tempfile,pathlib
+          with tempfile.TemporaryDirectory() as d:
+              source=sqlite3.connect(':memory:')
+              source.executescript(pathlib.Path('backend/marketing/schema.sql').read_text())
+              source.execute('CREATE TABLE recovery_probe(id INTEGER PRIMARY KEY, value TEXT)')
+              source.execute("INSERT INTO recovery_probe VALUES(1,'synthetic-only')")
+              source.commit()
+              backup=sqlite3.connect(str(pathlib.Path(d)/'backup.sqlite'))
+              source.backup(backup)
+              restored=sqlite3.connect(':memory:')
+              backup.backup(restored)
+              assert restored.execute('PRAGMA integrity_check').fetchone()==('ok',)
+              assert restored.execute('SELECT * FROM recovery_probe').fetchall()==[(1,'synthetic-only')]
+              assert source.execute("SELECT name,sql FROM sqlite_master ORDER BY name").fetchall()==restored.execute("SELECT name,sql FROM sqlite_master ORDER BY name").fetchall()
+              print('Synthetic schema and data restore passed; production backup not tested.')
+          PY
