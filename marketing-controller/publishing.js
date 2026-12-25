@@ -32,12 +32,44 @@
     const managed=groups.flatMap(g=>g[1]).filter(Boolean);
     const original=new Map(managed.map(n=>[n,n.style.display]));
     const controls=[];
+    const modulesButtons=[];
     const show=(index,scroll=false)=>{
       managed.forEach(n=>{n.style.display=groups[index][1].includes(n)?original.get(n):'none';});
       controls.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===index));b.style.opacity=i===index?'1':'.78';});
       if(scroll)workspace.scrollIntoView({block:'start'});
     };
-    groups.forEach(([label],i)=>{const b=el('button',label,workspace);b.type='button';styleAction(b);controls.push(b);b.onclick=()=>show(i,true);});
+    const modules=[
+      ['AI Director','✦',6,'Draft brief only'],['Brand Manager','◆',1,'Product catalog'],
+      ['Image Studio','▧',6,'Production brief'],['Video Studio','▶',6,'Production brief'],
+      ['Market Intelligence','⌕',2,'Audience workspace'],['Lead Discovery','◎',2,'Audience workspace'],
+      ['Campaign Builder','✎',3,'Existing editor'],['Calendar','▦',5,'Existing scheduler'],
+      ['Email Marketing','✉',3,'Campaign drafts'],['Social Media','↗',5,'Delivery workspace'],
+      ['Approval Center','✓',3,'Existing review'],['Analytics','▥',7,'Manual totals'],
+      ['Sales CRM','♙',2,'Prospect foundation'],['Revenue Center','$',7,'Manual totals'],
+      ['Media Vault','▣',4,'Google Drive'],['API Vault','⚿',null,'Master Controller']
+    ];
+    const heading=el('h2','Marketing Orchestrator 2.0',workspace);
+    heading.style.gridColumn='1 / -1';
+    const note=el('p','Development preview • Existing tools are linked below. AI generation, dedicated CRM and automated revenue attribution are not connected.',workspace);
+    note.style.gridColumn='1 / -1';
+    Object.assign(workspace.style,{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(145px,1fr))',gap:'12px'});
+    modules.forEach(([label,symbol,index,status])=>{
+      const b=el('button','',workspace);b.type='button';
+      Object.assign(b.style,{display:'flex',flexDirection:'column',alignItems:'center',gap:'6px',padding:'12px 5px',background:'#edf5f9',color:'#123651',border:'1px solid #c2d6e1',borderRadius:'14px',cursor:'pointer'});
+      const medal=el('span',symbol,b);medal.setAttribute('aria-hidden','true');
+      Object.assign(medal.style,{display:'grid',placeItems:'center',width:'62px',height:'62px',borderRadius:'50%',background:'#123651',color:'#fff',border:'3px solid #b59b58',fontSize:'27px'});
+      el('strong',label,b);el('small',status,b);
+      b.onclick=()=>{
+        if(index===null){location.assign('https://medtells.com/master-admin/');return;}
+        show(index,true);
+        if(label==='Image Studio')format.value='Static image advertisement';
+        if(label==='Video Studio')format.value='15-second vertical video';
+        if(label==='Email Marketing')document.getElementById('channel').value='Email';
+        modulesButtons.forEach(n=>n.setAttribute('aria-pressed',String(n===b)));
+      };
+      modulesButtons.push(b);
+    });
+    const overviewButton=el('button','Business overview',workspace);overviewButton.type='button';overviewButton.onclick=()=>{show(0,true);modulesButtons.forEach(n=>n.setAttribute('aria-pressed','false'));};
     const revealTarget=target=>{if(!target)return;const i=groups.findIndex(g=>g[1].some(n=>n&&(n===target||n.contains(target))));if(i>=0)show(i);};
     main.addEventListener('click',e=>{
       const a=e.target.closest('a[href^="#"]');if(a){const id=a.getAttribute('href').slice(1);revealTarget(document.getElementById(id));}
