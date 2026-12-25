@@ -30,7 +30,7 @@ jobs:
         run: |
           set -eu
           for i in $(seq 1 30); do
-            if curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/?donation-release=${GITHUB_SHA}&attempt=$i" -o /tmp/donation-home.html && grep -Fq 'id="mt-autism-donate" href="/autism-family-support/#giving">Donate to our Autism Program</a>' /tmp/donation-home.html && curl -fsSL --max-time 15 "https://medtells.com/autism-family-support/?release=${GITHUB_SHA}" -o /tmp/donation-target.html && grep -Fq 'id="giving"' /tmp/donation-target.html && grep -Fq 'id="donate-link"' /tmp/donation-target.html; then
+            if curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/?donation-release=${GITHUB_SHA}&attempt=$i" -o /tmp/donation-home.html && grep -Fq 'class="action fund-hero-action" href="/autism-family-support/" aria-label="Donate for Autism"' /tmp/donation-home.html && curl -fsSL --max-time 15 "https://medtells.com/autism-family-support/?release=${GITHUB_SHA}" -o /tmp/donation-target.html && grep -Fq 'id="giving"' /tmp/donation-target.html && grep -Fq 'id="donate-link"' /tmp/donation-target.html; then
               echo 'PASS live homepage donation button and giving section'
               exit 0
             fi
