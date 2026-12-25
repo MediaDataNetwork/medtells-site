@@ -28,6 +28,13 @@ async function handler(req,env){
  if(url.pathname==='/'&&method==='GET')return new Response(PAGE,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
  if(url.pathname==='/portal.js'&&method==='GET')return new Response(SCRIPT,{headers:{...headers,'Content-Type':'text/javascript; charset=utf-8'}});
  if(url.pathname==='/portal.css'&&method==='GET')return new Response(CSS,{headers:{...headers,'Content-Type':'text/css; charset=utf-8'}});
+ if(url.pathname==='/api/registration'&&method==='POST'){
+  if(env.CUSTOMER_SANDBOX_REGISTRATION!=='enabled')fail(403,'Registration unavailable');
+  const b=await body(req),name=safe(b?.name,120);if(!name)fail(400,'Organization name required');
+  const org=id();
+  await env.DB.batch([q(env,'INSERT INTO organizations(id,name) VALUES(?,?)',org,name),q(env,'INSERT INTO memberships(org_id,subject,role) VALUES(?,?,?)',org,sub,'admin'),q(env,"INSERT INTO subscriptions(org_id,status,monthly_cents) VALUES(?,'prospect',0)",org),audit(env,org,sub,'organization.registered',org)]);
+  return json({id:org,status:'prospect'},201);
+ }
  if(url.pathname==='/api/organizations'&&method==='GET'){const result=await q(env,'SELECT o.id,o.name,m.role,s.status,s.monthly_cents,s.currency FROM memberships m JOIN organizations o ON o.id=m.org_id LEFT JOIN subscriptions s ON s.org_id=o.id WHERE m.subject=? ORDER BY o.name',sub).all();return json(result.results)}
  const match=url.pathname.match(/^\/api\/organizations\/([A-Za-z0-9_-]{1,80})(?:\/(projects|tasks|audit|services)(?:\/([A-Za-z0-9_-]{1,80}))?)?$/);
  if(!match)fail(404,'Not found');const [,org,route,object]=match;const m=await membership(env,org,sub);
