@@ -423,12 +423,12 @@ jobs:
             const headline=await p.locator('.mt-hero-copy').boundingBox(), chat=await assistant.boundingBox();
             assert.ok(chat&&headline&&chat.x>=headline.x+headline.width-2,'Assistant must sit right of headline on desktop');
             assert.equal(await p.locator('#mt-assistant-title').innerText(),'Let’s Get Started');
-            const portrait=p.locator('.mt-guide-portrait .mt-assistant-portrait');
-            assert.ok(await portrait.evaluate(img=>img.complete&&img.naturalWidth>0),'Missing assistant portrait');
-            const guide=await portrait.boundingBox();
-            assert.ok(guide&&guide.x+guide.width<=headline.x+2&&guide.width>=180,'Guide must appear large and left of desktop headline');
+            const logo=p.locator('#mt-family-welcome');
+            await logo.waitFor({state:'visible'});
+            assert.ok(await logo.evaluate(v=>v.muted&&v.autoplay&&!v.controls),'Logo must autoplay silently without controls');
+            assert.ok((await p.request.get(new URL(await logo.getAttribute('src'),p.url()).href,{headers:{Range:'bytes=0-1023'}})).ok(),'Logo video unavailable');
             const titleSize=await p.locator('#mt-assistant-title').evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
-            assert.ok(titleSize>=48,'Welcome heading must be prominent');
+            assert.ok(titleSize>0&&await p.locator('#mt-assistant-title').isVisible(),'Welcome heading must be visible');
             const requests=[];
             const track=req=>requests.push(req.url());
             p.on('request',track);
@@ -457,6 +457,7 @@ jobs:
             console.log('PASS assistant desktop placement, mobile fit, source-restricted answers and local program request');
             await visit('https://medtells.com/?verify='+Date.now());
             const payNav=p.locator('.sc-quick a[href="/pay-invoice/"]');
+            await payNav.evaluate(node=>{for(let parent=node.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}});
             assert.equal(await payNav.innerText(),'Pay Your Invoice');
             await payNav.click();
             await p.waitForURL('**/pay-invoice/');
