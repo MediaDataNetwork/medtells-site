@@ -61,6 +61,8 @@ jobs:
           try{
             const p=await b.newPage({viewport:{width:1440,height:900}});
             await p.goto('https://medtells.com/autism-family-support/?test='+Date.now());
+            await p.locator('#mt-cookie').getByRole('button',{name:'Necessary only',exact:true}).click();
+            assert.equal(await p.locator('#mt-cookie').isVisible(),false);
             assert.match(await p.locator('#gift-total').innerText(),/14.00 per month/);
             assert.equal(await p.locator('input[name="amount"]:checked').inputValue(),'14');
             assert.equal(await p.locator('#custom').inputValue(),'14');
