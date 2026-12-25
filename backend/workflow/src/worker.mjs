@@ -29,6 +29,17 @@ async function handler(req,env){
   if(env.CUSTOMER_SANDBOX_BILLING!=='enabled'||!/^sk_test_/.test(env.STRIPE_TEST_SECRET||''))fail(403,'Sandbox billing unavailable');
   let event;try{event=await verifyStripeEvent(await req.text(),req.headers.get('Stripe-Signature'),env.STRIPE_TEST_WEBHOOK_SECRET)}catch{fail(400,'Invalid webhook')}
   const o=event.data?.object;
+  if(event.type==='checkout.session.completed'){
+   if(o?.mode!=='subscription'||o.payment_status!=='paid'||typeof o.customer!=='string'||typeof o.subscription!=='string'||typeof o.client_reference_id!=='string')fail(400,'Invalid checkout completion');
+   const org=o.client_reference_id;
+   const account=await q(env,"SELECT provider_subscription_id FROM customer_billing_accounts WHERE org_id=? AND provider_customer_id=? AND environment='test'",org,o.customer).first();
+   if(!account||(account.provider_subscription_id&&account.provider_subscription_id!==o.subscription))fail(409,'Checkout mapping conflict');
+   await env.DB.batch([
+    q(env,"UPDATE customer_billing_accounts SET provider_subscription_id=? WHERE org_id=? AND provider_customer_id=? AND environment='test' AND (provider_subscription_id IS NULL OR provider_subscription_id=?)",o.subscription,org,o.customer,o.subscription),
+    q(env,"INSERT OR IGNORE INTO customer_billing_events(event_id,org_id,event_type,provider_created) SELECT ?,org_id,?,? FROM customer_billing_accounts WHERE org_id=? AND provider_customer_id=? AND provider_subscription_id=?",event.id,event.type,event.created,org,o.customer,o.subscription)
+   ]);
+   return json({received:true});
+  }
   if(!['invoice.paid','customer.subscription.deleted'].includes(event.type))return json({ignored:true});
   const subscription=event.type==='invoice.paid'?(o?.parent?.subscription_details?.subscription||o?.subscription):o?.id;
   if(typeof subscription!=='string'||typeof o?.customer!=='string')fail(400,'Invalid billing object');
