@@ -46,7 +46,8 @@ async function handler(req,env){
   const account=await q(env,"SELECT org_id FROM customer_billing_accounts WHERE provider_customer_id=? AND provider_subscription_id=? AND environment='test'",o.customer,subscription).first();
   if(!account)fail(409,'Subscription mapping required');
   const org=account.org_id;
-  if(event.type==='invoice.paid'&&(o.status!=='paid'||o.paid!==true||o.amount_paid<=0))fail(400,'Payment not confirmed');
+  if(event.type==='invoice.paid'&&(o.status!=='paid'||o.paid!==true||!Number.isSafeInteger(o.amount_paid)||o.amount_paid<=0))fail(400,'Payment not confirmed');
+  const prior=await q(env,'SELECT event_id FROM customer_billing_events WHERE event_id=?',event.id).first();if(prior)return json({received:true,duplicate:true});
   const next=event.type==='invoice.paid'?'active':'cancelled';
   await env.DB.batch([
    q(env,'INSERT OR IGNORE INTO customer_billing_events(event_id,org_id,event_type,provider_created) VALUES(?,?,?,?)',event.id,org,event.type,event.created),
