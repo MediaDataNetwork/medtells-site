@@ -8,7 +8,7 @@ try{
  const p=await b.newPage({viewport:{width:1440,height:1000}});
  async function open(path){const res=await p.goto(base+path+(path.includes('?')?'&':'?')+'verify='+Date.now(),{waitUntil:'domcontentloaded',timeout:30000});assert.ok(res?.ok(),path+' HTTP failure');}
  const errors=[];
- for(const [path,selector] of [['/tv/','a[href="/tv/cloud-media/"]'],['/autism-tv/channel-3/','a[href="/tv/cloud-media/?network=autism"]'],['/master-admin/','a[href="/master-admin/tv-media/"]'],['/master-admin/','a[href="https://drive.google.com/drive/my-drive"]']]){
+ for(const [path,selector] of [['/tv/','a[href="/tv/cloud-media/"]'],['/autism-tv/','a[href="/tv/cloud-media/?network=autism"]'],['/master-admin/','a[href="/master-admin/tv-media/"]'],['/master-admin/','a[href="https://drive.google.com/drive/my-drive"]']]){
   await open(path);await p.locator(selector).first().waitFor({state:'attached',timeout:15000});console.log('PASS route/link '+path+' '+selector);
  }
  const response=await p.request.get(base+'/tv/cloud-media/catalog.json?verify='+Date.now(),{timeout:20000});assert.ok(response.ok());assert.deepEqual(await response.json(),expected,'Live catalog differs from source');console.log('PASS exact catalog data');
@@ -31,6 +31,20 @@ try{
    await p.waitForFunction(()=>{const v=document.querySelector('#player video');return v&&v.videoWidth>0&&v.currentTime>0.25&&!v.error},null,{timeout:25000});
    await video.evaluate(v=>v.pause());console.log('PASS browser playback '+program.id);
   }catch(e){errors.push(program.id+': '+e.message);console.log('FAIL playback '+program.id);}
+ }
+ // Verify continuous playback advances and wraps within an approved local channel.
+ const local=active.filter(x=>x.mediaPath);
+ const group=local.filter(x=>x.channel===local.find(y=>local.filter(z=>z.channel===y.channel).length>=2)?.channel);
+ assert.ok(group.length>=2,'Continuous playback requires two approved local videos in a channel');
+ await open('/tv/cloud-media/');
+ await p.locator('#continuous-playback').check();
+ await p.locator('#cards article').filter({has:p.getByRole('heading',{name:group[group.length-1].title,exact:true})}).getByRole('button',{name:watchName}).click();
+ for(const next of [group[0],group[1]]){
+  await p.locator('#player video').evaluate(v=>v.dispatchEvent(new Event('ended')));
+  await p.waitForFunction(src=>document.querySelector('#player video')?.getAttribute('src')===src,next.mediaPath);
+  await p.locator('#player video').evaluate(v=>{v.muted=true;v.play().catch(()=>{});});
+  await p.waitForFunction(()=>{const v=document.querySelector('#player video');return v&&v.videoWidth>0&&v.currentTime>0.25&&!v.error},null,{timeout:25000});
+  console.log('PASS continuous transition '+next.id);
  }
  await p.setViewportSize({width:390,height:844});
  for(const [network,channels] of [['autism',['Autism 360','Autism Family Support','Children']],['senior',['Senior 360']]]){
