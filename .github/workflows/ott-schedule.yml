@@ -1,10 +1,10 @@
 name: OTT scheduled playout checks
 on:
   pull_request:
-    paths: ['tv/playout/**','scripts/test-ott-schedule.mjs','.github/workflows/ott-schedule.yml']
+    paths: ['tv/playout/**','scripts/test-ott-schedule.mjs','scripts/ott-approved-playout.mjs','scripts/test-ott-approved-playout.mjs','scripts/ott-drive-inventory.mjs','tv/cloud-media/catalog.js','.github/workflows/ott-schedule.yml']
   push:
     branches: [main]
-    paths: ['tv/playout/**','scripts/test-ott-schedule.mjs','.github/workflows/ott-schedule.yml']
+    paths: ['tv/playout/**','scripts/test-ott-schedule.mjs','scripts/ott-approved-playout.mjs','scripts/test-ott-approved-playout.mjs','scripts/ott-drive-inventory.mjs','tv/cloud-media/catalog.js','.github/workflows/ott-schedule.yml']
 permissions:
   contents: read
 jobs:
@@ -16,3 +16,5 @@ jobs:
         with:
           node-version: '22'
       - run: node scripts/test-ott-schedule.mjs
+      - run: node scripts/test-ott-approved-playout.mjs
+      - run: node scripts/test-ott-drive-inventory.mjs
