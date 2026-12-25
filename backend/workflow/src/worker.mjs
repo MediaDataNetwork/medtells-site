@@ -1,4 +1,4 @@
-import {stripeTestRequest} from './stripe-sandbox.mjs';
+import {stripeTestRequest,verifyStripeEvent} from './stripe-sandbox.mjs';
 import {createRemoteJWKSet,jwtVerify} from 'jose';
 let keys,issuerCache;
 const headers={'Cache-Control':'private, no-store','Content-Type':'application/json; charset=utf-8','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Content-Security-Policy':"default-src 'none'; frame-ancestors 'none'"};
@@ -24,7 +24,26 @@ async function membership(env,org,sub){const m=await q(env,'SELECT m.role,s.stat
 function writeAllowed(m){if(!['admin','editor'].includes(m.role))fail(403,'Read-only role');if(!['trial','active'].includes(m.status))fail(403,'Workspace subscription not active')}
 const templates={clinic:[['Site discovery','Facility administrator'],['Vendor and privacy agreements','Privacy lead'],['Department process mapping','Operations'],['Access and security','IT'],['Synthetic-data integration tests','Integration engineer'],['Training and pilot','Clinical lead'],['Cutover approval','Facility administrator'],['Operational review','Quality lead']],autism:[['Program discovery','Program director'],['Safeguarding and consent review','Privacy lead'],['Referral mapping','Coordinator'],['Sandbox test and pilot','Program lead']],business:[['Scope','Sponsor'],['Vendor review','Procurement'],['Process design','Operations'],['Access and testing','IT'],['Rollout','Project manager']]};
 async function handler(req,env){
- const url=new URL(req.url),method=req.method;const sub=await identity(req,env);
+ const url=new URL(req.url),method=req.method;
+ if(url.pathname==='/api/stripe/webhook'&&method==='POST'){
+  if(env.CUSTOMER_SANDBOX_BILLING!=='enabled'||!/^sk_test_/.test(env.STRIPE_TEST_SECRET||''))fail(403,'Sandbox billing unavailable');
+  let event;try{event=await verifyStripeEvent(await req.text(),req.headers.get('Stripe-Signature'),env.STRIPE_TEST_WEBHOOK_SECRET)}catch{fail(400,'Invalid webhook')}
+  const o=event.data?.object;
+  if(!['invoice.paid','customer.subscription.deleted'].includes(event.type))return json({ignored:true});
+  const subscription=event.type==='invoice.paid'?(o?.parent?.subscription_details?.subscription||o?.subscription):o?.id;
+  if(typeof subscription!=='string'||typeof o?.customer!=='string')fail(400,'Invalid billing object');
+  const account=await q(env,"SELECT org_id FROM customer_billing_accounts WHERE provider_customer_id=? AND provider_subscription_id=? AND environment='test'",o.customer,subscription).first();
+  if(!account)fail(409,'Subscription mapping required');
+  const org=account.org_id;
+  if(event.type==='invoice.paid'&&(o.status!=='paid'||o.paid!==true||o.amount_paid<=0))fail(400,'Payment not confirmed');
+  const next=event.type==='invoice.paid'?'active':'cancelled';
+  await env.DB.batch([
+   q(env,'INSERT OR IGNORE INTO customer_billing_events(event_id,org_id,event_type,provider_created) VALUES(?,?,?,?)',event.id,org,event.type,event.created),
+   q(env,"UPDATE subscriptions SET status=?,updated_at=CURRENT_TIMESTAMP WHERE org_id=? AND status!='cancelled' AND NOT EXISTS(SELECT 1 FROM customer_billing_events WHERE org_id=? AND (provider_created>? OR event_type='customer.subscription.deleted'))",next,org,org,event.created)
+  ].map((statement,index)=>index===1&&next==='cancelled'?q(env,"UPDATE subscriptions SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE org_id=?",org):statement));
+  return json({received:true});
+ }
+ const sub=await identity(req,env);
  if(method!=='GET'&&method!=='HEAD'&&req.headers.get('Origin')!==url.origin)fail(403,'Invalid request origin');
  if(url.pathname==='/'&&method==='GET')return new Response(PAGE,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"}});
  if(url.pathname==='/portal.js'&&method==='GET')return new Response(SCRIPT,{headers:{...headers,'Content-Type':'text/javascript; charset=utf-8'}});
