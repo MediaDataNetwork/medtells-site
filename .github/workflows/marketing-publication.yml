@@ -76,11 +76,14 @@ jobs:
           set -eu
           for i in $(seq 1 25); do
             good=1
-            if ! curl -fsSL --max-time 15 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/autism-nav.html || ! grep -Fq 'id="autism-pwa-nav"' /tmp/autism-nav.html || ! grep -Fq '<span class="circle-label">Autism Mobile APP (PWA)</span>' /tmp/autism-nav.html; then good=0; fi
-            for path in autism/ autism-360/ autism-family-support/ autism/immersive-learning/ autism-tv/ autism-tv/channel-3/ autism-tv/coming-soon/ autism-tv/news/ autism-tv/special/; do
+            if ! curl -fsSL --max-time 15 "https://medtells.com/?release=${GITHUB_SHA}&attempt=$i" -o /tmp/autism-nav.html || ! grep -Fq 'id="autism-pwa-nav"' /tmp/autism-nav.html || ! grep -Fq '<span class="circle-label">Mobile Apps (PWA)</span>' /tmp/autism-nav.html; then good=0; fi
+            for path in autism/ autism-360/ autism-family-support/ autism/immersive-learning/ autism-tv/; do
               if ! curl -fsSL --max-time 15 "https://medtells.com/${path}?release=${GITHUB_SHA}&attempt=$i" -o /tmp/autism-entry.html || ! grep -Fq 'class="mt-autism-access"' /tmp/autism-entry.html || ! grep -Fq 'href="/autism-hub/#installPwa"' /tmp/autism-entry.html; then good=0; break; fi
             done
-            if [ "$good" = 1 ]; then echo 'PASS homepage menu, hero circle and nine Autism PWA access panels'; exit 0; fi
+            for path in autism-tv/channel-3/ autism-tv/coming-soon/ autism-tv/news/ autism-tv/special/; do
+              if ! curl -fsSL --max-time 15 "https://medtells.com/${path}?release=${GITHUB_SHA}&attempt=$i" -o /tmp/autism-redirect.html || ! grep -Fq 'content="0;url=/autism-tv/"' /tmp/autism-redirect.html || ! grep -Fq 'href="/autism-tv/"' /tmp/autism-redirect.html; then echo "Legacy training redirect not confirmed: $path"; good=0; fi
+            done
+            if [ "$good" = 1 ]; then echo 'PASS homepage menu, hero circle, five Autism PWA access panels and four training redirects'; exit 0; fi
             sleep 8
           done
           exit 1
