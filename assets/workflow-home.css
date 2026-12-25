@@ -129,3 +129,10 @@
 #main > .medtells-saas-hero .mt-assistant-layout > .mt-guide-portrait{width:100%!important;max-width:1200px!important;margin-inline:auto!important;justify-self:center!important;align-self:center!important;}
 #main #mt-family-welcome{display:block;width:100%!important;max-width:1200px!important;height:auto!important;aspect-ratio:16/9;object-fit:contain;border-radius:20px;}
 @media(max-width:650px){#main > .medtells-saas-hero .mt-assistant-layout > .mt-guide-portrait{max-width:380px!important;}}
+
+/* Homepage strengths and meetings medallion: CSP-compatible layout */
+.mt-strengths-meetings { display:grid!important; grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important; align-items:center!important; gap:16px; width:100%; }
+.mt-strengths-meetings > .mt-strengths { margin:0!important; width:auto!important; min-width:0; }
+.mt-strengths-meetings > .mt-meetings-medallion { display:flex!important; align-items:center!important; justify-content:center!important; width:100%!important; min-width:0; margin:0!important; }
+.mt-strengths-meetings .mt-meetings-medallion a { display:block; max-width:100%; }
+.mt-strengths-meetings .mt-meetings-medallion img { display:block; width:200px; max-width:100%; height:auto; margin:auto; border-radius:50%; object-fit:contain; }
