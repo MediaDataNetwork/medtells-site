@@ -1,0 +1,33 @@
+import {chromium,webkit,devices} from '@playwright/test';
+import assert from 'node:assert/strict';
+const base='http://127.0.0.1:8765';
+for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,devices['Pixel 7']],[webkit,devices['iPhone 13']]]){
+ const browser=await engine.launch({headless:true});
+ try{
+  const context=await browser.newContext(options), page=await context.newPage();
+  for(const [path,heading] of [['/get-started/','How can MEDTells help you?'],['/demo/','See MEDTells in action.'],['/commercial-packages/','Choose the solution for your organization.'],['/support/','MEDTells Customer Support']]){
+   const res=await page.goto(base+path);assert.equal(res.status(),200);
+   await page.getByRole('heading',{name:heading,exact:true}).waitFor();
+   assert.equal(await page.locator('header a.brand').getAttribute('href'),'/');
+   assert.ok(await page.locator('a[href="tel:+18332633835"]').count());
+   assert.ok(await page.locator('a[href^="mailto:team@medtells.com"]').count());
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),path+' overflows viewport');
+  }
+  await page.goto(base+'/get-started/');
+  await page.getByRole('link',{name:'Try Practice360',exact:true}).click();
+  await page.waitForURL(base+'/practice360/');
+  assert.equal(await page.locator('header a.brand').getAttribute('href'),'/');
+  await page.goto(base+'/demo/');
+  await page.getByRole('link',{name:'Open training demo',exact:true}).click();
+  await page.waitForURL(base+'/training/master-demo/');
+  await page.getByRole('heading',{name:'Learn by doing: from product to delivery'}).waitFor();
+  await page.goto(base+'/support/');
+  await page.getByText('How do I pay an invoice safely?',{exact:true}).click();
+  assert.ok(await page.locator('details[open]').filter({hasText:'How do I pay an invoice safely?'}).count());
+  await page.getByRole('link',{name:'Pay your invoice',exact:true}).first().click();
+  await page.waitForURL(base+'/pay-invoice/');
+  await page.getByRole('heading',{name:'Pay your invoice.',exact:true}).waitFor();
+  await context.close();
+  console.log('PASS',engine.name(),options.viewport);
+ }finally{await browser.close()}
+}

@@ -74,3 +74,4 @@ jobs:
           node scripts/launch-browser-check.mjs
           node scripts/medtells-app-check.mjs
           node scripts/practice360-check.mjs
+          node scripts/commercial-launch-check.mjs
