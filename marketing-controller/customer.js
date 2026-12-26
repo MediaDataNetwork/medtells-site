@@ -41,7 +41,7 @@ async function webAuth(register){
   }finally{if(register)$('invite-code').value=''}
 }
 function resetForm(){
-  editing=null;$('campaign-form').reset();$('form-title').textContent='New campaign draft';$('save').textContent='Save draft';
+  editing=null;HTMLFormElement.prototype.reset.call($('campaign-form'));$('form-title').textContent='New campaign draft';$('save').textContent='Save draft';
 }
 function renderCampaigns(list){
   const root=$('campaigns');root.replaceChildren();
@@ -84,7 +84,7 @@ async function refreshAdmin(){
 }
 if(admin){
   $('executive-link').hidden=false;$('admin').hidden=false;
-  submit('new-tenant',async()=>{const result=await platform('tenants',{name:$('tenant-name').value});$('new-tenant').reset();showInvite(result);await refreshAdmin();msg('Company workspace created.')});
+  submit('new-tenant',async()=>{const result=await platform('tenants',{name:$('tenant-name').value});HTMLFormElement.prototype.reset.call($('new-tenant'));showInvite(result);await refreshAdmin();msg('Company workspace created.')});
   on('admin-refresh',refreshAdmin);run(refreshAdmin);
 }else{
   on('login',()=>webAuth(false));
