@@ -1,3 +1,4 @@
+import {growth} from './growth.mjs';
 import {training} from './training.mjs';
 import {pilot} from './report-pilot.mjs';
 import {geminiAction} from './gemini.mjs';
@@ -56,6 +57,7 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
     }
     return new Response(login,{headers:{...headers,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'"}});
   }
+  if(url.pathname==='/api/growth')return growth(request,env,user,origin);
   if(url.pathname==='/api/gemini/public-task')return geminiAction(request,env,user,origin);
   if(url.pathname==='/report-review')return pilot(request,env,user,origin);
   if(url.pathname==='/executive/training'){
@@ -122,7 +124,7 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
       env.DB.prepare("INSERT INTO marketing_events(fingerprint,action) SELECT ?,'save' WHERE changes()=1").bind(user.fingerprint)]);
     return result.meta.changes===1?reply(200,{revision:Number(version)+1}):reply(409);
   }
-  if(request.method!=='GET'||!['/','/planner.css','/planner.js','/signin.js','/publishing.js'].includes(url.pathname))return reply(404);
+  if(request.method!=='GET'||!['/','/planner.css','/planner.js','/signin.js','/publishing.js','/growth.js','/growth.css'].includes(url.pathname))return reply(404);
   const asset=await env.ASSETS.fetch(url.pathname==='/'?new Request(origin+'/index.html'):request);
   if(!asset.ok)return reply(404);
   const out=new Headers(asset.headers);
@@ -134,4 +136,5 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
   out.set('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
   return new Response(html.replace("default-src 'self'; object-src", "default-src 'self'; media-src 'self' blob:; object-src").replace('</head>','<script defer src="/publishing.js"></script></head>').replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('MEDTells campaign studio ↗</a>','MEDTells campaign studio ↗</a><button id="logout">Sign out</button>').replace('<main>','<main>'+(user.kind==='master-owner-v1'?'<a href="/executive">Executive report →</a> · <a href="/tv-studio.html">Open TV Studio →</a>':'')).replace('<body>','<body data-storage="d1">'),{headers:out});
 }};
+
 
