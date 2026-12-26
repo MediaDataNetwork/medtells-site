@@ -10,7 +10,7 @@ async function init(){
  const allowed=TVCloud.networkChannels(new URLSearchParams(location.search).get('network'));
  const entries=eligiblePrograms(manifest,catalog).filter(p=>allowed.includes(p.channel));
  const channels=[...new Set(entries.map(p=>p.channel))];
- if(!channels.length){status.textContent='No approved Drive-matched programs are scheduled yet. Browse the on-demand library below.';return;}
+ if(!channels.length){status.textContent='No approved programs are scheduled yet. Browse the on-demand library below.';return;}
  channels.forEach(name=>{const option=document.createElement('option');option.value=option.textContent=name;channel.append(option)});
  channel.disabled=watch.disabled=false;
  let active=false,video=null,currentStart=null,previousSlot=null;
