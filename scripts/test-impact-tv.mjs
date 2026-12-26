@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {readFileSync,existsSync} from 'node:fs';
+import {resolvePrograms,filterPrograms} from '../impact-tv/model.mjs';
+import {generate,exportKit} from '../marketing-controller/impact/model.mjs';
+const read=p=>JSON.parse(readFileSync(p,'utf8'));
+const selection=read('impact-tv/selection.json'),catalog=read('tv/cloud-media/catalog.json');
+const programs=resolvePrograms(selection,catalog);
+assert.equal(programs.length,selection.programs.length);
+assert.equal(programs.length,12);
+assert.equal(filterPrograms(programs,'mission').length,1);
+assert.equal(filterPrograms(programs,'all','Quiet Table').length,1);
+for(const p of programs){assert.ok(existsSync('.'+p.poster),p.poster);assert.ok(existsSync('.'+p.mediaPath),p.mediaPath);if(p.captionPath)assert.ok(existsSync('.'+p.captionPath),p.captionPath);}
+const bad={programs:[...catalog.programs.map((p,i)=>i===0?{...p,approved:false}:p)]};
+assert.ok(!resolvePrograms(selection,bad).some(p=>p.id===catalog.programs[0].id));
+assert.equal(resolvePrograms({programs:[{id:'test',poster:'/foo.jpg',category:'family'}]},{programs:[{id:'test',approved:true,mediaPath:'//unsafe.com/a.mp4',title:'test',description:'test'}]}).length,0);
+const input={org:'Sample mission',mission:'Education for families',story:'Learn about public resources',objective:'volunteers',destination:'https://example.org/volunteer',goal:'25 inquiries'};
+const kit=generate(input);
+assert.match(kit.social,/Explore volunteer opportunities/);
+assert.match(kit.metrics,/Confirmed volunteer registrations/);
+assert.match(exportKit(kit),/separate distribution approval required/);
+assert.throws(()=>generate({...input,destination:'javascript:alert(1)'}));
+assert.throws(()=>generate({...input,destination:'https://user:pass@example.org'}));
+assert.throws(()=>generate({...input,objective:'bad'}));
+for(const path of ['tv/index.html','tv/partners/index.html'])assert.match(readFileSync(path,'utf8'),/href="\/impact-tv\//);
+for(const path of ['marketing-controller/index.html','marketing-center/index.html'])assert.match(readFileSync(path,'utf8'),/href="\/marketing-controller\/impact\//);
+console.log('Impact TV and nonprofit campaign model checks passed.');

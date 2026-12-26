@@ -1,0 +1,13 @@
+import {generate,exportKit} from './model.mjs';
+const $=id=>document.getElementById(id),reviews=[...document.querySelectorAll('.review')],edits=['spot','social','email'];let kit=null;
+function feedback(msg){$('feedback').textContent=msg}
+function controls(){const checked=!!kit&&reviews.every(x=>x.checked);$('download').disabled=!checked;$('copy').disabled=!checked}
+function resetReview(){reviews.forEach(x=>x.checked=false);controls()}
+function invalidate(){$('kit').hidden=true;kit=null;$('summary').textContent='Generate a new campaign kit to reflect changes to your brief.';resetReview()}
+$('brief').addEventListener('input',invalidate);
+$('sample').addEventListener('click',()=>{invalidate();$('org').value='MEDTells Autism Family Support';$('mission').value='Raise awareness of family support resources for the autism community.';$('objective').value='awareness';$('story').value='Explore the existing Autism Family Support initiative and learn about the proposed family sponsorship program through the official initiative page.';$('destination').value='https://medtells.com/autism-family-support/';$('goal').value='Encourage visits to the official family support information page.';feedback('Example loaded. Review the brief, then generate.')});
+$('brief').addEventListener('submit',e=>{e.preventDefault();try{kit=generate(Object.fromEntries(['org','mission','objective','story','destination','goal'].map(k=>[k,$(k).value])));$('summary').textContent=kit.objective+' · '+kit.org;for(const id of edits)$(id).value=kit[id];for(const id of ['plan','metrics'])$(id).textContent=kit[id];$('kit').hidden=false;resetReview();feedback('Draft kit generated. Review all copy and complete the checklist.')}catch(err){invalidate();feedback(err.message)}});
+for(const id of edits)$(id).addEventListener('input',()=>{if(kit)kit[id]=$(id).value;resetReview()});reviews.forEach(x=>x.addEventListener('change',controls));
+function reviewed(){return kit&&reviews.every(x=>x.checked)}
+$('download').addEventListener('click',()=>{if(!reviewed())return;const url=URL.createObjectURL(new Blob([exportKit(kit)],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='medtells-impact-campaign.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);feedback('Reviewed kit exported. No distribution has been initiated.')});
+$('copy').addEventListener('click',async()=>{if(!reviewed())return;try{await navigator.clipboard.writeText(exportKit(kit));feedback('Reviewed kit copied. No distribution has been initiated.')}catch{feedback('Clipboard unavailable. Use Export reviewed kit instead.')}});
