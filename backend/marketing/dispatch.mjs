@@ -26,6 +26,19 @@ export async function manage(req,env,user){
   const len=Number(req.headers.get('Content-Length'));
   if(!len||len>20000)return invalid();
   const b=await req.json().catch(()=>null);
+  if(b?.action==='checkFacebook'&&user){
+    if(!env.LIMIT||!(await env.LIMIT.limit({key:'check-medtells-facebook'})).success)return response({},429);
+    const a=account(env,0,'Facebook');
+    if(!a||a.token==='PASTE_TOKEN_HERE')return response({facebook:'missing'});
+    try{
+      const r=await fetch('https://graph.facebook.com/v24.0/me?fields=id',{
+        headers:{Authorization:'Bearer '+a.token},redirect:'error',signal:AbortSignal.timeout(8000)
+      });
+      if(!r.ok)return response({facebook:[400,401,403].includes(r.status)?'rejected':'unavailable'});
+      const page=await r.json();
+      return response({facebook:page.id===a.id?'verified':'mismatch'});
+    }catch{return response({facebook:'unavailable'})}
+  }
   if(!b||typeof b.id!=='string'||!b.id||b.id.length>180)return invalid();
   if(['cancel','complete'].includes(b.action)){
     const cond=b.action==='cancel'?"state IN ('Scheduled','Manual')":"state='Manual'";

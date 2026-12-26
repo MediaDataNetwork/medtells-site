@@ -263,6 +263,23 @@
       el('p',!data?'Checking Facebook authorization…':data.targets[0].Facebook?
         'Page credentials configured. Review the destination before authorizing any post.':
         'Page saved. Automatic posting requires a matching MEDTells Page authorization.',card);
+      const check=button('Verify Facebook connection',card,async()=>{
+        check.disabled=true;
+        result.textContent='Checking Page identity with Meta…';
+        try{
+          const {facebook}=await read({action:'checkFacebook'});
+          result.textContent=({
+            verified:'Meta confirmed the MEDTells, Inc. Page ID. Posting permissions were not tested.',
+            missing:'The Facebook secret is missing or incomplete. Check the Page ID and token in Cloudflare.',
+            mismatch:'The credential belongs to a different account. Replace it with the MEDTells Page token.',
+            rejected:'Meta declined the check. Review the Page token and permissions.',
+            unavailable:'Meta could not be reached. Try again later.'
+          })[facebook]||'Page identity could not be confirmed.';
+        }catch{result.textContent='Check your sign-in and retry in a minute.'}
+        finally{check.disabled=false;}
+      });
+      const result=el('p','Checks the saved Page token without publishing anything.',card);
+      result.setAttribute('role','status');
       const review=el('details','',card);
       el('summary','Review Autism 360 Reel • 30 seconds',review);
       const reelLink=el('a','Open Marketing Media Library to review Reel',review);

@@ -128,3 +128,27 @@ for(const channel of [...channels,'Email','X']){
   assert.equal(db.prepare('SELECT state FROM deliveries WHERE id=?').get(id).state,'Cancelled');
 }
 console.log('Seven-channel manual reminders, approvals, duplicate protection and edits passed');
+
+{
+  const original=globalThis.fetch;
+  const checkEnv={LIMIT:{limit:async()=>({success:true})}};
+  const check=()=>manage(new Request(origin+'/api/deliveries',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json','Content-Length':'26'},body:JSON.stringify({action:'checkFacebook'})}),checkEnv,{kind:'executive'}).then(r=>r.json());
+  try{
+    assert.deepEqual(await check(),{facebook:'missing'});
+    const id='1533072333220260';
+    checkEnv.SOCIAL_0_FACEBOOK=JSON.stringify({id,token:'sample-only'});
+    for(const [status,page,expected] of [[200,id,'verified'],[200,'123','mismatch'],[401,null,'rejected'],[503,null,'unavailable']]){
+      let calls=0;
+      globalThis.fetch=async(url,opts)=>{
+        calls++;
+        assert.equal(url,'https://graph.facebook.com/v24.0/me?fields=id');
+        assert.equal(opts.method||'GET','GET');
+        assert.equal(opts.headers.Authorization,'Bearer sample-only');
+        assert.equal(opts.redirect,'error');
+        return Response.json({id:page},{status});
+      };
+      assert.deepEqual(await check(),{facebook:expected});
+      assert.equal(calls,1);
+    }
+  }finally{globalThis.fetch=original}
+}
