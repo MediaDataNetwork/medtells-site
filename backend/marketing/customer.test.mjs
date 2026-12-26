@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {createHash,generateKeyPairSync,sign,randomBytes} from 'node:crypto';
+import {customerRoute} from './customer.mjs';
+import worker from './worker.mjs';
+import {origin} from './auth.mjs';
+const db=new DatabaseSync(':memory:');
+db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+const migration=readFileSync(new URL('./customer-schema.sql',import.meta.url),'utf8');db.exec(migration);db.exec(migration);
+const DB={prepare(query){
+  const statement=db.prepare(query);let params=[];
+  return {bind(...p){params=p;return this},first:()=>statement.get(...params),all:()=>({results:statement.all(...params)}),run:()=>({meta:statement.run(...params)})}
+},batch(statements){db.exec('BEGIN');try{const result=statements.map(s=>s.run());db.exec('COMMIT');return result}catch(e){db.exec('ROLLBACK');throw e}}};
+const env={DB,LIMIT:{limit:async()=>({success:true})},ASSETS:{fetch:async r=>new Response(readFileSync(new URL('../../marketing-controller'+new URL(r.url).pathname,import.meta.url)),{headers:{'Content-Type':'text/html'}})}};
+const owner={kind:'master-owner-v1'};
+const req=(path,data,cookie='',source=origin)=>new Request(origin+path,{method:data===undefined?'GET':'POST',body:data===undefined?undefined:JSON.stringify(data),headers:{Cookie:cookie,...(data===undefined?{}:{Origin:source,'Content-Type':'application/json'})}});
+const call=(path,data,cookie='',platform=null,source=origin)=>customerRoute(req(path,data,cookie,source),env,platform);
+const getCookie=r=>r.headers.get('Set-Cookie')?.split(';')[0];
+const asJSON=async(r,status)=>{assert.equal(r.status,status,await r.clone().text());return r.json()};
+const makeCompany=async name=>asJSON(await call('/customer-admin/api/tenants',{name},'',owner),201);
+assert.equal((await call('/customer-admin/api/tenants',{name:'Unauthorized'})).status,403);
+assert.equal((await worker.fetch(req('/customer-admin/api/tenants'),env)).status,403);
+const a=await makeCompany('Alpha Test'),b=await makeCompany('Beta Test');
+assert.notEqual(a.tenant,b.tenant);assert.equal(a.invite.length,43);
+assert.equal((await call('/customer/auth/register/begin',{invite:'a'.repeat(43),name:'Unknown'})).status,403);
+assert.equal((await call('/customer/auth/register/begin',{invite:a.invite,name:'Alice'},'',null,'https://other.invalid')).status,403);
+const H=x=>createHash('sha256').update(x).digest(),B=Buffer.from.bind(Buffer),enc=x=>B(x).toString('base64url'),rp=H(new URL(origin).hostname);
+function authenticator(){
+  const {privateKey,publicKey}=generateKeyPairSync('ec',{namedCurve:'P-256'}),{x,y}=publicKey.export({format:'jwk'}),cid=randomBytes(32);
+  const pk=Buffer.concat([B('a5010203262001215820','hex'),B(x,'base64url'),B('225820','hex'),B(y,'base64url')]);
+  return {cid,privateKey,pk};
+}
+async function passkey(auth,invite,name,register=true){
+  const purpose=register?'register':'login',base='/customer/auth/'+purpose+'/',data=register?{invite,name}:{};
+  const begin=await call(base+'begin',data);
+  const challengeCookie=getCookie(begin),opts=await asJSON(begin,200);
+  assert.equal(opts.rp?.id||opts.rpId,new URL(origin).hostname);
+  assert.match(challengeCookie,/^__Host-mc_challenge=/);
+  const client=B(JSON.stringify({type:register?'webauthn.create':'webauthn.get',origin,challenge:opts.challenge}));
+  const flags=register?69:5,ad=Buffer.concat([rp,B([flags,0,0,0,0])]);
+  const response={clientDataJSON:enc(client)};
+  if(register){
+    const bytes=Buffer.concat([ad,Buffer.alloc(16),B([0,32]),auth.cid,auth.pk]);
+    response.attestationObject=enc(Buffer.concat([B('a363666d74646e6f6e656761747453746d74a068617574684461746158','hex'),B([bytes.length]),bytes]));
+  }else{
+    response.authenticatorData=enc(ad);response.signature=enc(sign('sha256',Buffer.concat([ad,H(client)]),auth.privateKey));
+  }
+  const payload={...data,response:{id:enc(auth.cid),rawId:enc(auth.cid),type:'public-key',response,clientExtensionResults:{}}};
+  const result=await call(base+'finish',payload,challengeCookie);
+  assert.equal((await call(base+'finish',payload,challengeCookie)).status,403);
+  return result;
+}
+const authA=authenticator(),authB=authenticator();
+const aReg=await passkey(authA,a.invite,'Alice');
+await asJSON(aReg,201);const ca=getCookie(aReg);
+assert.match(aReg.headers.get('Set-Cookie'),/HttpOnly; Secure; SameSite=Strict/);
+const bReg=await passkey(authB,b.invite,'Bob');await asJSON(bReg,201);const cb=getCookie(bReg);
+assert.equal((await call('/customer/auth/register/begin',{invite:a.invite,name:'Replay'})).status,403);
+assert.deepEqual(await asJSON(await call('/customer/api/session',undefined,ca),200),{tenant:'Alpha Test',name:'Alice',role:'owner'});
+assert.deepEqual(await asJSON(await call('/customer/api/session',undefined,cb),200),{tenant:'Beta Test',name:'Bob',role:'owner'});
+assert.equal((await call('/customer/api/campaigns')).status,403);
+assert.equal((await call('/customer/api/campaigns',undefined,'__Host-mt_session='+randomBytes(32).toString('base64url'))).status,403);
+assert.equal((await worker.fetch(req('/api/planner',undefined,ca),env)).status,403);
+assert.equal((await worker.fetch(req('/customer-admin/api/tenants',undefined,ca),env)).status,403);
+assert.equal((await worker.fetch(req('/customer/',undefined),env)).status,200);
+assert.equal((await worker.fetch(req('/customer.html',undefined),env)).status,403);
+const draft={title:'Alpha private draft',content:'Synthetic content',channel:'Facebook',planned_date:'2027-01-01'};
+const created=await asJSON(await call('/customer/api/campaigns',{...draft,tenant_id:b.tenant},ca),201);
+assert.equal((await asJSON(await call('/customer/api/campaigns',undefined,cb),200)).campaigns.length,0);
+assert.equal((await asJSON(await call('/customer/api/campaigns',undefined,ca),200)).campaigns.length,1);
+assert.equal((await call('/customer/api/campaigns/'+created.id+'/edit',{...draft,title:'Stolen',revision:1},cb)).status,404);
+assert.equal((await call('/customer/api/campaigns/'+created.id+'/state',{state:'ready',revision:1},cb)).status,404);
+assert.equal((await call('/customer/api/campaigns/'+created.id+'/state',{state:'ready',revision:1},ca)).status,200);
+assert.equal((await call('/customer/api/campaigns/'+created.id+'/state',{state:'draft',revision:1},ca)).status,409);
+assert.equal((await call('/customer/api/campaigns',{...draft,title:'Wrong origin'},ca,null,'https://other.invalid')).status,403);
+const viewerInvite=await asJSON(await call('/customer/api/invite',{role:'viewer'},ca),201);
+const viewerAuth=authenticator(),vreg=await passkey(viewerAuth,viewerInvite.invite,'Viewer');await asJSON(vreg,201);const cv=getCookie(vreg);
+assert.equal((await call('/customer/api/campaigns',undefined,cv)).status,200);
+assert.equal((await call('/customer/api/campaigns',draft,cv)).status,403);
+assert.equal((await call('/customer/api/members',undefined,cv)).status,404);
+assert.equal((await call('/customer/api/invite',{role:'owner'},ca)).status,403);
+const viewer=(await asJSON(await call('/customer/api/members',undefined,ca),200)).members.find(m=>m.role==='viewer');
+assert.equal((await call('/customer/api/members/suspend',{id:viewer.id},cb)).status,404);
+assert.equal((await call('/customer/api/members/suspend',{id:viewer.id},ca)).status,200);
+assert.equal((await call('/customer/api/session',undefined,cv)).status,403);
+assert.equal((await passkey(viewerAuth,null,null,false)).status,403);
+const editorInvite=await asJSON(await call('/customer/api/invite',{role:'editor'},ca),201);
+const editorAuth=authenticator(),ereg=await passkey(editorAuth,editorInvite.invite,'Editor');await asJSON(ereg,201);const ce=getCookie(ereg);
+assert.equal((await call('/customer/api/campaigns/'+created.id+'/edit',{...draft,revision:2},ce)).status,409);
+assert.equal((await call('/customer/api/campaigns/'+created.id+'/state',{state:'draft',revision:2},ce)).status,403);
+assert.equal((await call('/customer/api/campaigns',{...draft,title:'Editor draft'},ce)).status,201);
+const again=await passkey(authA,null,null,false);await asJSON(again,200);const ca2=getCookie(again);
+assert.equal((await call('/customer/auth/logout',{},ca2)).status,200);
+assert.equal((await call('/customer/api/session',undefined,ca2)).status,403);
+assert.equal((await call('/customer-admin/api/status',{tenant:a.tenant,status:'suspended'},'',owner)).status,200);
+assert.equal((await call('/customer/api/session',undefined,ca)).status,403);
+assert.equal((await call('/customer/api/session',undefined,ce)).status,403);
+assert.equal((await call('/customer/api/session',undefined,cb)).status,200);
+assert.equal((await passkey(authA,null,null,false)).status,403);
+assert.equal((await call('/customer-admin/api/status',{tenant:a.tenant,status:'active'},'',owner)).status,200);
+assert.equal((await call('/customer/api/session',undefined,ca)).status,403);
+assert.equal((await passkey(authA,null,null,false)).status,200);
+assert.equal(db.prepare('SELECT COUNT(*) n FROM customer_audit WHERE tenant_id=?').get(a.tenant).n>0,true);
+assert.equal(db.prepare('SELECT COUNT(*) n FROM marketing_keys').get().n,0);
+console.log('Customer workspaces: cryptographic enrollment, tenant boundaries, role checks, revocation, replay protection and executive isolation passed.');

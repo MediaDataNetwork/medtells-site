@@ -29,7 +29,7 @@ jobs:
           node-version: '24'
       - name: Test private workspace
         working-directory: backend/marketing
-        run: npm ci --ignore-scripts --no-audit && node training.test.mjs && node test.mjs && node publishing.test.mjs && node owner-sso.test.mjs && node --check ../../marketing-controller/planner.js && node --check ../../marketing-controller/publishing.js
+        run: npm ci --ignore-scripts --no-audit && node training.test.mjs && node test.mjs && node publishing.test.mjs && node owner-sso.test.mjs && node customer.test.mjs && node --check ../../marketing-controller/customer.js && node --check ../../marketing-controller/planner.js && node --check ../../marketing-controller/publishing.js
       - name: Build isolated Worker
         working-directory: backend/marketing
         run: |
@@ -160,6 +160,24 @@ jobs:
           except (ValueError,TypeError,CookieError):
               cookie_ok=False
           check('Passkey challenge endpoint',response,status==200 and challenge_ok and cookie_ok and 'no-store' in headers.get('Cache-Control','').lower())
+          portal=request('/customer/')
+          status,body,headers=portal
+          check('Customer workspace sign-in',portal,status==200 and b'Business workspace' in body and b'Join company and create passkey' in body and 'text/html' in headers.get('Content-Type','').lower())
+          for name,path in [('Anonymous customer session denied','/customer/api/session'),('Anonymous customer campaigns denied','/customer/api/campaigns'),('Anonymous customer administration denied','/customer-admin/api/tenants')]:
+              response=request(path)
+              check(name,response,auth_denial(*response))
+          response=request('/customer/auth/login/begin',b'{}')
+          status,body,headers=response
+          opts=json_body(body)
+          challenge_ok=isinstance(opts,dict) and isinstance(opts.get('challenge'),str) and bool(re.fullmatch(r'[A-Za-z0-9_-]{32,}',opts['challenge'])) and opts.get('rpId')==hostname and opts.get('userVerification')=='required'
+          try:
+              cookies=SimpleCookie()
+              cookies.load(headers.get('Set-Cookie',''))
+              cookie=cookies.get('__Host-mc_challenge')
+              cookie_ok=bool(cookie and cookie['secure'] and cookie['httponly'] and cookie['path']=='/' and cookie['samesite'].lower()=='strict' and not cookie['domain'] and cookie['max-age']=='180' and re.fullmatch(r'[A-Za-z0-9_-]{43}',cookie.value))
+          except (ValueError,TypeError,CookieError):
+              cookie_ok=False
+          check('Customer passkey challenge',response,status==200 and challenge_ok and cookie_ok and 'no-store' in headers.get('Cache-Control','').lower())
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
               out.write('## Live marketing workspace checks\n\n')
               for name,status,passed,detail in checks:
@@ -169,3 +187,4 @@ jobs:
               print(f'{name}: {"PASS" if passed else "FAIL"} (HTTP {status or "network error"}; {detail})')
           assert all(item[2] for item in checks), 'Live verification failed; investigate the reported response class before declaring the release healthy.'
           PY
+

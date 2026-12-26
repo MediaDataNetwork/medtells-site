@@ -7,6 +7,7 @@ import {television} from './television.mjs';
 import {ownerSSO,ownerActive} from './owner-sso.mjs';
 import {manage,dispatch} from './dispatch.mjs';
 import {origin,auth,executive} from './auth.mjs';
+import {customerRoute} from './customer.mjs';
 // This entry point must run before every static asset and API request.
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'};
 const reply=(status,data={})=>Response.json(data,{status,headers});
@@ -35,6 +36,7 @@ async function campaignLink(request,env,url){
 export default {async scheduled(event,env){await dispatch(env)},async fetch(request,env){
   const url=new URL(request.url);
   if(url.origin!==origin||!env.DB)return reply(403);
+  if(url.pathname.startsWith('/customer/'))return customerRoute(request,env);
   if(url.pathname.startsWith('/r/'))return campaignLink(request,env,url);
   if(['/tv-feed','/tv-count'].includes(url.pathname)){
     try{return await television(request,env,null)}catch{return reply(503)}
@@ -44,6 +46,7 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
   const publicAsset=['/signin.js','/planner.css'].includes(url.pathname);
   const identity=!publicAsset&&await executive(request,env.DB);
   const user=await ownerActive(request,env,identity)?identity:null;
+  if(url.pathname==='/customer-admin/'||url.pathname.startsWith('/customer-admin/api/'))return customerRoute(request,env,user);
   if(!user&&!publicAsset){
     if(request.method!=='GET'||url.pathname!=='/')return reply(403);
     const res=await env.ASSETS.fetch(new Request(origin+'/signin.html'));
@@ -145,7 +148,8 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
   const html=await asset.text();
   if(!html.includes('<body>'))return reply(503);
   out.set('Content-Security-Policy',"default-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'");
-  return new Response(html.replace("default-src 'self'; object-src", "default-src 'self'; media-src 'self' blob:; object-src").replace('</head>','<script defer src="/publishing.js"></script></head>').replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('MEDTells campaign studio ↗</a>','MEDTells campaign studio ↗</a><button id="logout">Sign out</button>').replace('<main>','<main>'+(user.kind==='master-owner-v1'?'<a href="/executive">Executive report →</a> · <a href="/tv-studio.html">Open TV Studio →</a>':'')).replace('<body>','<body data-storage="d1">'),{headers:out});
+  return new Response(html.replace("default-src 'self'; object-src", "default-src 'self'; media-src 'self' blob:; object-src").replace('</head>','<script defer src="/publishing.js"></script></head>').replace(/<p id="privateLink">.*?<\/p>/,'').replace('href="/master-admin/"','href="https://medtells.com/master-admin/"').replace('href="/marketing-center/"','href="https://medtells.com/marketing-center/"').replace('MEDTells campaign studio ↗</a>','MEDTells campaign studio ↗</a><button id="logout">Sign out</button>').replace('<main>','<main>'+(user.kind==='master-owner-v1'?'<a href="/executive">Executive report →</a> · <a href="/tv-studio.html">Open TV Studio →</a> · <a href="/customer-admin/">Customer administration →</a>':'')).replace('<body>','<body data-storage="d1">'),{headers:out});
 }};
+
 
 
