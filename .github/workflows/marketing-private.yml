@@ -85,41 +85,87 @@ jobs:
       - name: Verify live sign-in and private API protections
         run: |
           python3 - <<'PY'
-          import json, urllib.request, urllib.error, os
+          import json, urllib.request, urllib.error, urllib.parse, os, re
+          from http.cookies import SimpleCookie, CookieError
           origin = 'https://medtells-marketing-protected.scoryell.workers.dev'
+          hostname = urllib.parse.urlsplit(origin).hostname
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self,*args,**kwargs):
                   return None
           client = urllib.request.build_opener(NoRedirect)
-          def request(path, data=None):
-              headers = {'Origin':origin, 'Content-Type':'application/json'} if data is not None else {}
+          def request(path, data=None, source=origin):
+              headers = {'Accept':'application/json' if data is not None or path.startswith('/api/') else 'text/html,*/*'}
+              if data is not None:
+                  headers.update({'Origin':source,'Content-Type':'application/json'})
+              req=urllib.request.Request(origin+path, data=data, headers=headers)
               try:
-                  with client.open(urllib.request.Request(origin+path, data=data, headers=headers),timeout=25) as r:
-                      return r.status,r.read(131072)
+                  with client.open(req,timeout=25) as r:
+                      return r.status,r.read(131072),r.headers
               except urllib.error.HTTPError as e:
-                  return e.code,b''
+                  try:
+                      return e.code,e.read(131072),e.headers
+                  finally:
+                      e.close()
               except (urllib.error.URLError,TimeoutError):
-                  return 0,b''
+                  return 0,b'',{}
+          def json_body(body):
+              try:
+                  return json.loads(body)
+              except (ValueError,UnicodeError):
+                  return None
+          def app_denial(status,body,headers):
+              return (status==403 and json_body(body)=={} and
+                      'application/json' in headers.get('Content-Type','').lower() and
+                      'no-store' in headers.get('Cache-Control','').lower() and
+                      headers.get('X-Frame-Options','').upper()=='DENY')
+          def auth_denial(status,body,headers):
+              return (status==403 and json_body(body)=={'error':'Not authorized'} and
+                      'application/json' in headers.get('Content-Type','').lower() and
+                      'no-store' in headers.get('Cache-Control','').lower())
+          def classification(status,body,headers):
+              if status==0:
+                  return 'network/TLS failure before an HTTP response'
+              if headers.get('cf-mitigated','').lower()=='challenge':
+                  return 'Cloudflare edge challenge; application response not verified'
+              if app_denial(status,body,headers) or auth_denial(status,body,headers):
+                  return 'application-shaped denial'
+              if status==403:
+                  return 'unrecognized HTTP 403; application response not verified'
+              if status>=500:
+                  return 'service/runtime error; inspect Worker and binding health'
+              if 300<=status<400:
+                  return 'unexpected redirect; destination not followed'
+              return 'HTTP response did not match expected contract'
           checks=[]
-          status,body=request('/')
-          checks.append(('Executive sign-in page',status,status==200 and b'Executive sign-in' in body))
-          status,_=request('/api/planner')
-          checks.append(('Anonymous campaign API denied',status,status==403))
-          status,_=request('/api/deliveries')
-          checks.append(('Anonymous delivery API denied',status,status==403))
-          status,body=request('/auth/login/begin',b'{}')
+          def check(name,response,passed):
+              status,body,headers=response
+              checks.append((name,status,bool(passed),'verified' if passed else classification(status,body,headers)))
+          page=request('/')
+          status,body,headers=page
+          check('Executive sign-in page',page,status==200 and b'Executive sign-in' in body and b'Sign in with a passkey' in body and 'text/html' in headers.get('Content-Type','').lower())
+          for name,path in [('Anonymous campaign API denied','/api/planner'),('Anonymous delivery API denied','/api/deliveries'),('Anonymous dashboard asset denied','/planner.js')]:
+              response=request(path)
+              check(name,response,app_denial(*response))
+          response=request('/auth/login/begin',b'{}',source='https://example.invalid')
+          check('Cross-origin challenge request denied',response,auth_denial(*response))
+          response=request('/auth/login/begin',b'{}')
+          status,body,headers=response
+          opts=json_body(body)
+          challenge_ok=isinstance(opts,dict) and isinstance(opts.get('challenge'),str) and bool(re.fullmatch(r'[A-Za-z0-9_-]{32,}',opts['challenge'])) and opts.get('rpId')==hostname and opts.get('userVerification')=='required'
           try:
-              challenge=json.loads(body).get('challenge')
-              challenge_ok=isinstance(challenge,str) and len(challenge)>=32
-          except (ValueError,AttributeError):
-              challenge_ok=False
-          checks.append(('Passkey challenge endpoint',status,status==200 and challenge_ok))
+              cookies=SimpleCookie()
+              cookies.load(headers.get('Set-Cookie',''))
+              cookie=cookies.get('__Host-mt_challenge')
+              cookie_ok=bool(cookie and cookie['secure'] and cookie['httponly'] and cookie['path']=='/' and cookie['samesite'].lower()=='strict' and not cookie['domain'] and cookie['max-age']=='180' and re.fullmatch(r'[A-Za-z0-9_-]{43}',cookie.value))
+          except (ValueError,TypeError,CookieError):
+              cookie_ok=False
+          check('Passkey challenge endpoint',response,status==200 and challenge_ok and cookie_ok and 'no-store' in headers.get('Cache-Control','').lower())
           with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
               out.write('## Live marketing workspace checks\n\n')
-              for name,status,passed in checks:
-                  out.write(f'- {name}: {"PASS" if passed else "FAIL"} (HTTP {status or "network error"})\n')
-              out.write('\nNo account credentials, tokens, private campaign data or challenge values are logged. No social posts are sent. Successful challenge initiation is not proof of a completed device sign-in.\n')
-          for name,status,passed in checks:
-              print(f'{name}: {"PASS" if passed else "FAIL"} (HTTP {status or "network error"})')
-          assert all(item[2] for item in checks), 'Live verification failed; inspect production before claiming deployment success.'
+              for name,status,passed,detail in checks:
+                  out.write(f'- {name}: {"PASS" if passed else "FAIL"} (HTTP {status or "network error"}; {detail})\n')
+              out.write('\nNo account credentials, cookies, tokens, private campaign data, response bodies or challenge values are logged. No social posts are sent. Successful challenge initiation is not proof of a completed device sign-in. An unrecognized 403 is never accepted as proof that the application protected its private data.\n')
+          for name,status,passed,detail in checks:
+              print(f'{name}: {"PASS" if passed else "FAIL"} (HTTP {status or "network error"}; {detail})')
+          assert all(item[2] for item in checks), 'Live verification failed; investigate the reported response class before declaring the release healthy.'
           PY
