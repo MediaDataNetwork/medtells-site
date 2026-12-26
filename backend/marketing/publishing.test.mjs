@@ -103,3 +103,24 @@ assert.equal(item.receipt,'external-schedule');
 assert.equal((await post({action:'externalPublished',id:item.id,confirm:true})).status,200);
 assert.equal((await post(external)).status,409);
 console.log('External schedule tracking, duplicate prevention and no-send tests passed');
+
+for(const channel of [...channels,'Email','X']){
+  const c={...campaigns[0],channel,brand:0,id:'manual-'+channel,status:'Draft'};
+  campaigns.push(c);save();
+  const task={action:'remind',id:c.id,time:'12:30',revision:0,confirm:true};
+  assert.equal((await post(task)).status,409);
+  c.status='Approved';save();
+  for(const changes of [{revision:5},{time:'09:03'},{confirm:false}])
+    assert.equal((await post({...task,...changes})).status,409);
+  const saved=await post(task);
+  assert.equal(saved.status,201);
+  const id=(await saved.json()).id;
+  assert.equal((await post(task)).status,409);
+  db.prepare('UPDATE deliveries SET due=unixepoch()-30 WHERE id=?').run(id);
+  await dispatch(env);
+  assert.equal(db.prepare("SELECT state FROM deliveries WHERE id=?").get(id).state,"Manual");
+  assert.equal(attempts,1);
+  c.content+=' revised';save();
+  assert.equal(db.prepare('SELECT state FROM deliveries WHERE id=?').get(id).state,'Cancelled');
+}
+console.log('Seven-channel manual reminders, approvals, duplicate protection and edits passed');

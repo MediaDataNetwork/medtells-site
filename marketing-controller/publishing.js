@@ -37,6 +37,10 @@
       controls.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===index));b.style.opacity=i===index?'1':'.78';});
       if(scroll)workspace.scrollIntoView({block:'start'});
     };
+    window.openMarketingSection=label=>{
+      const i=groups.findIndex(g=>g[0]===label);
+      if(i>=0)show(i,true);
+    };
     groups.forEach(([label],i)=>{const b=el('button',label,workspace);b.type='button';styleAction(b);controls.push(b);b.onclick=()=>show(i,true);});
     const revealTarget=target=>{if(!target)return;const i=groups.findIndex(g=>g[1].some(n=>n&&(n===target||n.contains(target))));if(i>=0)show(i);};
     main.addEventListener('click',e=>{
@@ -64,7 +68,7 @@
     el('p','All businesses, vendors, products and services use this one Google Drive library. Open it to upload, preview or download original media. No additional MEDTells size limit applies. Campaign attachment is not automatic.',library);
   };
 
-  const instructions=[["1. Sign in","Sign in as Owner at medtells.com/master-admin/ and open Marketing Orchestrator. Return to Master Controller if authorization expires."],["2. Select a business","Choose one of the five businesses and select or create the product or service."],["3. Generate campaign copy","Open Gemini Marketing AI, select the business campaign, generate and copy the draft into the campaign editor. AI drafts are not automatically saved."],["4. Prepare and save","Enter title, channel, date and copy. Save the draft or use Campaign Scheduler to create scheduled campaign drafts."],["5. Select media","Open Download / Select Media in the centralized Google Drive library. Check media and rights. Media is not automatically attached."],["6. Review before approval","Find the saved campaign and open Review Completed Campaign. Review copy, destination and schedule. Check the confirmation and approve only when satisfied. Approval alone does not publish."],["7. Authorize delivery","Reopen the approved review, check confirmation and open Review delivery. Verify actual account, time and media. Authorize public post only when ready. Unconnected channels and TikTok require manual posting."],["8. Monitor and troubleshoot","Check Delivery queue and verify publication on the network. Cancel pending deliveries if needed. For Gemini errors, sign in again or use Test All 9 Gemini Functions. Keep free-tier billing and do not use Vertex AI. Never submit patient or confidential information."]];
+  const instructions=[["1. Sign in","Sign in as Owner at medtells.com/master-admin/ and open Marketing Orchestrator. Return to Master Controller if authorization expires."],["2. Select a business","Choose one of the five businesses and select or create the product or service."],["3. Generate campaign copy","In MEDTells, open Growth Studio. Use a free local template or confirm a potentially billable OpenAI request. Transfer the caption to Campaign creator. Optional voiceover files stay on this device."],["4. Prepare and save","Enter title, channel, date and copy. Save the draft or use Campaign Scheduler to create scheduled campaign drafts."],["5. Select media","Open Download / Select Media in the centralized Google Drive library. Check media and rights. Media is not automatically attached."],["6. Review before approval","Find the saved campaign and open Review and approve draft. Review copy, destination and schedule. Check the confirmation and approve only when satisfied. Approval alone does not publish."],["7. Authorize delivery","Open Review delivery & manual tasks. Check the review box. Add a manual task and download its calendar reminder, or open Review delivery for connected accounts. Verify actual account, time and media. Authorize public post only when ready. Unconnected channels and TikTok require manual posting."],["8. Monitor and troubleshoot","Check Delivery queue and verify publication on the network. Cancel pending deliveries if needed. After a campaign, enter cumulative results under Record campaign results. Download the current business results from Overview. Calendar files must be updated manually if tasks change. For Gemini errors, sign in again or use Test All 9 Gemini Functions. Keep free-tier billing and do not use Vertex AI. Never submit patient or confidential information."]];
   const help=el('details','',document.querySelector('main'));
   help.id='how-to-operate';
   document.querySelector('main').prepend(help);
@@ -72,8 +76,8 @@
   el('h2','MEDTells Marketing Orchestrator — Operating Manual',help);
   for(const [heading,body] of instructions){el('h3',heading,help);el('p',body,help);}
   const jump=el('a','Go to saved campaigns for review',help);jump.href='#queue';jump.className='btn secondary';
-  const download=el('button','Download operating manual (Word-compatible)',help);download.type='button';
-  download.onclick=()=>{
+  const manualDownload=el('button','Download operating manual (Word-compatible)',help);manualDownload.type='button';
+  manualDownload.onclick=()=>{
     const doc=['<html><head><meta charset="utf-8"></head><body><h1>MEDTells Marketing Orchestrator — How To Operate</h1>',...instructions.map(([h,p])=>'<h2>'+h+'</h2><p>'+p+'</p>'),'</body></html>'].join('');
     const url=URL.createObjectURL(new Blob([doc],{type:'application/msword'}));
     const link=document.createElement('a');link.href=url;link.download='MEDTells-How-To-Operate.doc';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -210,9 +214,34 @@
     if(n!==requestNumber)return;
     data=value;render();
   };
+  const readiness=el('article','',$('brandTitle').closest('section'));
+  function renderReadiness(){
+    readiness.replaceChildren();
+    el('h3','Publishing status • '+businesses[brand][0],readiness);
+    if(!data){
+      el('p','Schedule unavailable. Refresh or sign in again before relying on the queue.',readiness);
+      button('Check connections',readiness,()=>refreshDelivery());return;
+    }
+    const channels=el('div','',readiness);channels.className='grid';
+    for(const channel of ['Facebook','Instagram','LinkedIn','YouTube','TikTok','Email','X']){
+      const card=el('div','',channels);card.className='metric';
+      el('strong',channel,card);
+      const automatic=!['TikTok','Email','X'].includes(channel);
+      el('div',!automatic?'Manual only':!data.targets[brand][channel]?'Not connected':!data.enabled?'Configured • posting off':'Configured • verify before posting',card);
+    }
+    const rows=data.rows.filter(j=>j.brand===brand),now=Date.now()/1000;
+    const active=rows.filter(j=>['Scheduled','Manual','Review','Sending','Accepted'].includes(j.state)).sort((a,b)=>a.due-b.due);
+    const due=active.filter(j=>j.state==='Review'||j.due<=now);
+    el('p',due.length+' due or needing review • '+active.length+' open. Manual reminders never send a post. Connection settings do not verify a working token.',readiness);
+    for(const j of [...new Set([...due,...active])].slice(0,4))el('p',j.title+' • '+j.channel+' • '+dateText(j.due)+' • '+j.state,readiness);
+    button('Create or review drafts',readiness,()=>window.openMarketingSection('Create & Review Campaigns'));
+    button('Open delivery queue',readiness,()=>{window.openMarketingSection('Schedule & Publish');section.scrollIntoView()});
+    button('Refresh status',readiness,()=>refreshDelivery()).className='secondary';
+  }
   let releaseVideo=()=>{};
   window.showDelivery=()=>{
     releaseVideo();
+    renderReadiness();
     renderLibrary();
     renderScheduler();
     section.replaceChildren();
@@ -257,6 +286,14 @@
     }
     if(!data){el('p','Delivery information unavailable. Refresh the queue or sign in again.',section);return}
     const targets=data.targets[brand];
+    const setup=el('details','',section);
+    el('summary','Connection setup and verification',setup);
+    el('p','Manual tasks work with no provider connection. Set up automated publishing only with an authorized business account. Keep tokens in Worker secrets, never in a campaign or backup.',setup);
+    for(const ch of ['Facebook','Instagram','LinkedIn','YouTube']){
+      el('p',ch+' • SOCIAL_'+brand+'_'+ch.toUpperCase()+' • '+(targets[ch]?'Configured, verify destination and token before use.':'Missing or incomplete.')+
+        ({Facebook:' Text posts only.',Instagram:' Requires an approved JPEG media host.',LinkedIn:' Requires an authorized author.',YouTube:' Requires an approved MP4 media host.'})[ch],setup);
+    }
+    el('p','Email, X and TikTok require manual publishing. Review each network receipt. If a delivery is marked Review, check the destination before retrying.',setup);
     el('p',data.enabled?'Only confirmed posts to configured accounts can be sent.':'Automatic delivery is off. An administrator must configure accounts and enable delivery. TikTok stays manual.',section);
     const accounts=el('div','',section);accounts.className='grid';
     for(const [name,target] of Object.entries(targets)){
@@ -264,7 +301,10 @@
       el('strong',name,item);el('div',target?.id||'Not connected',item);
     }
     el('p','Check Review items on the network before attempting a new post. Accepted means uploaded to YouTube, with processing and visibility still to verify.',section);
-    const list=data.rows.filter(j=>j.brand===brand);
+    const list=data.rows.filter(j=>j.brand===brand).sort((a,b)=>{
+      const rank=j=>['Manual','Review','Scheduled','Sending','Accepted'].includes(j.state)?0:1;
+      return rank(a)-rank(b)||(rank(a)?b.due-a.due:a.due-b.due);
+    });
     if(!list.length)el('small','No scheduled deliveries for this business.',section);
     for(const j of list){
       const row=el('article','',section);
@@ -285,9 +325,17 @@
       if(['Scheduled','Manual'].includes(j.state))button('Cancel delivery',row,()=>{if(confirm('Cancel this queued delivery?'))update({action:'cancel',id:j.id})}).className='secondary';
       if(j.state==='Manual'){
         const c=db.campaigns.find(x=>x.id===j.campaign);
-        el('p','Publish in TikTok yourself, then mark this item complete.',row);
+        button('Download calendar reminder',row,()=>{
+          const stamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+          const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//MEDTells//Campaigns//EN','BEGIN:VEVENT',
+            'UID:'+j.id+'@medtells.com','DTSTAMP:'+stamp(Date.now()),'DTSTART:'+stamp(j.due*1000),
+            'DTEND:'+stamp((j.due+900)*1000),'SUMMARY:Manual '+j.channel+' task in MEDTells','CLASS:PRIVATE',
+            'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Review marketing queue','TRIGGER:-PT15M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+          download('marketing-task.ics',text,'text/calendar');
+        });
+        el('p',(j.due<=Date.now()/1000?'Due now. ':'Upcoming. ')+'Post manually on '+j.channel+' and confirm only after verifying delivery.',row);
         if(c)button('Copy caption',row,async()=>{try{await navigator.clipboard.writeText(c.content);notify('Caption copied.')}catch{alert('Copy the caption from the saved campaign.')}});
-        button('Mark manually posted',row,()=>{if(confirm('Have you posted this in TikTok?'))update({action:'complete',id:j.id})});
+        button('Mark manually posted',row,()=>{if(confirm('Have you verified delivery on '+j.channel+'?'))update({action:'complete',id:j.id})});
       }
     }
   };
@@ -305,11 +353,21 @@
       if(outside)el('small','Check the network before making changes. Editing this draft does not change the external post.',n);
       return;
     }
+    const reminder=el('details','',n);
+    el('summary','Plan manual posting • no automatic send',reminder);
+    el('p','Choose a time from one minute to 90 days ahead. This adds a manual task to the queue. Import the calendar file for a device alert. Changes here do not sync to downloaded calendars.',reminder);
+    const clockInput=el('input','',el('label',c.date+' • Pacific time, 5-minute increments',reminder));
+    clockInput.type='time';clockInput.step='300';clockInput.required=true;clockInput.value=c.suggestedTime||'08:00';
+    button('Add manual task',reminder,async()=>{
+      if(!clockInput.reportValidity())return;
+      if(confirm('Add a manual '+c.channel+' task for '+c.date+' at '+clockInput.value+' Pacific? No automatic posting.'))
+        await update({action:'remind',id:c.id,confirm:true,revision,time:clockInput.value});
+    });
     if(Object.hasOwn(data.targets[brand],c.channel)){
       const manualPanel=el('details','',n);
       el('summary','Record an external schedule',manualPanel);
       el('p','Only use this after '+c.channel+' confirms a scheduled post. This records the destination and prevents a duplicate delivery. It does not publish.',manualPanel);
-      if(c.channel==='Facebook'){
+      if(c.channel==='Facebook'&&c.brand===0){
         const link=el('a','View MEDTells, Inc. Facebook schedule',manualPanel);
         link.href='https://business.facebook.com/latest/posts/scheduled_posts?asset_id=1533072333220260';
         link.target='_blank';link.rel='noopener noreferrer';
@@ -328,6 +386,7 @@
       };
     }
     const target=data.targets[brand][c.channel],manual=c.channel==='TikTok';
+    if(manual)return;
     if(!target||(!manual&&!data.enabled)){
       el('p',!Object.hasOwn(data.targets[brand],c.channel)?'Manual export only.':!target?'Account not connected.':'Automatic delivery is off.',n);
       return;
@@ -356,3 +415,4 @@
   };
   refreshDelivery();
 })();
+

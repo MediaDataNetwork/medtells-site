@@ -50,11 +50,24 @@ assert.match(await (await call('/')).text(),/data-storage="d1"/);
 const data=(await (await call('/api/planner')).json()).data;
 data.audience=[{id:'test-org',brand:2,name:'Sample Organization',platform:'Website',profile:'https://example.org/',industry:'Connectivity',productId:'',status:'Identified',consent:'Unknown',evidence:'',last:'',notes:''}];
 assert.equal((await call('/api/planner',{...data,audience:[{...data.audience[0],consent:'Opted in'}]},'PUT')).status,400);
+data.campaigns=['family','clinic'].map(landing=>({id:'launch-'+landing,brand:0,status:'Approved',date:'2027-01-01',channel:'Facebook',title:'Example',content:'Example',landing}));
+const outcome={id:'launch-family',kind:'recurring donors',count:2,visits:10,spend:30,value:28};
+for(const outcomes of [[outcome,outcome],[{...outcome,id:'missing'}],[{...outcome,count:20}],[{...outcome,spend:-1}],[{...outcome,email:'invalid'}]]){
+  assert.equal((await call('/api/planner',{...data,outcomes},'PUT')).status,400);
+}
+data.outcomes=[outcome];
 data.performance[1]={leads:5,visits:8,sales:2,revenue:8};
 assert.equal((await call('/api/planner',data,'PUT','https://other.example.org')).status,403);
 assert.equal((await call('/api/planner',data,'PUT')).status,200);
 assert.equal((await call('/api/planner',data,'PUT')).status,409);
 assert.deepEqual((await (await call('/api/planner')).json()).data,data);
+for(const [landing,path] of [['family','/autism-family-support/'],['clinic','/healthcare/']]){
+ const redirect=await worker.fetch(new Request(origin+'/r/launch-'+landing,{method:'HEAD'}),env);
+ assert.equal(redirect.status,302);
+ const target=new URL(redirect.headers.get('Location'));
+ assert.equal(target.origin,'https://medtells.com');assert.equal(target.pathname,path);
+ assert.equal(target.searchParams.get('utm_campaign'),'launch-'+landing);
+}
 assert.equal((await call('/auth/logout',{})).status,200);
 assert.equal((await call('/api/planner')).status,403);
 grab(await attempt());
@@ -69,6 +82,7 @@ assert.equal(db.prepare("SELECT COUNT(*) n FROM marketing_events WHERE action='s
 assert.equal(db.prepare("SELECT COUNT(*) n FROM marketing_sessions").get().n,0);
 assert.equal((await call('/auth/login/finish',{})).status,403);
 console.log('Access boundary and audit tests passed');
+await import('./growth.test.mjs');
 await import('./publishing.test.mjs');
 
 await import('./owner-sso.test.mjs');

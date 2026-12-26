@@ -17,11 +17,11 @@ async function campaignLink(request,env,url){
   const id=url.pathname.slice(3);
   if(!['GET','HEAD'].includes(request.method)||!/^[A-Za-z0-9_-]{8,100}$/.test(id))return reply(404);
   if(env.LIMIT&&!(await env.LIMIT.limit({key:'links:'+request.headers.get('CF-Connecting-IP')})).success)return reply(429);
-  const c=await env.DB.prepare(`SELECT json_extract(c.value,'$.brand') brand,json_extract(c.value,'$.channel') channel
+  const c=await env.DB.prepare(`SELECT json_extract(c.value,'$.brand') brand,json_extract(c.value,'$.channel') channel,json_extract(c.value,'$.landing') landing
     FROM planner,json_each(planner.body,'$.campaigns') c WHERE planner.id=1 AND json_extract(c.value,'$.id')=?
     AND json_extract(c.value,'$.status')='Approved' LIMIT 1`).bind(id).first();
   if(!c||!Number.isInteger(c.brand)||!destinations[c.brand])return reply(404);
-  const target=new URL(destinations[c.brand]);
+  const target=new URL(c.brand===0&&c.landing==='family'?'https://medtells.com/autism-family-support/':c.brand===0&&c.landing==='clinic'?'https://medtells.com/healthcare/':destinations[c.brand]);
   target.searchParams.set('utm_campaign',id);
   target.searchParams.set('utm_source',c.channel.toLowerCase());
   target.searchParams.set('utm_medium',c.channel==='Email'?'email':'social');
@@ -117,6 +117,17 @@ export default {async scheduled(event,env){await dispatch(env)},async fetch(requ
         !/^\d{4}-\d\d-\d\d$/.test(c.date)||!Number.isFinite(Date.parse(c.date))||new Date(c.date).toISOString().slice(0,10)!==c.date)return reply(400);
       ids.add(c.id);
     }
+    if(body.outcomes!==undefined){
+    const reported=new Set();
+    if(!Array.isArray(body.outcomes)||body.outcomes.length>ids.size)return reply(400);
+    for(const r of body.outcomes){
+      if(!r||!ids.has(r.id)||reported.has(r.id)||Object.keys(r).length!==6||
+         !['recurring donors','appointments','leads','sales'].includes(r.kind)||
+         !['visits','count','value','spend'].every(k=>Number.isFinite(r[k])&&r[k]>=0&&r[k]<=1e9)||
+         !Number.isInteger(r.count)||!Number.isInteger(r.visits)||r.count>r.visits)return reply(400);
+      reported.add(r.id);
+    }
+  }
     for(const [k,p] of Object.entries(body.performance)){
       if(!/^[0-4]$/.test(k)||!p||!['visits','leads','sales','revenue'].every(f=>Number.isFinite(p[f])&&p[f]>=0&&(f==='revenue'||Number.isInteger(p[f]))))return reply(400);
     }

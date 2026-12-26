@@ -2,7 +2,7 @@
 
 const businesses=[['MEDTells','Autism services, clinic acquisition and healthcare integration','https://medtells.com'],['GIGANZO','Senior 360 customer acquisition','https://giganzo.com'],['GreenBridge Mobile','Wireless subscriptions and GREEN wrAPP','https://greenbridgemobile.com'],['StevenCoryell.com','The Relationship Entrepreneur book sales','https://stevencoryell.com'],['Media Data Network','Commercial AI business solutions','https://mediadatanetwork.com']];const $=id=>document.getElementById(id);
 const key='medtellsMarketingV1', fields=['title','channel','date','content'], totals=['visits','leads','sales','revenue'];
-let selectedOffer=null;
+let selectedOffer=null,studioLanding=null;
 let db={campaigns:[],performance:{}},brand=0,editing=null,timer,revision=0;
 const shared=document.body.dataset.storage==='d1';
 try{const previous=sessionStorage.getItem('marketingSelectedBrand');if(previous!==null&&/^[0-4]$/.test(previous))brand=Number(previous);}catch{}
@@ -24,6 +24,17 @@ function validate(d){
     if(!validBrand(+k)||String(+k)!==k||!totals.every(f=>Number.isFinite(p[f])&&p[f]>=0&&(f==='revenue'||Number.isInteger(p[f]))))throw Error();
   }
   if(d.products!==undefined&&(!Array.isArray(d.products)||d.products.some(p=>!validProduct(p))||new Set(d.products.map(p=>p.id)).size!==d.products.length))throw Error();
+  if(d.outcomes!==undefined){
+    const reported=new Set();
+    if(!Array.isArray(d.outcomes)||d.outcomes.length>ids.size)throw Error();
+    for(const r of d.outcomes){
+      if(!r||!ids.has(r.id)||reported.has(r.id)||Object.keys(r).length!==6||
+         !['recurring donors','appointments','leads','sales'].includes(r.kind)||
+         !['visits','count','value','spend'].every(k=>Number.isFinite(r[k])&&r[k]>=0&&r[k]<=1e9)||
+         !Number.isInteger(r.count)||!Number.isInteger(r.visits)||r.count>r.visits)throw Error();
+      reported.add(r.id);
+    }
+  }
   return d;
 }
 async function save(next,message,reset=false){
@@ -42,7 +53,7 @@ async function save(next,message,reset=false){
       const verify=await fetch('/api/planner',{cache:'no-store',redirect:'error'});
       if(!verify.ok)throw Error('HTTP '+verify.status);
       const stored=await verify.json();
-      if(stored.revision!==revision||JSON.stringify(stored.data.audience||[])!==JSON.stringify(next.audience||[]))throw Error('Read-back mismatch');
+      if(stored.revision!==revision||JSON.stringify(stored.data)!==data)throw Error('Read-back mismatch');
     }else localStorage.setItem(key,data);
     db=next;
     if(reset)clearEditor();
@@ -60,11 +71,63 @@ function button(label,parent,action){
   const b=el('button',label,parent);b.type='button';b.onclick=action;return b;
 }
 function clearEditor(){
-  editing=null;selectedOffer=null;$('form').reset();$('editor').textContent='Campaign creator';
+  editing=null;selectedOffer=null;studioLanding=null;$('form').reset();$('editor').textContent='Campaign creator';
   const day=shared?new Date(new Date().toLocaleDateString('sv-SE',{timeZone:'America/Los_Angeles'})+'T12:00'):new Date();
   while(![1,3,5].includes(day.getDay()))day.setDate(day.getDate()+1);
   $('date').value=[day.getFullYear(),day.getMonth()+1,day.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
 }
+// Results live outside the approved creative so reporting never invalidates a queued post.
+function campaignMetrics(c,n){
+  const record=db.outcomes?.find(r=>r.id===c.id);
+  const details=el('details','',n);
+  el('summary',record?'Campaign results • '+record.count+' '+record.kind:'Record campaign results',details);
+  el('p','Enter cumulative totals only. Saving replaces this campaign’s earlier report. No names, contact information or patient details.',details);
+  const form=el('form','',details),grid=el('div','',form);grid.className='grid';
+  const kind=el('select','',el('label','Outcome',grid));
+  for(const k of ['recurring donors','appointments','leads','sales'])kind.add(new Option(k,k));
+  kind.value=record?.kind||(/Practice360/i.test(c.title)?'appointments':/Autism 360/i.test(c.title)?'recurring donors':'leads');
+  const fields={};
+  for(const [k,label] of [['spend','Spend ($)'],['visits','Visits'],['count','Outcomes'],['value','Attributed value ($)']]){
+    const field=fields[k]=el('input','',el('label',label,grid));
+    field.type='number';field.min='0';field.max='1000000000';field.step=['spend','value'].includes(k)?'0.01':'1';
+    field.required=true;field.value=record?.[k]??'';
+  }
+  if(record)el('p',describeResult(record),details);
+  el('button','Save campaign results',form).type='submit';
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const entry={id:c.id,kind:kind.value,...Object.fromEntries(Object.entries(fields).map(([k,f])=>[k,f.valueAsNumber]))};
+    if(entry.count>entry.visits)return notify('Use unique converted visits as outcomes. Check the visit count.');
+    save({...db,outcomes:[...(db.outcomes||[]).filter(r=>r.id!==c.id),entry]},'Campaign results saved');
+  };
+}
+function describeResult(r){
+  const cost=r.count?'$'+(r.spend/r.count).toFixed(2):'—';
+  return '$'+r.spend.toFixed(2)+' spent • '+r.count+' '+r.kind+' • '+cost+' per outcome • '+
+    (r.visits?(100*r.count/r.visits).toFixed(1)+'% converted':'No visits')+' • $'+r.value.toFixed(2)+' attributed';
+}
+function reportCampaigns(cs){
+  let box=$('campaign-report');
+  if(!box){box=el('article','',$('metrics').parentElement);box.id='campaign-report'}
+  box.replaceChildren();
+  const lookup=new Map(cs.map(c=>[c.id,c]));
+  const rows=(db.outcomes||[]).filter(r=>lookup.has(r.id));
+  el('h3','Campaign results • '+rows.length+' of '+cs.length+' reported',box);
+  el('small','Use Record campaign results on a campaign. These manual figures stay separate from business totals. Partner donations are not company revenue.',box);
+  if(!rows.length)return;
+  for(const kind of new Set(rows.map(r=>r.kind))){
+    const group=rows.filter(r=>r.kind===kind);
+    const sum={kind,spend:0,count:0,visits:0,value:0};
+    for(const row of group)for(const k of ['spend','count','visits','value'])sum[k]+=row[k];
+    el('p',describeResult(sum),box);
+  }
+  button('Export campaign results (CSV)',box,()=>{
+    const data=[['Campaign','Channel','Date','Outcome','Count','Visits','Spend USD','Attributed USD','Cost per outcome USD'],
+      ...rows.map(r=>{const c=lookup.get(r.id);return [c.title,c.channel,c.date,r.kind,r.count,r.visits,r.spend,r.value,r.count?(r.spend/r.count).toFixed(2):'']})];
+    download('campaign-results.csv',data.map(row=>row.map(v=>csv(String(v))).join(',')).join('\r\n'),'text/csv');
+  });
+}
+
 function render(){
   renderAudience();
   renderProducts();
@@ -94,6 +157,7 @@ function render(){
   const linkCounts=shared?fetch('/api/campaign-hits',{cache:'no-store',redirect:'error'})
     .then(r=>r.ok?r.json():null).then(rows=>Array.isArray(rows)?new Map(rows.map(r=>[r.campaign,r.hits])):null).catch(()=>null):null;
   const cs=db.campaigns.filter(c=>c.brand===brand),p=db.performance[brand]||{};
+  reportCampaigns(cs);
   $('metrics').replaceChildren();
   for(const [k,v] of [['Drafts',cs.filter(c=>c.status==='Draft').length],['Approved',cs.filter(c=>c.status==='Approved').length],['Leads',p.leads??'—'],['Sales',p.sales??'—'],['Revenue',p.revenue?.toLocaleString('en-US',{style:'currency',currency:'USD'})??'—'],['Visits to leads',p.visits?(100*p.leads/p.visits).toFixed(1)+'%':'—']]){
     const n=el('div','',$('metrics'));n.className='metric';el('small',k,n);el('b',v,n);
@@ -121,13 +185,24 @@ function render(){
       const count=el('p','Loading link activity…',n);
       linkCounts.then(data=>{count.textContent=data?'Link requests · '+(data.get(c.id)??0)+' total (includes repeat visits)':'Link activity unavailable'});
       const tracking=location.origin+'/r/'+c.id;
-      const destination=['medtells.com/app/','senior.giganzo.com/','greenbridgemobile.com/','stevencoryell.com/','mediadatanetwork.com/mdn-advantage/'][c.brand];
+      const destination=c.brand===0&&c.landing==='family'?'medtells.com/autism-family-support/':c.brand===0&&c.landing==='clinic'?'medtells.com/healthcare/':['medtells.com/app/','senior.giganzo.com/','greenbridgemobile.com/','stevencoryell.com/','mediadatanetwork.com/mdn-advantage/'][c.brand];
       const panel=el('details','',n);
       el('summary','Campaign link · '+destination,panel);
       el('p','Only active while approved. Use this link in the copy or profile before scheduling. Automated previews can affect counts.',panel);
       const input=el('input','',panel);
+      if(c.status==='Draft'&&['family','clinic'].includes(c.landing)&&c.brand===0&&!c.content.includes(tracking)){
+        button('Use tracked link in draft',panel,()=>{
+          const direct='https://'+destination;
+          const content=c.content.includes(direct)?c.content.replaceAll(direct,tracking):c.content+'\n'+tracking;
+          if(content.length>12000)return notify('Shorten the draft before inserting its link.');
+          if(editing===c.id)return notify('Finish editing this draft first.');
+          if(confirm('Save this tracked link in the draft? It will redirect to '+destination+' only while approved.'))
+            save({...db,campaigns:db.campaigns.map(x=>x.id===c.id?{...x,content}:x)},'Tracked draft link saved.');
+        });
+      }
       input.readOnly=true;input.value=tracking;input.setAttribute('aria-label','Campaign URL');input.onclick=()=>input.select();
     }
+    campaignMetrics(c,n);
     const warnings=reviewCopy(offer,c);
     if(warnings.length)el('p','Copy review • '+warnings.join(' '),n);
     button('Edit',n,()=>{
@@ -136,7 +211,7 @@ function render(){
       $('editor').textContent='Edit campaign • Saves as draft';$('title').focus();
     }).className='secondary';
     const review=el('details','',n);
-    const reviewButton=el('summary','Review Completed Campaign',review);
+    const reviewButton=el('summary',c.status==='Approved'?'Review delivery & manual tasks':'Review and approve draft',review);
     reviewButton.className='btn secondary';
     el('h3','Private campaign preview — not published',review);
     el('p',businesses[c.brand][0]+' • '+(offer?.name||'No product selected'),review);
@@ -148,7 +223,7 @@ function render(){
     const library=el('a','Open Marketing Media Library',review);
     library.href='https://drive.google.com/drive/u/0/home';library.target='_blank';library.rel='noopener noreferrer';
     el('p',warnings.length?'Review warnings: '+warnings.join(' '):'No automated copy warnings. Verify all claims, links and media rights yourself.',review);
-    const checked=el('input','',el('label','I have reviewed the complete campaign copy, destination and proposed schedule.',review));checked.type='checkbox';
+    const checked=el('input','',el('label',c.status==='Approved'?'I reviewed the campaign. Show delivery options and manual tasks.':'I have reviewed the complete campaign copy, destination and proposed schedule.',review));checked.type='checkbox';
     const approval=button(c.status==='Approved'?'Revoke approval':'Approve reviewed campaign',review,()=>{
       const status=c.status==='Draft'?'Approved':'Draft';
       if(status==='Approved'&&!checked.checked)return;
@@ -161,7 +236,7 @@ function render(){
     checked.onchange=()=>{approval.disabled=c.status!=='Approved'&&!checked.checked;delivery.hidden=!checked.checked;};
     if(shared&&c.status==='Approved')window.offerDelivery?.(delivery,c);
     button('Delete',n,()=>{
-      if(confirm('Delete this campaign?'))save({...db,campaigns:db.campaigns.filter(x=>x.id!==c.id)},'Campaign deleted',editing===c.id);
+      if(confirm('Delete this campaign and any recorded results?'))save({...db,outcomes:(db.outcomes||[]).filter(r=>r.id!==c.id),campaigns:db.campaigns.filter(x=>x.id!==c.id)},'Campaign deleted',editing===c.id);
     }).className='secondary';
   }
   filterQueue();
@@ -205,6 +280,7 @@ $('form').onsubmit=e=>{
   e.preventDefault();
   const c={...db.campaigns.find(x=>x.id===editing),id:editing||crypto.randomUUID(),brand,status:'Draft'};
   if(selectedOffer)c.productId=selectedOffer;
+  if(studioLanding&&brand===0)c.landing=studioLanding;
   fields.forEach(k=>c[k]=$(k).value.trim());
   if(!c.title||!c.content)return notify('Enter a campaign title and content.');
   queueFilters.reset();
@@ -742,4 +818,5 @@ function discoveryPanel(panel,product,records,review){
   focus.addEventListener('input',()=>results.replaceChildren());
   box.addEventListener('toggle',()=>{if(box.open&&!results.childElementCount)find.click();});
 }
+
 

@@ -29,6 +29,7 @@ export async function growth(req,env,user,origin,send=fetch) {
       if(r.ok&&/^\d+$/.test(result.id))return reply(200,{id:result.id});
       throw Error();
     }
+    if(confirm!=='API_USAGE')return reply(400,{error:'Confirm potential OpenAI API charges before continuing.'});
     if(!ai) return reply(503,{error:'AI is disabled. Use the local tools.'});
     const research=action==='research';
     const input=briefs[sector]+(research?
@@ -38,7 +39,13 @@ export async function growth(req,env,user,origin,send=fetch) {
       headers:{Authorization:'Bearer '+env.OPENAI_API_KEY,'Content-Type':'application/json'},
       body:JSON.stringify({model:'gpt-4.1-mini',store:false,input,max_output_tokens:650,
         ...(research?{tools:[{type:'web_search'}],tool_choice:'required'}:{})})});
-    if(!r.ok)throw Error();
+    if(!r.ok){
+      const code=(await r.json().catch(()=>null))?.error?.code;
+      return reply(502,{error:code==='insufficient_quota'?'OpenAI reports insufficient quota. Check the API project balance and spending limits.':
+        r.status===401||r.status===403?'OpenAI rejected access. Check the Worker secret and project permissions.':
+        r.status===429?'OpenAI rate or quota limit reached. Check usage before retrying.':
+        'OpenAI could not complete this request. Check provider status before retrying.'});
+    }
     const data=await r.json();
     const pieces=data.output.flatMap(x=>x.content||[]).filter(x=>x.type==='output_text');
     const sources=[...new Set(pieces.flatMap(p=>p.annotations||[]).filter(a=>a.type==='url_citation'&&a.url?.startsWith('https://')).map(a=>a.url))].slice(0,6);
@@ -46,6 +53,6 @@ export async function growth(req,env,user,origin,send=fetch) {
     if(!text||(research&&!sources.length))throw Error();
     return reply(200,{text,sources});
   }catch{
-    return reply(502,{error:'Provider response unavailable. Check Meta before retrying any campaign creation.'});
+    return reply(502,{error:'Could not verify the provider response. Check activity before retrying.'});
   }
 }

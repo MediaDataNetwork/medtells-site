@@ -21,6 +21,9 @@
   <p><small>Save the draft in the existing creator. Attach the exported video separately. Changing the program or channel resets the template.</small></p>
   </div><div><h3>02 &nbsp; Preview the commercial</h3>
   <canvas width="720" height="720" aria-label="Square video preview with editable scene captions"></canvas>
+  <label>Optional voiceover • stays on this device<input id="gs-audio" type="file" accept="audio/*"></label>
+  <small>Choose a recording you have permission to use, up to 12 MB. The recording must fit the video. Use headphones for preview.</small>
+  <button id="gs-remove" class="secondary" hidden>Remove voiceover</button>
   <button id="gs-play">Preview</button><button id="gs-video" class="secondary">Export silent WebM</button>
   </div></div>
   <div role="status" id="gs-status"></div>
@@ -95,6 +98,7 @@
     status('Local template • edit before use.');draw();
   }
   function changeProgram(){
+    g('audio').value='';audioState();
     g('results').reset();g('advice').textContent=g('analysis').textContent=g('notes').value='';
     g('label').textContent='Enter aggregate totals over the same time period. Count '+(sector()?'completed appointments':'new recurring donors')+' as outcomes.';
     reset();
@@ -105,26 +109,45 @@
   g('draft').onclick=()=>{
     if(brand!==0||!g('caption').value.trim())return status('Enter a caption in the MEDTells workspace.');
     if(($('title').value||$('content').value)&&!confirm('Replace unsaved campaign edits with this new draft?'))return;
-    clearEditor();$('title').value=name()+' • '+g('channel').value;
+    clearEditor();studioLanding=sector()?'clinic':'family';$('title').value=name()+' • '+g('channel').value;
     $('channel').value=g('channel').value;$('content').value=g('caption').value.trim();
-    $('content').focus();notify('Review and save your new draft.');
+    window.openMarketingSection?.('Create & Review Campaigns');$('content').focus();notify('Review and save your new draft.');
   };
   const fieldset=panel.querySelector('fieldset');
+  function audioState(){
+    const chosen=g('audio').files.length>0;
+    g('remove').hidden=!chosen;
+    g('video').textContent=chosen?'Export narrated WebM':'Export silent WebM';
+  }
+  g('audio').onchange=audioState;
+  g('remove').onclick=()=>{g('audio').value='';audioState()};
   async function play(exporting){
     if(lines().length!==3||lines().some(x=>!x||x.length>65))return status('Enter three nonempty lines up to 65 characters each.');
-    let stream,rec,frame,timeout;
+    let stream,rec,frame,timeout,audio,voice,mix;
     const seconds=parseInt(g('duration').value,10);
     fieldset.disabled=true;
     try{
       const parts=[];
+      const file=g('audio').files[0];
+      if(file){
+        if(file.size>12*1024*1024)return status('Choose a recording under 12 MB.');
+        audio=new AudioContext();await audio.resume();
+        voice=audio.createBufferSource();
+        try{voice.buffer=await audio.decodeAudioData(await file.arrayBuffer())}
+        catch{return status('Unable to decode this voiceover. Try a WAV or MP3 recording.')}
+        if(voice.buffer.duration>seconds+0.02)return status('Voiceover is longer than the video. Choose a longer duration or shorter recording.');
+        if(exporting){mix=audio.createMediaStreamDestination();voice.connect(mix)}
+        else voice.connect(audio.destination);
+      }
       if(exporting){
         if(!window.MediaRecorder?.isTypeSupported('video/webm')||!canvas.captureStream)throw Error();
-        stream=canvas.captureStream(24);rec=new MediaRecorder(stream,{mimeType:'video/webm'});
+        stream=canvas.captureStream(24);if(mix)stream.addTrack(mix.stream.getAudioTracks()[0]);rec=new MediaRecorder(stream,{mimeType:'video/webm'});
         rec.ondataavailable=e=>parts.push(e.data);
       }
       status('Rendering '+seconds+' seconds. Keep this tab visible.');
       await new Promise((resolve,reject)=>{
         if(rec){rec.onstop=resolve;rec.onerror=reject;rec.start()}
+        voice?.start();
         const start=performance.now();
         function tick(){
           const t=Math.min(1,(performance.now()-start)/(seconds*1000));draw(t);
@@ -140,7 +163,7 @@
       }
       status(rec?'Video exported. Review the downloaded file.':'Preview complete.');
     }catch{status('Render interrupted or unsupported. Try desktop Chrome with this tab visible.')}
-    finally{clearTimeout(timeout);cancelAnimationFrame(frame);stream?.getTracks().forEach(x=>x.stop());fieldset.disabled=false}
+    finally{if(audio)await audio.close();clearTimeout(timeout);cancelAnimationFrame(frame);stream?.getTracks().forEach(x=>x.stop());fieldset.disabled=false}
   }
   g('play').onclick=()=>play(false);g('video').onclick=()=>play(true);
   g('compare').onclick=()=>{
@@ -171,14 +194,14 @@
   changeProgram();
   async function request(action){
     const r=await fetch('/api/growth',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action,channel:channel(),sector:sector(),confirm:action==='paused'?'PAUSED':undefined})});
+      body:JSON.stringify({action,channel:channel(),sector:sector(),confirm:action==='paused'?'PAUSED':action==='status'?undefined:'API_USAGE'})});
     const data=await r.json();if(!r.ok)throw Error(data.error||'Unavailable');return data;
   }
   async function run(action){
     const target=g(action==='paused'?'meta-result':action==='research'?'analysis':'status');
     if(action==='paused'&&channel()>1){target.textContent='Select Facebook or Instagram.';return}
     if(!confirm(action==='paused'?'Create a PAUSED Meta traffic campaign for '+name()+'? Confirm no special ad category applies. No ad spend.':
-      'Send the preset public program and channel to OpenAI? Usage charges may apply. This replaces the current '+(action==='copy'?'caption and scenes.':'analysis.')))return;
+      'OpenAI API use can cost money. Research also uses billed web search. Send this preset public brief now? This replaces the current '+(action==='copy'?'caption and scenes.':'analysis.')))return;
     fieldset.disabled=true;target.textContent='Working…';
     try{
       const data=await request(action);
@@ -206,3 +229,4 @@
     g('ai').onclick=()=>run('copy');g('research').onclick=()=>run('research');g('meta').onclick=()=>run('paused');
   }).catch(showOwnerLink);
 })();
+

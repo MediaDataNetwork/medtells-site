@@ -19,7 +19,7 @@ export async function manage(req,env,user){
       const a=account(env,i,ch);
       return [ch,a?{id:a.id,mediaHost:['Instagram','YouTube'].includes(ch)?a.mediaHost:null}:null];
     })));
-    const rows=await db.prepare("SELECT id,campaign,brand,channel,target,due,media,state,receipt,json_extract(snapshot,'$.title') title FROM deliveries ORDER BY state IN ('Scheduled','Manual','Sending','Review') DESC,due DESC LIMIT 500").all();
+    const rows=await db.prepare("SELECT id,campaign,brand,channel,target,due,media,state,receipt,json_extract(snapshot,'$.title') title FROM deliveries WHERE state IN ('Scheduled','Manual','Sending','Review','Accepted') OR id IN (SELECT id FROM deliveries ORDER BY updated DESC LIMIT 500) ORDER BY state IN ('Scheduled','Manual','Sending','Review') DESC,due DESC").all();
     return response({targets,rows:rows.results,enabled:env.DELIVERY_ENABLED==='yes'});
   }
   if(req.method!=='POST'||req.headers.get('Origin')!==origin||req.headers.get('Content-Type')!=='application/json')return response({},403);
@@ -31,6 +31,23 @@ export async function manage(req,env,user){
     const cond=b.action==='cancel'?"state IN ('Scheduled','Manual')":"state='Manual'";
     const r=await db.prepare("UPDATE deliveries SET state=?,updated=unixepoch() WHERE id=? AND "+cond).bind(b.action==='cancel'?'Cancelled':'Completed',b.id).run();
     return r.meta.changes===1?response({ok:true}):invalid();
+  }
+  // Manual tasks never enter Scheduled, even when the account is later connected.
+  if(b.action==='remind'){
+    if(b.confirm!==true||typeof b.time!=='string')return invalid();
+    const current=await db.prepare('SELECT revision,body FROM planner WHERE id=1').first();
+    if(!current||current.revision!==b.revision)return invalid();
+    const c=JSON.parse(current.body).campaigns.find(x=>x.id===b.id);
+    if(!c||c.status!=='Approved'||![...channels,'Email','X'].includes(c.channel))return invalid();
+    const due=slots(c.date,b.time),now=Date.now()/1000;
+    if(!due||due<now+60||due>now+90*86400)return invalid();
+    const id=crypto.randomUUID();
+    const r=await db.prepare(`INSERT OR IGNORE INTO deliveries
+      (id,campaign,brand,channel,target,snapshot,media,due,owner,state)
+      SELECT ?,?,?,?,?,?,'',?,?,'Manual' FROM planner WHERE id=1 AND revision=?
+      AND EXISTS(SELECT 1 FROM marketing_keys WHERE fingerprint=? AND role='executive')`)
+      .bind(id,c.id,c.brand,c.channel,'Manual • '+c.channel,JSON.stringify(c),due,user.fingerprint,b.revision,user.fingerprint).run();
+    return r.meta.changes===1?response({id},201):invalid();
   }
   // Record a schedule already confirmed by the network. Accepted rows are
   // protected by dispatch_one and are never picked up by the sender.

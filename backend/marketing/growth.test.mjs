@@ -13,7 +13,8 @@ const run=(action,extra={},user=owner,from=origin)=>growth(new Request(origin+'/
 }),env,user,origin,send);
 assert.equal((await run('copy',{},null)).status,403);
 assert.equal((await run('research',{},owner,'https://other.invalid')).status,403);
-assert.equal((await run('copy')).status,503);
+assert.equal((await run('copy')).status,400);
+assert.equal((await run('copy',{confirm:'API_USAGE'})).status,503);
 assert.equal((await run('paused',{confirm:'PAUSED'})).status,403);
 Object.assign(env,{GROWTH_META:'enabled',GROWTH_META_TOKEN:'test',GROWTH_META_ACCOUNT:'123456',GROWTH_AI:'enabled',OPENAI_API_KEY:'test'});
 assert.equal((await run('paused')).status,403);
@@ -25,10 +26,10 @@ assert.equal((await run('paused',{confirm:'PAUSED',status:'ACTIVE',daily_budget:
 const body=calls[0].options.body;
 assert.equal(body.get('status'),'PAUSED');
 assert.equal(body.has('daily_budget'),false);
-assert.equal((await run('copy',{note:'private sample'})).status,200);
+assert.equal((await run('copy',{confirm:'API_USAGE',note:'private sample'})).status,200);
 assert(!calls[1].options.body.includes('private sample'));
 assert.equal(JSON.parse(calls[1].options.body).store,false);
-assert.deepEqual((await (await run('research')).json()).sources,['https://example.org/']);
+assert.deepEqual((await (await run('research',{confirm:'API_USAGE'})).json()).sources,['https://example.org/']);
 env.LIMIT.limit=async()=>({success:false});
 assert.equal((await run('copy')).status,429);
 console.log('Growth Studio access, provider boundaries, rate limits and paused-only creation passed');
