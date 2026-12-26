@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import './customer-operations.test.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {createHash,generateKeyPairSync,sign,randomBytes} from 'node:crypto';
@@ -8,6 +9,7 @@ import {origin} from './auth.mjs';
 const db=new DatabaseSync(':memory:');
 db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
 const migration=readFileSync(new URL('./customer-schema.sql',import.meta.url),'utf8');db.exec(migration);db.exec(migration);
+const opsMigration=readFileSync(new URL('./customer-operations-schema.sql',import.meta.url),'utf8');db.exec(opsMigration);db.exec(opsMigration);
 const DB={prepare(query){
   const statement=db.prepare(query);let params=[];
   return {bind(...p){params=p;return this},first:()=>statement.get(...params),all:()=>({results:statement.all(...params)}),run:()=>({meta:statement.run(...params)})}
@@ -60,6 +62,13 @@ assert.equal((await call('/customer/auth/register/begin',{invite:a.invite,name:'
 assert.deepEqual(await asJSON(await call('/customer/api/session',undefined,ca),200),{tenant:'Alpha Test',name:'Alice',role:'owner'});
 assert.deepEqual(await asJSON(await call('/customer/api/session',undefined,cb),200),{tenant:'Beta Test',name:'Bob',role:'owner'});
 assert.equal((await call('/customer/api/campaigns')).status,403);
+for(const endpoint of ['operations','drive-assets','deliveries','audit'])assert.equal((await call('/customer/api/'+endpoint)).status,403);
+assert.equal((await asJSON(await call('/customer/api/operations',undefined,ca),200)).automaticPublishing,false);
+const drive={url:'https://drive.google.com/file/d/SyntheticTest12345/view',name:'Synthetic test',kind:'video'};
+assert.equal((await call('/customer/api/drive-assets',drive,ca,null,'https://other.invalid')).status,403);
+assert.equal((await call('/customer/api/drive-assets',drive,ca)).status,201);
+assert.equal((await asJSON(await call('/customer/api/drive-assets',undefined,cb),200)).assets.length,0);
+
 assert.equal((await call('/customer/api/campaigns',undefined,'__Host-mt_session='+randomBytes(32).toString('base64url'))).status,403);
 assert.equal((await worker.fetch(req('/api/planner',undefined,ca),env)).status,403);
 assert.equal((await worker.fetch(req('/customer-admin/api/tenants',undefined,ca),env)).status,403);

@@ -29,8 +29,24 @@
 <label>Campaign content<textarea id="content" rows="8" maxlength="12000" required></textarea></label>
 <div class="actions"><button id="save">Save draft</button><button id="reset" type="button" class="secondary">Clear</button></div>
 </form></section>
-<section class="panel"><div class="heading"><h2>Campaign calendar</h2><button id="refresh" class="secondary" type="button">Refresh</button></div><p class="muted">Planning and approval only. These dates do not publish posts automatically.</p><div id="campaigns"></div></section>
+<section class="panel"><div class="heading"><h2>Campaign calendar</h2><button id="refresh" class="secondary" type="button">Refresh</button></div><p class="muted">Campaign dates are planning dates. Approved campaigns can be assigned a manual publishing time below.</p><div id="campaigns"></div></section>
 </div>
+<section id="operations" class="panel" hidden>
+<div class="heading"><h2>Media library · Google Drive</h2><button id="ops-refresh" type="button" class="secondary">Refresh</button></div>
+<p class="muted">Keep files in Google Drive. Register file links here without changing their permissions. The platform does not copy or verify file contents. Direct uploads are disabled.</p>
+<form id="drive-form" hidden>
+<label>Media label<input id="drive-name" maxlength="150" required></label>
+<div class="fields"><label>Google Drive file link<input id="drive-url" type="url" maxlength="500" placeholder="https://drive.google.com/file/d/…/view" required></label>
+<label>Type<select id="drive-kind"><option value="video">Video</option><option value="image">Image</option><option value="document">Document</option><option value="other">Other</option></select></label></div>
+<button>Add file reference</button>
+</form><div id="drive-assets"></div>
+<h2>Publishing desk</h2><p class="muted">Manual delivery only. Social account connections and automated posting are not enabled. Times use your device's local timezone. Report a real post only after completing it outside this platform.</p>
+<form id="delivery-form" hidden>
+<div class="fields"><label>Approved campaign<select id="delivery-campaign" required></select></label><label>Publish on (local time)<input id="delivery-time" type="datetime-local" required></label></div>
+<button>Schedule manual delivery</button></form>
+<div id="deliveries"></div>
+<details id="audit-panel" hidden><summary>Workspace activity</summary><div id="audit-events"></div></details>
+</section>
 <section id="team" class="panel" hidden><h2>Team access</h2><form id="team-invite" class="fields">
 <label>Invite role<select id="team-role"><option value="editor">Editor</option><option value="viewer">Viewer</option></select></label><button>Issue invitation</button></form><div id="members"></div></section>
 </section>
