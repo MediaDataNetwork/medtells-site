@@ -1,3 +1,4 @@
+import {buildPublication} from './ott-broadcast-import.mjs';
 import {discoverMedia} from './ott-drive-inventory.mjs';
 import {writeFile} from 'node:fs/promises';
 import {createSign} from 'node:crypto';
@@ -16,3 +17,5 @@ if(!access_token)throw new Error('Missing access token');
 const inventory=await discoverMedia({folderId:OTT_DRIVE_FOLDER_ID,accessToken:access_token});
 await writeFile(RUNNER_TEMP+'/ott-private-inventory.json',JSON.stringify({scannedAt:new Date().toISOString(),inventory}),{mode:0o600});
 console.log('Private scan complete; videos: '+inventory.length+'; duration available: '+inventory.filter(x=>x.durationSeconds!==null).length);
+
+await buildPublication({rootId:OTT_DRIVE_FOLDER_ID,token:access_token,inventory}).catch(()=>{console.error('Approved broadcast publication preparation failed');process.exitCode=1;});
