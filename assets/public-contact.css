@@ -31,3 +31,10 @@
 @media (max-width: 620px) {
   .mt-contact-bar a.mt-contact-action { width: 100%; max-width: 360px; }
 }
+
+/* Stack the branded phone mnemonic beneath the actual dialable number. */
+.mt-contact-bar a.mt-contact-action[href="tel:+18332633835"] { flex-direction: column; gap: 2px; }
+.mt-contact-bar .mt-vanity-label,
+.mt-contact-bar a.mt-contact-action[href="tel:+18332633835"]:not(.mt-vanity-phone)::after { font-size: 15px; font-weight: 800; letter-spacing: .035em; }
+/* Existing public-page contact bars share the same verified numeric destination. */
+.mt-contact-bar a.mt-contact-action[href="tel:+18332633835"]:not(.mt-vanity-phone)::after { content: "1-833-2-MEDTELL"; }
