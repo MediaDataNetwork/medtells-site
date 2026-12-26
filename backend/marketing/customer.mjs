@@ -1,6 +1,7 @@
 import {generateRegistrationOptions,generateAuthenticationOptions,verifyRegistrationResponse,verifyAuthenticationResponse} from '@simplewebauthn/server';
 import {Buffer} from 'node:buffer';
 import {origin} from './auth.mjs';
+import {isOperationsPath,operations} from './customer-operations.mjs';
 
 const rpID=new URL(origin).hostname, sessionAge=14400, inviteAge=86400;
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'};
@@ -130,6 +131,13 @@ function campaignData(data){
 async function customerApi(req,env,path){
   const db=env.DB,user=await identity(req,db);
   if(!user)return deny();
+  if(isOperationsPath(path)){
+    if(!['GET','POST'].includes(req.method))return deny();
+    let data;
+    if(req.method==='POST'){await throttle(req,env,'operations');data=await body(req)}
+    const result=await operations(db,path,req.method,user,data);
+    return reply(result.status,result.data);
+  }
   const tenant=user.tenant_id,actor=user.member_id,owner=user.role==='owner',write=user.role!=='viewer';
   if(req.method==='GET'){
     if(path==='session')return reply(200,{name:user.name,tenant:user.tenant_name,role:user.role});
@@ -171,7 +179,7 @@ async function customerApi(req,env,path){
     let statement;
     if(action==='edit'){
       const values=campaignData(data);
-      statement=sql(db,"UPDATE customer_campaigns SET title=?,content=?,channel=?,planned_date=?,revision=revision+1,updated=unixepoch() WHERE tenant_id=? AND id=? AND revision=? AND (state='draft' OR (state='ready' AND ?=1))",...values,tenant,cid,data.revision,owner?1:0);
+      statement=sql(db,"UPDATE customer_campaigns SET title=?,content=?,channel=?,planned_date=?,state='draft',revision=revision+1,updated=unixepoch() WHERE tenant_id=? AND id=? AND revision=? AND (state='draft' OR (state='ready' AND ?=1))",...values,tenant,cid,data.revision,owner?1:0);
     }else{
       if(!owner||!['draft','ready','archived'].includes(data.state))return deny();
       statement=sql(db,"UPDATE customer_campaigns SET state=?,revision=revision+1,updated=unixepoch() WHERE tenant_id=? AND id=? AND revision=? AND state!='archived'",data.state,tenant,cid,data.revision);
