@@ -18,6 +18,14 @@ for (const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,d
  await page.getByRole('dialog',{name:'Install MEDTells Autism Mobile APP (PWA)'}).waitFor({state:'hidden'});
  await page.goto('http://127.0.0.1:8765/autism-hub/');
  await page.getByRole('heading',{name:'Welcome to MEDTells Autism 360',exact:true}).waitFor();
+ const logo=page.getByRole('link',{name:'MEDTells Home',exact:true});
+ assert.equal(await logo.getAttribute('href'),'/');
+ assert.equal(await logo.getAttribute('data-route'),null);
+ await logo.click();
+ await page.waitForURL('http://127.0.0.1:8765/');
+ await page.getByRole('heading',{name:'Connecting Life Through Technology',exact:true}).waitFor();
+ await page.goto('http://127.0.0.1:8765/autism-hub/');
+ await page.getByRole('heading',{name:'Welcome to MEDTells Autism 360',exact:true}).waitFor();
  assert.equal(await page.getByRole('heading',{name:'Choose your workspace',exact:true}).count(),0);
  await page.getByRole('link',{name:'Explore all autism resources',exact:true}).click();
  await page.locator('#autism-resource-count').getByText('49 resources',{exact:true}).waitFor();
