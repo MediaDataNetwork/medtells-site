@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id),admin=document.body.dataset.mode==='admin';
 const msg=text=>$('message').textContent=text;
-let user=null,editing=null,working=false;
+let user=null,editing=null,working=false,campaignList=[],assetList=[],attachments=new Map(),opsReady=false;
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 function action(label,fn,style='secondary'){const b=el('button',label,style);b.type='button';b.onclick=()=>run(fn);return b}
 async function call(path,data){
@@ -49,19 +49,61 @@ function renderCampaigns(list){
   for(const c of list){
     const card=el('article',undefined,'card'),head=el('div',undefined,'heading'),text=el('div');
     text.append(el('h3',c.title),el('p',c.channel+' · '+c.planned_date,'muted'));head.append(text,el('span',c.state==='ready'?'Approved':c.state,'status'));
-    card.append(head,el('p',c.content,'snippet'));const actions=el('div',undefined,'actions');
+    card.append(head,el('p',c.content,'snippet'));
+    if(opsReady){
+      const asset=assetList.find(a=>a.id===attachments.get(c.id));
+      if(asset){const link=el('a','Open in Google Drive: '+asset.name);link.href='https://drive.google.com/file/d/'+encodeURIComponent(asset.drive_id)+'/view';link.target='_blank';link.rel='noopener noreferrer';card.append(link)}
+      if((user.role==='owner'||(user.role==='editor'&&c.state==='draft'))&&assetList.length){
+        const label=el('label','Campaign media'),select=el('select');const none=el('option','No attached file');none.value='';select.append(none);
+        for(const a of assetList){const o=el('option',a.name);o.value=a.id;select.append(o)}
+        select.value=asset?.id||'';label.append(select);
+        card.append(label,action('Save media attachment',async()=>{if(c.state==='ready'&&!confirm('Changing media returns this campaign to draft and invalidates its delivery. Continue?'))return;await api('campaigns/'+c.id+'/media',{revision:c.revision,asset:select.value||null});await refreshAll();msg('Attachment saved. Campaign requires approval.')}))
+      }
+    }
+    const actions=el('div',undefined,'actions');
     if(user.role==='owner'||(user.role==='editor'&&c.state==='draft')){
       actions.append(action('Edit',()=>{editing=c;$('title').value=c.title;$('channel').value=c.channel;$('planned-date').value=c.planned_date;$('content').value=c.content;$('form-title').textContent='Edit campaign';$('save').textContent='Save changes';$('editor').scrollIntoView({behavior:'smooth'})}));
     }
     if(user.role==='owner'){
       const state=c.state==='draft'?'ready':'draft';
-      actions.append(action(state==='ready'?'Approve draft':'Return to draft',async()=>{await api('campaigns/'+c.id+'/state',{revision:c.revision,state});await refreshCampaigns()}));
-      actions.append(action('Archive',async()=>{if(!confirm('Archive this campaign? It will leave the active calendar.'))return;await api('campaigns/'+c.id+'/state',{revision:c.revision,state:'archived'});await refreshCampaigns()}));
+      actions.append(action(state==='ready'?'Approve draft':'Return to draft',async()=>{await api('campaigns/'+c.id+'/state',{revision:c.revision,state});await refreshAll()}));
+      actions.append(action('Archive',async()=>{if(!confirm('Archive this campaign? It will leave the active calendar.'))return;await api('campaigns/'+c.id+'/state',{revision:c.revision,state:'archived'});await refreshAll()}));
     }
     if(actions.childNodes.length)card.append(actions);root.append(card);
   }
 }
-async function refreshCampaigns(){const r=await api('campaigns');renderCampaigns(r.campaigns);if(r.more)msg('The active campaign list is limited to 250 items.')}
+async function refreshCampaigns(){const r=await api('campaigns');campaignList=r.campaigns;renderCampaigns(campaignList);if(r.more)msg('The active campaign list is limited to 250 items.')}
+function renderOperations(deliveries,events){
+  const root=$('drive-assets');root.replaceChildren();
+  if(!assetList.length)root.append(el('p','No Drive file references registered.','empty'));
+  for(const a of assetList){const row=el('article',undefined,'card');const link=el('a',a.name);link.href='https://drive.google.com/file/d/'+encodeURIComponent(a.drive_id)+'/view';link.target='_blank';link.rel='noopener noreferrer';row.append(link,el('p',a.kind+' · Access controlled by Google Drive','muted'));root.append(row)}
+  const select=$('delivery-campaign');select.replaceChildren();const empty=el('option','Choose an approved campaign');empty.value='';select.append(empty);
+  for(const c of campaignList.filter(c=>c.state==='ready')){const o=el('option',c.title+' · '+c.channel);o.value=c.id;select.append(o)}
+  const list=$('deliveries');list.replaceChildren();
+  if(!deliveries.length)list.append(el('p','No manual deliveries scheduled.','empty'));
+  const states={planned:'Scheduled — manual',due:'Due — manual action required',reported:'Operator-reported publication',cancelled:'Cancelled',invalidated:'Invalidated — campaign changed'};
+  for(const d of deliveries){
+    const row=el('article',undefined,'card');row.append(el('h3',d.title+' · '+d.channel),el('p',new Date(d.scheduled*1000).toLocaleString()+' · '+states[d.state]));
+    if(d.receipt)row.append(el('p','Operator receipt: '+d.receipt,'muted'));
+    if(user.role==='owner'&&['planned','due','invalidated'].includes(d.state)){
+      const buttons=el('div',undefined,'actions');
+      buttons.append(action('Cancel delivery',async()=>{if(!confirm('Cancel this manual delivery?'))return;await api('deliveries/'+d.id+'/cancel',{});await refreshAll()}));
+      if(d.state==='due')buttons.append(action('Record completed external post',async()=>{const receipt=prompt('Enter the actual post URL or publication reference.');if(!receipt)return;if(!confirm('Confirm the post was already published outside this workspace.'))return;await api('deliveries/'+d.id+'/report',{confirm:true,receipt});await refreshAll()}));
+      row.append(buttons);
+    }list.append(row)
+  }
+  const audit=$('audit-events');audit.replaceChildren();for(const e of events)audit.append(el('p',new Date(e.created*1000).toLocaleString()+' · '+e.action,'muted'));
+}
+async function refreshAll(){
+  await refreshCampaigns();
+  try{
+    await api('operations');
+    const [media,delivery,audit]=await Promise.all([api('drive-assets'),api('deliveries'),user.role==='owner'?api('audit'):Promise.resolve({events:[]})]);
+    assetList=media.assets;attachments=new Map(media.attachments.map(a=>[a.campaign_id,a.asset_id]));opsReady=true;
+    $('operations').hidden=false;$('drive-form').hidden=user.role==='viewer';$('delivery-form').hidden=user.role!=='owner';$('audit-panel').hidden=user.role!=='owner';
+    renderCampaigns(campaignList);renderOperations(delivery.deliveries,audit.events);
+  }catch(e){opsReady=false;assetList=[];attachments.clear();$('operations').hidden=true;renderCampaigns(campaignList);msg('Media and delivery unavailable: '+e.message)}
+}
 async function refreshMembers(){
   const {members}=await api('members'),root=$('members');root.replaceChildren();
   for(const m of members){const row=el('div',undefined,'card'),head=el('div',undefined,'heading');head.append(el('span',m.name+' · '+m.role+' · '+m.status));if(m.role!=='owner'&&m.status==='active')head.append(action('Suspend',async()=>{if(!confirm('Suspend this team member and revoke their sessions?'))return;await api('members/suspend',{id:m.id});await refreshMembers()}));row.append(head);root.append(row)}
@@ -69,10 +111,10 @@ async function refreshMembers(){
 async function refreshPortal(){
   try{user=await api('session')}catch(e){if(e.status!==403)throw e;user=null}
   $('signin').hidden=!!user;$('workspace').hidden=!user;
-  if(!user){closeInvite();$('campaigns').replaceChildren();$('members').replaceChildren();resetForm();return}
+  if(!user){campaignList=[];assetList=[];attachments.clear();opsReady=false;$('operations').hidden=true;$('drive-assets').replaceChildren();$('deliveries').replaceChildren();$('audit-events').replaceChildren();$('delivery-campaign').replaceChildren();$('drive-form').reset();$('delivery-form').reset();closeInvite();$('campaigns').replaceChildren();$('members').replaceChildren();resetForm();return}
   $('company-name').textContent=user.tenant;$('identity').textContent=user.name+' · '+user.role;
   $('editor').hidden=user.role==='viewer';$('team').hidden=user.role!=='owner';
-  await refreshCampaigns();if(user.role==='owner')await refreshMembers();
+  await refreshAll();if(user.role==='owner')await refreshMembers();
 }
 async function refreshAdmin(){
   const {tenants}=await platform('tenants'),root=$('tenants');root.replaceChildren();
@@ -90,12 +132,15 @@ if(admin){
   on('login',()=>webAuth(false));
   submit('register',()=>webAuth(true));
   on('logout',async()=>{await call('/customer/auth/logout',{});await refreshPortal();msg('Signed out.')});
-  on('refresh',refreshCampaigns);on('reset',resetForm);
+  on('refresh',refreshAll);on('ops-refresh',refreshAll);
+  submit('drive-form',async()=>{await api('drive-assets',{name:$('drive-name').value,url:$('drive-url').value,kind:$('drive-kind').value});$('drive-form').reset();await refreshAll();msg('Drive file reference registered. No file was copied.')});
+  submit('delivery-form',async()=>{const c=campaignList.find(x=>x.id===$('delivery-campaign').value),scheduled=Math.floor(new Date($('delivery-time').value).getTime()/1000);if(!c||!Number.isFinite(scheduled))throw Error('Choose an approved campaign and publication time.');if(!confirm('Schedule a manual delivery? This will not automatically publish to a social network.'))return;await api('deliveries',{campaign:c.id,revision:c.revision,scheduled,confirm:true});$('delivery-form').reset();await refreshAll();msg('Manual delivery scheduled.')});
+  on('reset',resetForm);
   submit('campaign-form',async()=>{
     const data={title:$('title').value,content:$('content').value,channel:$('channel').value,planned_date:$('planned-date').value};
     if(editing)await api('campaigns/'+editing.id+'/edit',{...data,revision:editing.revision});
     else await api('campaigns',data);
-    resetForm();await refreshCampaigns();msg('Campaign saved.');
+    resetForm();await refreshAll();msg('Campaign saved as draft.');
   });
   submit('team-invite',async()=>showInvite(await api('invite',{role:$('team-role').value})));
   run(refreshPortal);
