@@ -10,6 +10,12 @@ try{
  const p=await browser.newPage({viewport:{width:1440,height:1000}});
  const open=async(path)=>{const res=await p.goto(base+path,{waitUntil:'domcontentloaded'});assert.ok(res?.ok(),path);};
  await open('/tv/?stream-test='+Date.now());
+ const logo=p.getByRole('link',{name:'MEDTells home',exact:true});
+ assert.equal(await logo.getAttribute('href'),'/');
+ await logo.click();
+ await p.waitForURL(new URL('/',base).href);
+ await p.getByRole('heading',{name:'Connecting Life Through Technology',exact:true}).waitFor();
+ await open('/tv/?stream-test='+Date.now());
  await p.waitForFunction(n=>document.querySelectorAll('#stream-shelf-container .stream-card').length===n,count,{timeout:25000});
  assert.equal(await p.locator('#stream-feature-title').innerText(),'The Quiet Table');
  assert.equal(await p.locator('.stream-topbar').count(),1);
