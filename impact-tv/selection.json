@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "programs": [
+    {
+      "id": "astv-family-special",
+      "category": "family",
+      "poster": "/assets/family-care.webp"
+    },
+    {
+      "id": "mdn-ping-voice-01",
+      "category": "family",
+      "poster": "/autism-tv/channel-3/01_the_quiet_table.jpg"
+    },
+    {
+      "id": "mdn-ping-voice-02",
+      "category": "family",
+      "poster": "/autism-tv/channel-3/02_more_than_words.jpg"
+    },
+    {
+      "id": "mdn-ping-voice-03",
+      "category": "family",
+      "poster": "/autism-tv/channel-3/03_the_interview.jpg"
+    },
+    {
+      "id": "mdn-ping-voice-04",
+      "category": "family",
+      "poster": "/autism-tv/channel-3/04_the_day_plans_changed.jpg"
+    },
+    {
+      "id": "mdn-ping-voice-05",
+      "category": "family",
+      "poster": "/autism-tv/channel-3/05_the_friendship_club.jpg"
+    },
+    {
+      "id": "mdn-ping-voice-06",
+      "category": "family",
+      "poster": "/autism-tv/channel-3/06_behind_the_smile.jpg"
+    },
+    {
+      "id": "mdn-ping-voice-07",
+      "category": "family",
+      "poster": "/autism-tv/channel-3/07_when_the_world_gets_too_loud.jpg"
+    },
+    {
+      "id": "mdn-ping-voice-08",
+      "category": "family",
+      "poster": "/autism-tv/channel-3/08_my_diagnosis_my_story.jpg"
+    },
+    {
+      "id": "mdn-ping-voice-09",
+      "category": "family",
+      "poster": "/autism-tv/channel-3/09_room_for_two.jpg"
+    },
+    {
+      "id": "mdn-ping-voice-10",
+      "category": "family",
+      "poster": "/autism-tv/channel-3/10_a_seat_at_the_table.jpg"
+    },
+    {
+      "id": "marketing-family-support",
+      "category": "mission",
+      "poster": "/marketing/media/posters/family-support.jpg"
+    }
+  ]
+}

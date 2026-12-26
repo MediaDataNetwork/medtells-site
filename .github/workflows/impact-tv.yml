@@ -1,0 +1,27 @@
+name: Impact TV nonprofit network checks
+on:
+  push:
+    branches: [main]
+    paths: ['impact-tv/**', 'marketing-controller/impact/**', 'scripts/test-impact-tv.mjs', 'scripts/test-impact-browser.mjs', '.github/workflows/impact-tv.yml', 'tv/cloud-media/catalog.json']
+  pull_request:
+    paths: ['impact-tv/**', 'marketing-controller/impact/**', 'scripts/test-impact-tv.mjs', 'scripts/test-impact-browser.mjs', '.github/workflows/impact-tv.yml', 'tv/cloud-media/catalog.json']
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check impact-tv/viewer.mjs && node --check marketing-controller/impact/studio.mjs && node scripts/test-impact-tv.mjs
+      - run: npm install --no-save --ignore-scripts @playwright/test@1.51.1
+      - run: python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/impact-server.log 2>&1 &
+      - run: node scripts/test-impact-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: impact-tv-previews
+          path: /tmp/impact-*.png
+          if-no-files-found: ignore
