@@ -43,6 +43,7 @@
     ]
   },
   "vars": {
+    "GROWTH_AI": "enabled",
     "GEMINI_PUBLIC_TASKS": "approved",
     "GEMINI_MODEL": "gemini-3.5-flash-lite"
   }
