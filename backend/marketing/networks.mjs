@@ -4,7 +4,11 @@ export function account(env,brand,channel){
   if(!Number.isInteger(brand)||brand<0||brand>4||!channels.includes(channel))return null;
   if(channel==='TikTok')return {id:'Manual • TikTok',manual:true};
   try{
-    const a=JSON.parse(env['SOCIAL_'+brand+'_'+channel.toUpperCase()]);
+    const raw=env['SOCIAL_'+brand+'_'+channel.toUpperCase()].trim();
+    // Only MEDTells has a pinned Facebook destination. Accept a direct Page token here.
+    const direct=brand===0&&channel==='Facebook'&&/^EAA[A-Za-z0-9_-]{40,2048}$/.test(raw);
+    const a=direct?{id:'1533072333220260',token:raw,direct:true}:JSON.parse(raw);
+    if(typeof a?.token!=='string'||!a.token.trim()||a.token.includes('PASTE_TOKEN_HERE'))return null;
     if(typeof a.id!=='string'||!a.id||typeof a.token!=='string'||!a.token)return null;
     // Meta Business Suite Page ID, distinct from the public profile URL.
     if(channel==='Facebook' && (brand===0)!==(a.id==='1533072333220260'))return null;
@@ -44,6 +48,10 @@ export async function deliver(c,a,media){
   const meta='https://graph.facebook.com/v24.0/'+a.id;
   let receipt,state='Posted';
   if(c.channel==='Facebook'){
+    if(a.direct){
+      const page=await (await send('https://graph.facebook.com/v24.0/me?fields=id',{headers:auth})).json();
+      if(page.id!==a.id)throw Error('Page mismatch');
+    }
     receipt=(await form(meta+'/feed',{message:c.content})).id;
   }else if(c.channel==='LinkedIn'){
     const res=await send('https://api.linkedin.com/rest/posts',{method:'POST',headers:{...auth,'LinkedIn-Version':a.version||'202611','X-Restli-Protocol-Version':'2.0.0','Content-Type':'application/json'},body:JSON.stringify({author:a.id,commentary:c.content,visibility:'PUBLIC',distribution:{feedDistribution:'MAIN_FEED',targetEntities:[],thirdPartyDistributionChannels:[]},lifecycleState:'PUBLISHED'})});

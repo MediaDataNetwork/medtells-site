@@ -152,3 +152,23 @@ console.log('Seven-channel manual reminders, approvals, duplicate protection and
     }
   }finally{globalThis.fetch=original}
 }
+
+{
+  const placeholder=JSON.stringify({id:'1533072333220260',token:'PASTE_TOKEN_HERE'});
+  assert.equal(account({SOCIAL_0_FACEBOOK:placeholder},0,'Facebook'),null);
+  const fake='EAA'+'x'.repeat(64);
+  const a=account({SOCIAL_0_FACEBOOK:fake},0,'Facebook');
+  assert.equal(a.id,'1533072333220260');
+  assert.equal(account({SOCIAL_1_FACEBOOK:fake},1,'Facebook'),null);
+  const {deliver}=await import('./networks.mjs');
+  const original=globalThis.fetch;
+  let reads=0,posts=0;
+  try{
+    globalThis.fetch=async(url,opts)=>{
+      if(opts.method==='POST')posts++;else reads++;
+      return Response.json({id:'999'});
+    };
+    await assert.rejects(deliver({channel:'Facebook',status:'Approved',content:'test'},a,''),/Page mismatch/);
+    assert.equal(reads,1);assert.equal(posts,0);
+  }finally{globalThis.fetch=original}
+}
