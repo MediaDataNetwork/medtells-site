@@ -29,7 +29,7 @@ jobs:
           node-version: '24'
       - name: Test private workspace
         working-directory: backend/marketing
-        run: npm ci --ignore-scripts --no-audit && node training.test.mjs && node test.mjs && node publishing.test.mjs && node owner-sso.test.mjs && node --check ../../marketing-controller/planner.js && node --check ../../marketing-controller/publishing.js
+        run: npm ci --ignore-scripts --no-audit && node training.test.mjs && node test.mjs && node publishing.test.mjs && node owner-sso.test.mjs && node customer.test.mjs && node --check ../../marketing-controller/customer.js && node --check ../../marketing-controller/planner.js && node --check ../../marketing-controller/publishing.js
       - name: Build isolated Worker
         working-directory: backend/marketing
         run: |
@@ -169,3 +169,4 @@ jobs:
               print(f'{name}: {"PASS" if passed else "FAIL"} (HTTP {status or "network error"}; {detail})')
           assert all(item[2] for item in checks), 'Live verification failed; investigate the reported response class before declaring the release healthy.'
           PY
+
