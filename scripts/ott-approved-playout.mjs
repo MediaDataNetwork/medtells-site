@@ -13,7 +13,7 @@ export async function fingerprint(root, mediaPath){
  for await (const chunk of createReadStream(file))hash.update(chunk);
  return {checksum:hash.digest('hex'),size:String(s.size)};
 }
-export async function reconcile({catalog,inventory,previous,now=Date.now(),identify}){
+export async function reconcile({catalog,inventory,previous,now=Date.now(),identify,importedTimings=[]}){
  TVCloud.catalog(catalog);
  if(!Array.isArray(inventory))throw Error('Invalid private inventory');
  const byFingerprint=new Map();
@@ -24,9 +24,10 @@ export async function reconcile({catalog,inventory,previous,now=Date.now(),ident
   if(!byFingerprint.has(key))byFingerprint.set(key,video.durationSeconds);
   else if(byFingerprint.get(key)!==video.durationSeconds)byFingerprint.set(key,null);
  }
- const programs=[];
+ const programs=[]; const timings=new Map(importedTimings.map(p=>[p.id,p]));
  for(const p of TVCloud.available(catalog,now)){
   if(!p.mediaPath)continue;
+  if(p.mediaPath.startsWith('/tv/playout/media/')){const t=timings.get(p.id);if(t?.mediaPath===p.mediaPath&&Number.isSafeInteger(t.durationSeconds)&&t.durationSeconds>0&&t.durationSeconds<=86400)programs.push({id:p.id,mediaPath:p.mediaPath,durationSeconds:t.durationSeconds});continue;}
   let f;try{f=await identify(p.mediaPath)}catch(e){if(e?.code==='ENOENT')continue;throw e}
   const durationSeconds=byFingerprint.get(f.checksum.toLowerCase()+':'+f.size);
   if(durationSeconds)programs.push({id:p.id,mediaPath:p.mediaPath,durationSeconds});

@@ -7,7 +7,7 @@ on:
       - 'scripts/run-ott-drive-sync.mjs'
       - 'scripts/ott-drive-inventory.mjs'
       - 'scripts/ott-approved-playout.mjs'
-      - 'tv/cloud-media/catalog.json'
+      - 'scripts/ott-broadcast-import.mjs'
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'
@@ -20,7 +20,7 @@ jobs:
   sync:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,19 +28,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node scripts/test-ott-drive-inventory.mjs
-      - run: node scripts/test-ott-approved-playout.mjs
-      - name: Authorize service account and scan private media
+      - run: node scripts/test-ott-drive-inventory.mjs && node scripts/test-ott-approved-playout.mjs && node scripts/test-ott-broadcast-import.mjs
+      - name: Install media inspection tools
+        run: command -v ffprobe && command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Authorize, scan and prepare exclusively owner-approved copies
         env:
           OTT_DRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.OTT_DRIVE_SERVICE_ACCOUNT_JSON }}
           OTT_DRIVE_FOLDER_ID: ${{ vars.OTT_DRIVE_FOLDER_ID }}
         run: node scripts/run-ott-drive-sync.mjs
-      - name: Reconcile previously approved public programs
-        run: node scripts/ott-approved-playout.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: approved-public-playout
-          path: ${{ runner.temp }}/ott-public-playout.json
+          name: approved-public-broadcast
+          path: ${{ runner.temp }}/ott-public-broadcast/
           if-no-files-found: error
           retention-days: 1
       - name: Remove private temporary inventory
@@ -52,22 +51,55 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    timeout-minutes: 5
+      pages: write
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - uses: actions/download-artifact@v4
         with:
-          name: approved-public-playout
-          path: ${{ runner.temp }}/public-playout
-      - name: Publish sanitized schedule only when changed
+          name: approved-public-broadcast
+          path: ${{ runner.temp }}/ott-public-broadcast
+      - name: Validate and apply only public media and schedule
         run: |
-          cp "$RUNNER_TEMP/public-playout/ott-public-playout.json" tv/playout/manifest.json
-          if git diff --quiet -- tv/playout/manifest.json; then
-            echo "No public schedule change"
-            exit 0
+          node scripts/apply-ott-broadcast.mjs
+          node scripts/test-tv-cloud-media.js
+          node scripts/test-tv-publication.cjs
+          size=$(du -sm --exclude=.git . | cut -f1)
+          test "$size" -lt 900
+      - name: Confirm production Pages configuration
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
+      - name: Publish reviewed media copies and schedule
+        id: publish
+        run: |
+          git add -A -- tv/playout/media tv/playout/manifest.json tv/cloud-media/catalog.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish owner-approved MEDTells broadcast programs"
+            git push origin HEAD:main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-          git add -- tv/playout/manifest.json
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Refresh approved OTT schedule"
-          git push origin HEAD:main
+      - name: Request existing production Pages build
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" > /dev/null
+      - name: Verify deployed catalog and schedule
+        run: |
+          for i in $(seq 1 35); do
+            if curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/tv/cloud-media/catalog.json?broadcast=$GITHUB_RUN_ID-$i" -o /tmp/ott-catalog-live.json &&
+               curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/tv/playout/manifest.json?broadcast=$GITHUB_RUN_ID-$i" -o /tmp/ott-manifest-live.json &&
+               cmp -s /tmp/ott-catalog-live.json tv/cloud-media/catalog.json &&
+               cmp -s /tmp/ott-manifest-live.json tv/playout/manifest.json; then
+              echo "Public catalog and schedule verified"; exit 0
+            fi
+            sleep 8
+          done
+          echo "Live publication not verified"; exit 1
