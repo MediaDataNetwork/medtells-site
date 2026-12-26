@@ -2,7 +2,7 @@
 (()=>{
   const panel=document.createElement('details');
   panel.id='growth';
-  panel.innerHTML=`<summary>Growth Studio <small>Nonprofit 360 &nbsp; / &nbsp; Healthcare outreach</small></summary>
+  panel.innerHTML=`<summary>Growth Studio <small>Generate with OpenAI · Nonprofit &amp; healthcare</small></summary>
   <div class="workspace">
   <p class="note">Use public information only. Keep patient, donor and contact details out. Review every claim and destination before saving. Only the caption transfers to your draft.</p>
   <fieldset><div class="grid">
@@ -12,7 +12,9 @@
   <label>Presenter<select id="gs-avatar"><option>Animated guide</option><option>Signal rings</option></select></label></div>
   <div class="columns"><div>
   <h3>01 &nbsp; Write the message</h3>
-  <button id="gs-template">Use local template</button><button hidden id="gs-ai">Generate with OpenAI</button>
+  <button id="gs-template">Use local template</button><button disabled id="gs-ai" aria-describedby="gs-help">Generate with OpenAI</button>
+  <p id="gs-help" role="status">Checking OpenAI access…</p>
+  <a id="gs-owner" hidden>Continue with an approved Master Controller session →</a>
   <label>Social caption<textarea id="gs-caption" maxlength="1800"></textarea></label>
   <label>Video captions • three lines, up to 65 characters each<textarea id="gs-scenes" maxlength="220"></textarea></label>
   <button id="gs-draft">Transfer to campaign creator</button>
@@ -25,7 +27,7 @@
   <details><summary>03 &nbsp; Market intelligence</summary>
   <p>Compare public offers by entering one line per organization. Use short feature labels separated by commas. No ad copy or personal information.</p>
   <label>Public observations<textarea id="gs-notes" maxlength="3000" placeholder="Organization A | mobile access, training&#10;Organization B | training, monthly gifts"></textarea></label>
-  <button id="gs-compare">Compare offers</button><button hidden id="gs-research">Research with OpenAI</button>
+  <button id="gs-compare">Compare offers</button><button disabled id="gs-research" aria-describedby="gs-help">Research with OpenAI</button>
   <output id="gs-analysis"></output></details>
   <details><summary>04 &nbsp; Performance optimizer</summary>
   <p id="gs-label"></p><form id="gs-results"><div class="grid"></div>
@@ -40,7 +42,13 @@
   </div>`;
   $('brands').after(panel);
   const g=id=>panel.querySelector('#gs-'+id);
-  const sync=()=>{panel.hidden=brand!==0};
+  const sync=()=>{
+    panel.hidden=brand!==0;
+    if(!panel.hidden&&location.hash==='#growth'&&!panel.open){
+      panel.open=true;
+      requestAnimationFrame(()=>panel.scrollIntoView({block:'start'}));
+    }
+  };
   new MutationObserver(sync).observe($('brandTitle'),{childList:true});
   sync();
   const canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d');
@@ -184,9 +192,17 @@
     }catch(err){target.textContent=action==='paused'?'Check Ads Manager before retrying.':err.message}
     finally{fieldset.disabled=false}
   }
-  if(shared)request('status').then(({ai,meta})=>{
-    g('ai').hidden=g('research').hidden=!ai;g('meta').hidden=!meta;
+  function showOwnerLink(){
+    g('help').textContent='OpenAI requires Master Controller owner access. Save any drafts first. A separate marketing password or passkey only opens the planner.';
+    g('owner').href=shared?'/sso/start':'https://medtells-marketing-protected.scoryell.workers.dev/sso/start';
+    g('owner').hidden=false;
+  }
+  if(!shared)showOwnerLink();
+  else request('status').then(({ai,meta})=>{
+    g('ai').disabled=g('research').disabled=ai!==true;
+    g('help').textContent=ai?'OpenAI configured. You will be asked before any paid request.':'Owner signed in. OpenAI is off for this workspace.';
+    g('meta').hidden=!meta;
     g('access').textContent='Owner integrations • OpenAI '+(ai?'configured':'off')+' • Meta '+(meta?'configured, paused only':'off');
     g('ai').onclick=()=>run('copy');g('research').onclick=()=>run('research');g('meta').onclick=()=>run('paused');
-  }).catch(()=>{});
+  }).catch(showOwnerLink);
 })();
