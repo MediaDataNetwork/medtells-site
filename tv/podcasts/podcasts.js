@@ -6,7 +6,7 @@ function validate(c){
  if(!c||c.version!==1||c.publication!=='approved-public-episodes-only'||!Array.isArray(c.series)||!Array.isArray(c.episodes))throw Error('Invalid catalog');
  const ids=new Set(),episodeIds=new Set();for(const s of c.series){if(!/^[a-z0-9-]{1,40}$/.test(s.id)||ids.has(s.id)||!s.name||!s.theme||!s.description||typeof s.senior!=='boolean')throw Error('Invalid series');ids.add(s.id);}
  for(const e of c.episodes){if(!/^[a-z0-9-]{1,80}$/.test(e.id)||episodeIds.has(e.id)||!ids.has(e.series)||e.publication!=='approved'||!e.title||!e.description||!e.host||!e.transcript||!e.rights||!['human','synthetic','ai-assisted'].includes(e.narration)||!Number.isFinite(e.durationSeconds)||e.durationSeconds<1)throw Error('Invalid episode');episodeIds.add(e.id);
- const old=e.id==='autism-voices-welcome'&&e.review==='existing-public-editorial'&&e.mediaUrl===LEGACY&&e.format==='video'&&e.source==='/autism-tv/channel-3/#autism-shelf-podcasts';
+ const old=e.id==='autism-voices-welcome'&&e.review==='existing-public-editorial'&&e.mediaUrl===LEGACY&&e.format==='video'&&e.source===LEGACY;
  if(!old){if(e.review!=='human-reviewed')throw Error('Review required');if(e.format==='youtube'){if(!/^[A-Za-z0-9_-]{11}$/.test(e.youtubeId)||e.source!=='https://www.youtube.com/watch?v='+e.youtubeId)throw Error('Invalid YouTube source');}else if(!['audio','video'].includes(e.format)||!safeLocal(e.mediaUrl,/^\/tv\/podcasts\/media\/[a-z0-9][a-z0-9-]{0,90}\.(mp3|m4a|ogg|wav|mp4|webm)$/)||e.source!==e.mediaUrl)throw Error('Invalid media source');}
  if(e.captionUrl&&e.captionUrl!=='/autism-tv/channel-3/podcasts.vtt'&&!safeLocal(e.captionUrl,/^\/tv\/podcasts\/media\/[a-z0-9-]+\.vtt$/))throw Error('Invalid captions');
  }
