@@ -1,5 +1,71 @@
 {
   "version": 1,
-  "epochMs": 0,
-  "programs": []
+  "epochMs": 1798243870706,
+  "programs": [
+    {
+      "id": "broadcast-0694a6a41b377ec8b533646222c95ecb",
+      "mediaPath": "/tv/playout/media/broadcast-0694a6a41b377ec8b533646222c95ecb.mp4",
+      "durationSeconds": 6
+    },
+    {
+      "id": "broadcast-16a104f341dc3a9f67ce55cbf63efff4",
+      "mediaPath": "/tv/playout/media/broadcast-16a104f341dc3a9f67ce55cbf63efff4.mp4",
+      "durationSeconds": 30
+    },
+    {
+      "id": "broadcast-4af9ef0873124c0e99288bccf2c2a138",
+      "mediaPath": "/tv/playout/media/broadcast-4af9ef0873124c0e99288bccf2c2a138.mp4",
+      "durationSeconds": 90
+    },
+    {
+      "id": "broadcast-61fa08fe0a395914e2d336b6f2c25cad",
+      "mediaPath": "/tv/playout/media/broadcast-61fa08fe0a395914e2d336b6f2c25cad.mp4",
+      "durationSeconds": 6
+    },
+    {
+      "id": "broadcast-6594b59b28a285e9bcabb08a079d91e8",
+      "mediaPath": "/tv/playout/media/broadcast-6594b59b28a285e9bcabb08a079d91e8.mp4",
+      "durationSeconds": 30
+    },
+    {
+      "id": "broadcast-7fce7494eac4e3d3bea0aa342f4ce3c3",
+      "mediaPath": "/tv/playout/media/broadcast-7fce7494eac4e3d3bea0aa342f4ce3c3.mp4",
+      "durationSeconds": 60
+    },
+    {
+      "id": "broadcast-951e8ac2c4bff30a660ba710cc0f69e1",
+      "mediaPath": "/tv/playout/media/broadcast-951e8ac2c4bff30a660ba710cc0f69e1.mp4",
+      "durationSeconds": 60
+    },
+    {
+      "id": "broadcast-b766c5e2ef83c0fd0519484dd891249c",
+      "mediaPath": "/tv/playout/media/broadcast-b766c5e2ef83c0fd0519484dd891249c.mp4",
+      "durationSeconds": 60
+    },
+    {
+      "id": "broadcast-b8daf438dd5846731d33f4dcee67a82b",
+      "mediaPath": "/tv/playout/media/broadcast-b8daf438dd5846731d33f4dcee67a82b.mp4",
+      "durationSeconds": 60
+    },
+    {
+      "id": "broadcast-ce20f43aa5d3ad2c37ca65a422e460f1",
+      "mediaPath": "/tv/playout/media/broadcast-ce20f43aa5d3ad2c37ca65a422e460f1.mp4",
+      "durationSeconds": 6
+    },
+    {
+      "id": "broadcast-d3e23902cc2493029c51760ada02fc94",
+      "mediaPath": "/tv/playout/media/broadcast-d3e23902cc2493029c51760ada02fc94.mp4",
+      "durationSeconds": 450
+    },
+    {
+      "id": "broadcast-d4341a60cb44c887bbdd63d01090d662",
+      "mediaPath": "/tv/playout/media/broadcast-d4341a60cb44c887bbdd63d01090d662.mp4",
+      "durationSeconds": 90
+    },
+    {
+      "id": "broadcast-e88cd9477c312412893e62cd9cca977a",
+      "mediaPath": "/tv/playout/media/broadcast-e88cd9477c312412893e62cd9cca977a.mp4",
+      "durationSeconds": 60
+    }
+  ]
 }
