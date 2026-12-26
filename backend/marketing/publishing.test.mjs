@@ -47,6 +47,10 @@ campaigns[0].status='Approved';save();
 await scheduled(0);db.exec("UPDATE marketing_keys SET role='revoked'");assert.equal(state(0),'Cancelled');
 db.exec("UPDATE marketing_keys SET role='executive'");
 for(let i=0;i<5;i++)await scheduled(i);
+// Earlier queued posts must never become eligible when delivery is switched on.
+db.exec("INSERT INTO deliveries SELECT 'legacy-id','legacy-campaign',brand,channel,target,snapshot,media,unixepoch(),owner,state,receipt,updated FROM deliveries WHERE campaign='c0' AND state='Scheduled'");
+await dispatch(env);
+assert.equal(db.prepare("SELECT state FROM deliveries WHERE id='legacy-id'").get().state,'Blocked');
 const calls=[];
 globalThis.fetch=async(url,o)=>{
  const u=new URL(url);calls.push(u.pathname);

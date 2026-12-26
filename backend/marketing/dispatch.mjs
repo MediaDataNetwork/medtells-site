@@ -86,7 +86,8 @@ export async function manage(req,env,user){
   if(!c)return invalid();
   const a=account(env,c.brand,c.channel),due=slots(c.date,b.time);
   if(!valid(c,a,b.media)||a.id!==b.target||(!a.manual&&env.DELIVERY_ENABLED!=='yes')||!due||due<Date.now()/1000+60||due>Date.now()/1000+90*86400)return invalid();
-  const id=crypto.randomUUID();
+  // Only authorizations created under the live publishing policy can send.
+  const id='live-v1-'+crypto.randomUUID();
   const inserted=await db.prepare(`INSERT OR IGNORE INTO deliveries(id,campaign,brand,channel,target,snapshot,media,due,owner,state)
     SELECT ?,?,?,?,?,?,?,?,?, 'Scheduled' FROM planner WHERE id=1 AND revision=? AND EXISTS(SELECT 1 FROM marketing_keys WHERE fingerprint=? AND role='executive')`)
     .bind(id,c.id,c.brand,c.channel,a.id,JSON.stringify(c),b.media,due,user.fingerprint,b.revision,user.fingerprint).run();
@@ -102,7 +103,7 @@ export async function dispatch(env){
   const due=await db.prepare("SELECT * FROM deliveries WHERE state='Scheduled' AND channel!='TikTok' AND due<=unixepoch() ORDER BY due LIMIT 10").all();
   for(const j of due.results){
     const a=account(env,j.brand,j.channel),c=JSON.parse(j.snapshot);
-    if(env.DELIVERY_ENABLED!=='yes'||!a||a.id!==j.target||!valid(c,a,j.media)){
+    if(!j.id.startsWith('live-v1-')||env.DELIVERY_ENABLED!=='yes'||!a||a.id!==j.target||!valid(c,a,j.media)){
       await db.prepare("UPDATE deliveries SET state='Blocked',updated=unixepoch() WHERE id=? AND state='Scheduled'").bind(j.id).run();continue;
     }
     const claimed=await db.prepare(`UPDATE deliveries SET state='Sending',updated=unixepoch()
