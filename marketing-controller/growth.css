@@ -1,0 +1,17 @@
+#growth{padding:0;overflow:hidden;--ink:#123249;--teal:#096b65}
+#growth summary{background:var(--ink);color:white;cursor:pointer;padding:18px 22px;font-size:19px;font-weight:700}
+#growth summary small{color:#aeeae0;font-weight:500;margin-left:12px}
+#growth .workspace{padding:0 22px 20px}
+#growth .columns{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px}
+#growth fieldset{border:0;padding:0;margin:0;min-width:0}
+#growth canvas{width:100%;max-width:420px;border-radius:16px;display:block;margin:auto}
+#growth button{background:var(--teal);font-size:15px;font-weight:600}
+#growth button.secondary{background:white;color:var(--ink)}
+#growth .note{padding:12px 15px;border-radius:8px;background:#e8f6f2;color:#134944}
+#growth [role=status],#growth output{display:block;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
+#growth h3{margin:15px 0 6px}
+#growth textarea{min-height:95px}
+#growth details{border-top:1px solid #cfdee5;margin-top:16px}
+#growth details summary{background:white;color:var(--ink);padding:14px 0;font-size:17px}
+#growth :focus-visible{outline:3px solid #e78e2e;outline-offset:2px}
+@media(max-width:760px){#growth .columns{grid-template-columns:1fr}#growth .workspace{padding:0 14px 16px}#growth summary small{display:block;margin:6px 0}}
