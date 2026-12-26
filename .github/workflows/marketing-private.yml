@@ -1,6 +1,13 @@
 name: MEDTells private marketing workspace
 on:
   workflow_dispatch:
+    inputs:
+      operation:
+        description: 'Verify production or explicitly release this revision'
+        required: true
+        type: choice
+        options: [verify, deploy]
+        default: verify
   pull_request:
     branches: [main]
     paths: ['.github/workflows/marketing-private.yml','backend/marketing/**','marketing-controller/**']
@@ -29,3 +36,86 @@ jobs:
           npm install --no-save --ignore-scripts --no-audit wrangler@4.59.2
           npx --no-install wrangler deploy --dry-run
 
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && inputs.operation == 'deploy' && github.ref == 'refs/heads/main'
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned Worker dependencies
+        working-directory: backend/marketing
+        run: npm ci --ignore-scripts --no-audit && npm install --no-save --ignore-scripts --no-audit wrangler@4.59.2
+      - name: Verify deployment configuration
+        working-directory: backend/marketing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          config = json.load(open('wrangler.jsonc'))
+          assert config['name'] == 'medtells-marketing-protected', 'Unexpected Worker'
+          assert config['account_id'] == os.environ.get('CLOUDFLARE_ACCOUNT_ID'), 'Cloudflare account ID missing or does not match'
+          assert os.environ.get('CLOUDFLARE_API_TOKEN'), 'Existing Cloudflare deployment credential is not configured'
+          assert config['d1_databases'][0]['database_name'] == 'medtells-marketing-db', 'Unexpected D1 database'
+          print('Production target and credential presence verified; no credentials printed.')
+          PY
+      - name: Release existing Worker without database changes
+        working-directory: backend/marketing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --no-install wrangler deploy --keep-vars
+  production-check:
+    if: always() && needs.release.result == 'success' && github.ref == 'refs/heads/main' && (needs.deploy.result == 'success' || (needs.deploy.result == 'skipped' && (github.event_name == 'push' || inputs.operation == 'verify')))
+    needs: [release, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify live sign-in and private API protections
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, os
+          origin = 'https://medtells-marketing-protected.scoryell.workers.dev'
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):
+                  return None
+          client = urllib.request.build_opener(NoRedirect)
+          def request(path, data=None):
+              headers = {'Origin':origin, 'Content-Type':'application/json'} if data is not None else {}
+              try:
+                  with client.open(urllib.request.Request(origin+path, data=data, headers=headers),timeout=25) as r:
+                      return r.status,r.read(131072)
+              except urllib.error.HTTPError as e:
+                  return e.code,b''
+              except (urllib.error.URLError,TimeoutError):
+                  return 0,b''
+          checks=[]
+          status,body=request('/')
+          checks.append(('Executive sign-in page',status,status==200 and b'Executive sign-in' in body))
+          status,_=request('/api/planner')
+          checks.append(('Anonymous campaign API denied',status,status==403))
+          status,_=request('/api/deliveries')
+          checks.append(('Anonymous delivery API denied',status,status==403))
+          status,body=request('/auth/login/begin',b'{}')
+          try:
+              challenge=json.loads(body).get('challenge')
+              challenge_ok=isinstance(challenge,str) and len(challenge)>=32
+          except (ValueError,AttributeError):
+              challenge_ok=False
+          checks.append(('Passkey challenge endpoint',status,status==200 and challenge_ok))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+              out.write('## Live marketing workspace checks\n\n')
+              for name,status,passed in checks:
+                  out.write(f'- {name}: {"PASS" if passed else "FAIL"} (HTTP {status or "network error"})\n')
+              out.write('\nNo account credentials, tokens, private campaign data or challenge values are logged. No social posts are sent. Successful challenge initiation is not proof of a completed device sign-in.\n')
+          for name,status,passed in checks:
+              print(f'{name}: {"PASS" if passed else "FAIL"} (HTTP {status or "network error"})')
+          assert all(item[2] for item in checks), 'Live verification failed; inspect production before claiming deployment success.'
+          PY
