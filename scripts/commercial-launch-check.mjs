@@ -5,7 +5,7 @@ for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,de
  const browser=await engine.launch({headless:true});
  try{
   const context=await browser.newContext(options), page=await context.newPage();
-  for(const [path,heading] of [['/get-started/','How can MEDTells help you?'],['/demo/','See MEDTells in action.'],['/commercial-packages/','Choose the solution for your organization.'],['/support/','MEDTells Customer Support']]){
+  for(const [path,heading] of [['/get-started/','How can MEDTells help you?'],['/demo/','See MEDTells in action.'],['/commercial-packages/','Choose the solution for your organization.'],['/support/','How can we help you?']]){
    const res=await page.goto(base+path);assert.equal(res.status(),200);
    await page.getByRole('heading',{name:heading,exact:true}).waitFor();
    assert.equal(await page.locator('header a.brand').getAttribute('href'),'/');
@@ -23,8 +23,11 @@ for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,de
   await page.getByRole('heading',{name:'Learn by doing: from product to delivery'}).waitFor();
   await page.goto(base+'/support/');
   await page.getByText('How do I pay an invoice safely?',{exact:true}).click();
-  assert.ok(await page.locator('details[open]').filter({hasText:'How do I pay an invoice safely?'}).count());
-  await page.getByRole('link',{name:'Pay your invoice',exact:true}).first().click();
+  const answer=page.locator('details[open]').filter({hasText:'How do I pay an invoice safely?'});
+  assert.equal(await answer.count(),1);
+  const invoice=answer.getByRole('link',{name:'Pay Your Invoice',exact:true});
+  assert.equal(await invoice.getAttribute('href'),'/pay-invoice/');
+  await invoice.click();
   await page.waitForURL(base+'/pay-invoice/');
   await page.getByRole('heading',{name:'Pay your invoice.',exact:true}).waitFor();
   await context.close();
