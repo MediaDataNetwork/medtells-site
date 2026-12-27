@@ -32,7 +32,11 @@ def check(source, url):
         if p.path=='/':
             mapped="env.ASSETS.fetch(url.pathname==='/'?new Request(origin+'/index.html'):request)" in worker
         elif p.path=='/customer/':
-            mapped="(path==='/customer/'||path==='/customer-admin/'))return await asset(env,'/customer.html',admin)" in customer
+            # The customer HTML route now checks commercial readiness before
+            # serving the page. Confirm the GET dispatch, fail-closed guard,
+            # and asset mapping together rather than requiring a one-line return.
+            route=re.search(r"if\(req\.method==='GET'&&\(path==='/customer/'\|\|path==='/customer-admin/'\)\)\{(.*?)\n\s*\}",customer,re.S)
+            mapped=bool(route and "if(!await commercialReady(env.DB))return reply(503," in route.group(1) and "return await asset(env,'/customer.html',admin);" in route.group(1))
         else:
             mapped="['/customer/client.js','/customer/style.css'].includes(path))return await asset(env,path.endsWith('.js')?'/customer.js':'/customer.css')" in customer
         if not (target and dispatch and mapped and (source.parent/target).is_file()):
