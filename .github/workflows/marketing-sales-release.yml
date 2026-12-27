@@ -2,10 +2,10 @@ name: Marketing Orchestrator sales release
 on:
   pull_request:
     branches: [main]
-    paths: ['marketing-orchestrator/**','commercial-packages/index.html','get-started/index.html','demo/index.html','scripts/commercial-launch-check.mjs','.github/workflows/marketing-sales-release.yml']
+    paths: ['index.html','marketing-orchestrator/**','commercial-packages/index.html','get-started/index.html','demo/index.html','support/index.html','services/directory/index.html','assets/commercial-proposal.js','assets/launch-center.css','scripts/commercial-launch-check.mjs','.github/workflows/marketing-sales-release.yml']
   push:
     branches: [main]
-    paths: ['marketing-orchestrator/**','commercial-packages/index.html','get-started/index.html','demo/index.html','scripts/commercial-launch-check.mjs','.github/workflows/marketing-sales-release.yml']
+    paths: ['index.html','marketing-orchestrator/**','commercial-packages/index.html','get-started/index.html','demo/index.html','support/index.html','services/directory/index.html','assets/commercial-proposal.js','assets/launch-center.css','scripts/commercial-launch-check.mjs','.github/workflows/marketing-sales-release.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -57,14 +57,19 @@ jobs:
           set -eu
           for i in $(seq 1 30); do
             matched=yes
-            for route in marketing-orchestrator commercial-packages get-started demo; do
-              if ! curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/$route/?release=$GITHUB_SHA&attempt=$i" -o "/tmp/sales-$route.html" || ! cmp -s "/tmp/sales-$route.html" "$route/index.html"; then
+            for route in marketing-orchestrator commercial-packages get-started demo support services/directory; do
+              if ! curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/$route/?release=$GITHUB_SHA&attempt=$i" -o "/tmp/sales-route.html" || ! cmp -s "/tmp/sales-route.html" "$route/index.html"; then
                 matched=no
                 break
               fi
             done
             if [ "$matched" = yes ]; then
-              echo 'PASS live product page, packages, get started and sample campaign'
+              for asset in assets/commercial-proposal.js assets/launch-center.css; do
+                if ! curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/$asset?release=$GITHUB_SHA&attempt=$i" -o /tmp/commercial-asset || ! cmp -s /tmp/commercial-asset "$asset"; then matched=no; break; fi
+              done
+            fi
+            if [ "$matched" = yes ] && curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/?release=$GITHUB_SHA&attempt=$i" -o /tmp/commercial-home.html && cmp -s /tmp/commercial-home.html index.html; then
+              echo 'PASS live homepage, packages, customer access, proposal selector and support'
               exit 0
             fi
             sleep 8
@@ -77,3 +82,10 @@ jobs:
           curl -fsSL --max-time 20 'https://medtells-marketing-protected.scoryell.workers.dev/customer/' -o /tmp/marketing-customer-signin.html
           grep -Fq 'Business workspace' /tmp/marketing-customer-signin.html
           echo 'PASS customer sign-in page reachable; authenticated acceptance is separate'
+      - name: Verify existing quote and invoice entry points
+        run: |
+          set -eu
+          curl -fsSL --max-time 20 'https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1' -o /tmp/medtells-quote.html
+          curl -fsSL --max-time 20 'https://medtells.com/pay-invoice/' -o /tmp/medtells-invoice.html
+          grep -Fq 'Pay your invoice.' /tmp/medtells-invoice.html
+          echo 'PASS existing quote and invoice routes reachable; no submissions or charges'

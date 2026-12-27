@@ -17,3 +17,12 @@
 .launch-faq details p{margin:8px 0}
 @media(max-width:860px){.launch-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.launch-center .hero{padding:36px 0}.launch-grid{grid-template-columns:minmax(0,1fr)}.launch-center .nav{gap:10px}.launch-center nav{gap:12px}.launch-center .section{padding:24px 0}.launch-grid .card{padding:20px}.launch-actions .button{width:100%}}
+
+/* Shared commercial journey: compact select-multiple proposal control. */
+.commercial-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;border:0;padding:0;margin:16px 0;min-inline-size:0}
+.commercial-options label{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid #c4dcdf;border-radius:10px;padding:10px 12px;min-width:0;cursor:pointer;color:#153c50;font-weight:600}
+.commercial-options input[type=checkbox]{width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:#126a70}
+.commercial-options label:focus-within{outline:2px solid #126a70;outline-offset:2px}
+#customer-access .launch-grid{margin:16px 0}
+@media(max-width:860px){.commercial-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.commercial-options{grid-template-columns:minmax(0,1fr)}}
