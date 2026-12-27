@@ -255,7 +255,12 @@ export async function customerRoute(req,env,platformOwner=null){
   try{
     if(new URL(req.url).origin!==origin)return deny();
     if(admin&&platformOwner?.kind!=='master-owner-v1')return deny();
-    if(req.method==='GET'&&(path==='/customer/'||path==='/customer-admin/'))return await asset(env,'/customer.html',admin);
+    if(req.method==='GET'&&(path==='/customer/'||path==='/customer-admin/')){
+      // Fail closed if the separate, owner-applied migration is absent. The
+      // public live smoke test verifies readiness without exposing any records.
+      if(!await commercialReady(env.DB))return reply(503,{error:'Customer workspace unavailable'});
+      return await asset(env,'/customer.html',admin);
+    }
     if(req.method==='GET'&&['/customer/client.js','/customer/style.css'].includes(path))return await asset(env,path.endsWith('.js')?'/customer.js':'/customer.css');
     if(!await available(env.DB))return reply(503,{error:'Customer workspace unavailable'});
     if(admin)return await adminApi(req,env,path.slice('/customer-admin/api/'.length),platformOwner);

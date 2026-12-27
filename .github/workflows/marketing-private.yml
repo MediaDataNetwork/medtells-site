@@ -77,15 +77,9 @@ jobs:
           assert config['d1_databases'][0]['database_name'] == 'medtells-marketing-db', 'Unexpected D1 database'
           print('Production target and credential presence verified; no credentials printed.')
           PY
-      - name: Apply additive commercial schema on the existing customer database
-        working-directory: backend/marketing
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then unset CLOUDFLARE_ACCOUNT_ID; fi
-          npx --no-install wrangler d1 execute medtells-marketing-db --remote --file=customer-commercial-schema.sql
-          npx --no-install wrangler d1 execute medtells-marketing-db --remote --command="SELECT version FROM customer_schema_version WHERE version=3"
+      # The additive commercial schema is installed by the account owner through
+      # the dedicated D1 console. The Worker-only deployment token intentionally
+      # has no D1 import permission. The live check requires schema readiness.
       - name: Release existing Worker with preserved bindings
         working-directory: backend/marketing
         env:
