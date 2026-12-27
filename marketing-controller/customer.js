@@ -65,8 +65,52 @@ function closeInvite(){$('issued-code').value='';$('invitation').hidden=true}
 on('copy-code',async()=>{await navigator.clipboard.writeText($('issued-code').value);msg('Invitation copied.')});
 on('close-code',closeInvite);
 on('open-enrollment',openEnrollment);
+// Native JSON helpers are newer than WebAuthn itself. Support browsers that
+// implement WebAuthn but lack those conveniences; server verification is unchanged.
+function decodeCredentialBytes(value){
+  if(typeof value!=='string'||!value.length||!/^[A-Za-z0-9_-]+$/.test(value)||value.length%4===1)throw Error('Invalid passkey options.');
+  const base=value.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(value.length/4)*4,'=');
+  return Uint8Array.from(atob(base),c=>c.charCodeAt(0));
+}
+function encodeCredentialBytes(value){
+  if(value==null)return null;
+  const bytes=value instanceof ArrayBuffer?new Uint8Array(value):new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
+  let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function parsePasskeyOptions(opts,register){
+  const method=register?'parseCreationOptionsFromJSON':'parseRequestOptionsFromJSON';
+  if(typeof PublicKeyCredential[method]==='function')return PublicKeyCredential[method](opts);
+  const result={...opts,challenge:decodeCredentialBytes(opts.challenge)};
+  if(register)result.user={...opts.user,id:decodeCredentialBytes(opts.user.id)};
+  const list=register?'excludeCredentials':'allowCredentials';
+  if(opts[list])result[list]=opts[list].map(item=>({...item,id:decodeCredentialBytes(item.id)}));
+  return result;
+}
+function extensionJSON(value){
+  if(value instanceof ArrayBuffer||ArrayBuffer.isView(value))return encodeCredentialBytes(value);
+  if(Array.isArray(value))return value.map(extensionJSON);
+  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,extensionJSON(item)]));
+  return value;
+}
+function passkeyResponse(credential,register){
+  if(typeof credential.toJSON==='function')return credential.toJSON();
+  const r=credential.response;
+  const response={clientDataJSON:encodeCredentialBytes(r.clientDataJSON)};
+  if(register){
+    response.attestationObject=encodeCredentialBytes(r.attestationObject);
+    if(typeof r.getTransports==='function')response.transports=r.getTransports();
+  }else{
+    response.authenticatorData=encodeCredentialBytes(r.authenticatorData);
+    response.signature=encodeCredentialBytes(r.signature);
+    response.userHandle=encodeCredentialBytes(r.userHandle);
+  }
+  return {id:credential.id,rawId:encodeCredentialBytes(credential.rawId),type:credential.type,
+    ...(credential.authenticatorAttachment?{authenticatorAttachment:credential.authenticatorAttachment}:{}),
+    response,clientExtensionResults:extensionJSON(credential.getClientExtensionResults())};
+}
 async function ensurePasskeys(register){
-  if(!window.PublicKeyCredential||!PublicKeyCredential[register?'parseCreationOptionsFromJSON':'parseRequestOptionsFromJSON'])throw Error('Use a current passkey-enabled browser.');
+  if(!window.PublicKeyCredential||typeof navigator.credentials?.[register?'create':'get']!=='function')throw Error('Passkeys are not available in this browser. Open this workspace in Chrome, Edge, Safari or another passkey-enabled browser on your device.');
 }
 async function webAuth(register){
   await ensurePasskeys(register);
@@ -82,12 +126,14 @@ async function webAuth(register){
   }
   let credential;
   try{
-    credential=register?await navigator.credentials.create({publicKey:PublicKeyCredential.parseCreationOptionsFromJSON(opts)}):await navigator.credentials.get({publicKey:PublicKeyCredential.parseRequestOptionsFromJSON(opts)});
-  }catch{
-    throw Error(register?'Passkey creation was not completed. Confirm the device verification prompt and try again. Your invitation remains entered.':'Passkey sign-in was not completed. Confirm the device verification prompt and try again.');
+    credential=register?await navigator.credentials.create({publicKey:parsePasskeyOptions(opts,true)}):await navigator.credentials.get({publicKey:parsePasskeyOptions(opts,false)});
+  }catch(e){
+    if(e?.name==='NotSupportedError')throw Error('This browser or security device cannot create the required passkey. Open the workspace in a passkey-enabled browser on your device or use a compatible security key.');
+    if(e?.name==='InvalidStateError'&&register)throw Error('A matching passkey already exists. Try signing in, or ask your workspace owner to verify your membership.');
+    throw Error(register?'Passkey creation was not completed. Choose your device or security key and approve the prompt. Your invitation remains entered.':'Passkey sign-in was not completed. Choose your passkey and approve the device prompt.');
   }
   if(!credential)throw Error('Device verification was not completed. Try again.');
-  await call(prefix+'finish',{...data,response:credential.toJSON()});
+  await call(prefix+'finish',{...data,response:passkeyResponse(credential,register)});
   $('invite-code').value='';
   await refreshPortal();msg(register?'Company membership created.':'Signed in.');
 }

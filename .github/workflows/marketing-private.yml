@@ -30,6 +30,12 @@ jobs:
       - name: Test private workspace
         working-directory: backend/marketing
         run: npm ci --ignore-scripts --no-audit && node training.test.mjs && node test.mjs && node publishing.test.mjs && node owner-sso.test.mjs && node customer.test.mjs && node customer-onboarding-ui.test.mjs && node --check ../../marketing-controller/customer.js && node --check ../../marketing-controller/planner.js && node --check ../../marketing-controller/publishing.js
+      - name: Exercise real browser customer enrollment and campaign workflow
+        working-directory: backend/marketing
+        run: |
+          npm install --no-save --ignore-scripts --no-audit @playwright/test@1.51.1
+          npx playwright install --with-deps chromium
+          node customer-browser.test.mjs
       - name: Test live verification contracts
         working-directory: backend/marketing
         run: python3 test-verify-production.py
