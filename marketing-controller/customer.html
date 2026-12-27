@@ -12,7 +12,7 @@
 <section id="signin" hidden>
 <h1>Business workspace</h1><p>Sign in to your company's private marketing workspace.</p>
 <button id="login" type="button">Sign in with a passkey</button>
-<details><summary>First time? Join with a company invitation</summary>
+<details id="invite-details"><summary>First time? Join with a company invitation</summary>
 <form id="register"><label>Display name<input id="member-name" maxlength="100" required autocomplete="name"></label>
 <label>Invitation code<input id="invite-code" type="password" maxlength="43" minlength="43" required autocomplete="off"></label>
 <button>Join company and create passkey</button></form>
@@ -55,6 +55,6 @@
 <section class="panel"><h2>Create company</h2><form id="new-tenant" class="fields"><label>Company name<input id="tenant-name" maxlength="150" required></label><button>Create workspace &amp; owner invitation</button></form></section>
 <section class="panel"><div class="heading"><h2>Companies</h2><button id="admin-refresh" class="secondary">Refresh</button></div><div id="tenants"></div></section>
 </section>
-<section class="panel" id="invitation" hidden><h2>One-time invitation</h2><p>Share this code securely with the intended team member. It expires in 24 hours and can be used once. It will not be displayed again after this page closes.</p><label>Invitation code<input readonly id="issued-code"></label><button id="copy-code" type="button">Copy invitation code</button><button id="close-code" type="button" class="secondary">Close</button></section>
+<section class="panel" id="invitation" hidden><h2>One-time invitation</h2><p>Share this code securely with the intended team member. It expires in 24 hours and can be used once. It will not be displayed again after this page closes.</p><label>Invitation code<input readonly id="issued-code"></label><button id="open-enrollment" type="button" hidden>Open customer enrollment</button><button id="copy-code" type="button" class="secondary">Copy invitation code</button><button id="close-code" type="button" class="secondary">Close</button></section>
 </main>
 </body></html>
