@@ -2,10 +2,10 @@ name: Marketing Orchestrator sales release
 on:
   pull_request:
     branches: [main]
-    paths: ['index.html','marketing-orchestrator/**','commercial-packages/index.html','get-started/index.html','demo/index.html','support/index.html','services/directory/index.html','assets/commercial-proposal.js','assets/launch-center.css','scripts/commercial-launch-check.mjs','.github/workflows/marketing-sales-release.yml']
+    paths: ['index.html','marketplace/**','assets/marketplace.css','assets/marketplace.js','scripts/marketplace-check.cjs','marketing-orchestrator/**','commercial-packages/index.html','get-started/index.html','demo/index.html','support/index.html','services/directory/index.html','assets/commercial-proposal.js','assets/launch-center.css','scripts/commercial-launch-check.mjs','.github/workflows/marketing-sales-release.yml']
   push:
     branches: [main]
-    paths: ['index.html','marketing-orchestrator/**','commercial-packages/index.html','get-started/index.html','demo/index.html','support/index.html','services/directory/index.html','assets/commercial-proposal.js','assets/launch-center.css','scripts/commercial-launch-check.mjs','.github/workflows/marketing-sales-release.yml']
+    paths: ['index.html','marketplace/**','assets/marketplace.css','assets/marketplace.js','scripts/marketplace-check.cjs','marketing-orchestrator/**','commercial-packages/index.html','get-started/index.html','demo/index.html','support/index.html','services/directory/index.html','assets/commercial-proposal.js','assets/launch-center.css','scripts/commercial-launch-check.mjs','.github/workflows/marketing-sales-release.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/medtells-sales-server.log 2>&1 &
           for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/marketing-orchestrator/ >/dev/null && break; sleep 1; done
           node scripts/commercial-launch-check.mjs
+          node scripts/marketplace-check.cjs
   publish:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: validate
@@ -76,6 +77,19 @@ jobs:
           done
           echo '::error::Live sales publication does not match source'
           exit 1
+      - name: Verify deployed marketplace and all 34 product images
+        run: |
+          set -eu
+          for i in $(seq 1 20); do
+            if curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/marketplace/?release=$GITHUB_SHA&attempt=$i" -o /tmp/marketplace.html && cmp -s /tmp/marketplace.html marketplace/index.html; then break; fi
+            sleep 8
+          done
+          cmp /tmp/marketplace.html marketplace/index.html
+          for asset in assets/marketplace.js assets/marketplace.css marketplace/images/*.webp; do
+            curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/$asset?release=$GITHUB_SHA" -o /tmp/marketplace-asset
+            cmp -s /tmp/marketplace-asset "$asset"
+          done
+          echo 'PASS live Marketplace page, styling, behavior and all 34 approved illustrations'
       - name: Verify existing customer sign-in is reachable
         run: |
           set -eu
