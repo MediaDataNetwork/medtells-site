@@ -67,7 +67,10 @@ def safe_evidence(response):
     server_class = "cloudflare" if server == "cloudflare" else "proxy" if any(x in server for x in ("proxy", "squid", "mitm")) else "other" if server else "absent"
     # Only fixed categories, booleans, and elapsed duration are emitted; never header values.
     return {"edge_ray": cf_ray, "edge_challenge": cf_challenge, "proxy_marker": proxy_marker,
-            "server": server_class, "media": media_type, "elapsed_ms": ms}
+            "server": server_class, "media": media_type, "elapsed_ms": ms,
+            "worker_denial_shape": denial(response, {}, True),
+            "auth_denial_shape": denial(response, {"error": "Not authorized"}),
+            "cloudflare_error_page": b"cloudflare" in body.lower() and (b"error 1010" in body.lower() or b"error 1020" in body.lower() or b"access denied" in body.lower())}
 
 def classification(response):
     status, _, _, _ = response
@@ -93,7 +96,7 @@ def classification(response):
     return "HTTP response did not match expected contract"
 
 def request(client, path, data=None, source=ORIGIN):
-    headers = {"Accept": "application/json" if data is not None or "/api/" in path else "text/html,*/*"}
+    headers = {"User-Agent": "MEDTells-Production-Verifier/1.0", "Accept": "application/json" if data is not None or "/api/" in path else "text/html,*/*"}
     if data is not None:
         headers.update({"Origin": source, "Content-Type": "application/json"})
     req = urllib.request.Request(ORIGIN + path, data=data, headers=headers)
