@@ -20,6 +20,22 @@ def check(source, url):
         if p.scheme in ('http','https'): external.add(url)
         return
     if not p.path: return
+    # Customer shell paths resolve inside the protected Worker, not GitHub Pages.
+    if source == root/'marketing-controller/customer.html' and p.path.startswith('/'):
+        checked+=1
+        backend=root/'backend/marketing'
+        worker=(backend/'worker.mjs').read_text(encoding='utf-8')
+        customer=(backend/'customer.mjs').read_text(encoding='utf-8')
+        routes={'/customer/':'customer.html','/customer/client.js':'customer.js','/customer/style.css':'customer.css'}
+        target=routes.get(p.path)
+        dispatch="if(url.pathname.startsWith('/customer/'))return customerRoute(request,env)" in worker
+        if p.path=='/customer/':
+            mapped="(path==='/customer/'||path==='/customer-admin/'))return await asset(env,'/customer.html',admin)" in customer
+        else:
+            mapped="['/customer/client.js','/customer/style.css'].includes(path))return await asset(env,path.endsWith('.js')?'/customer.js':'/customer.css')" in customer
+        if not (target and dispatch and mapped and (source.parent/target).is_file()):
+            errors.append((str(source.relative_to(root)),url))
+        return
     # This sign-in document is served from the protected Worker's own origin.
     if source == root/'marketing-controller/signin.html' and p.path.startswith('/'):
         checked+=1
