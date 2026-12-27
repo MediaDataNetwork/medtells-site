@@ -6,3 +6,5 @@
 
 /* Autism Family Support Fund action, distinct from commercial product exploration. */
 .mini-actions .donate-action{background:#17664d;color:#fff;padding:8px 11px;border-radius:5px;white-space:nowrap}.mini-actions .donate-action:hover{background:#104d3a;text-decoration:underline}
+
+.autism-donation{border-bottom:1px solid #dbe5e9;padding-bottom:14px;margin-bottom:24px}.autism-donation .detail-button{margin-top:0;background:#17664d;color:white;border-color:#17664d}.autism-donation .detail-button:hover{background:#104d3a}.autism-donation .order-note{margin-bottom:0}

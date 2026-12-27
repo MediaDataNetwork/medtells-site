@@ -79,9 +79,10 @@ const base = process.env.MARKETPLACE_BASE || 'http://127.0.0.1:8765';
     assert.ok(await page.locator('.detail-photo').evaluate(el=>el.complete&&el.naturalWidth>0),'missing product artwork');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),'detail page overflow: '+item.title);
     if(item.title==='Autism 360'){
-     const donate=page.getByRole('link',{name:'Donate for Autism',exact:true});
+     const donate=page.locator('.order-card').getByRole('link',{name:'Donate for Autism',exact:true});
      assert.ok(await donate.isVisible());
      assert.equal(await donate.getAttribute('href'),'/autism-family-support/');
+     assert.ok((await donate.boundingBox()).y < (await page.locator('.detail-price').boundingBox()).y,'donation must appear above request a quote');
      await donate.click();
      await page.waitForURL(base+'/autism-family-support/');
      await page.getByRole('heading',{name:'Help an Autism Family Thrive',exact:true}).waitFor();
