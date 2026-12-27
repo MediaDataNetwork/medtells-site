@@ -77,9 +77,13 @@ partner before recording suspension. Marking an invoice approved does not
 automatically collect funds; cancellation does not issue a refund. The existing
 company-wide suspension still invalidates customer sessions.
 
-Release applies only the idempotent customer-commercial-schema.sql on the
-existing medtells-marketing-db before deploying the Worker. No data is copied
-or altered, and no additional storage, secrets, or billing are required.
+The idempotent customer-commercial-schema.sql must be applied on the existing
+medtells-marketing-db before deploying the Worker. It was applied through the
+account-owner D1 console (schema version 3 and both new tables verified). The
+Worker deployment credential intentionally lacks D1 import permission. Subsequent
+releases deploy the existing Worker without schema writes, and the live sign-in
+page fails closed if the migration is absent. No existing rows are copied or
+altered; no additional storage, secrets, or billing are required.
 The synthetic acceptance tests never contact Stripe or external partners,
 publish posts or use real customer data. Live anonymous smoke tests verify
 the sign-in UI, service API boundaries, and WebAuthn challenge contracts;
