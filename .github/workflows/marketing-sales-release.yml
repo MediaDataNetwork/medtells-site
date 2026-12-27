@@ -90,6 +90,18 @@ jobs:
             cmp -s /tmp/marketplace-asset "$asset"
           done
           echo 'PASS live Marketplace page, styling, behavior and all 34 approved illustrations'
+      - name: Verify all 34 live product detail pages
+        run: |
+          set -eu
+          count=0
+          for page in marketplace/products/*/index.html; do
+            route="${page%index.html}"
+            curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/$route?release=$GITHUB_SHA" -o /tmp/marketplace-product.html
+            cmp -s /tmp/marketplace-product.html "$page" || { echo "::error::Product page publication mismatch: $route"; exit 1; }
+            count=$((count+1))
+          done
+          test "$count" -eq 34
+          echo "PASS $count live product detail pages"
       - name: Verify existing customer sign-in is reachable
         run: |
           set -eu
