@@ -2,6 +2,46 @@
 const $=id=>document.getElementById(id),admin=document.body.dataset.mode==='admin';
 const msg=text=>$('message').textContent=text;
 let user=null,editing=null,working=false,campaignList=[],assetList=[],attachments=new Map(),opsReady=false;
+// The one-time invitation stays within this tab and origin. Never put it in a URL,
+// localStorage or a log. Remove the handoff on first access, even if malformed or expired.
+const handoffKey='medtells.customer.enrollment.v1',handoffAge=60000;
+const validInvite=code=>typeof code==='string'&&/^[A-Za-z0-9_-]{43}$/.test(code);
+function storeEnrollment(code,storage=sessionStorage,now=Date.now()){
+  if(!validInvite(code))throw Error('Issue a valid invitation first.');
+  storage.setItem(handoffKey,JSON.stringify({code,issued:now}));
+}
+function takeEnrollment(storage,now=Date.now()){
+  let raw;
+  try{raw=storage.getItem(handoffKey);storage.removeItem(handoffKey)}catch{return null}
+  try{
+    const value=JSON.parse(raw);
+    return value&&validInvite(value.code)&&Number.isFinite(value.issued)&&value.issued<=now&&now-value.issued<=handoffAge?value.code:null;
+  }catch{return null}
+}
+function openEnrollment(){
+  if(!admin||$('invitation').hidden)throw Error('Issue a company invitation first.');
+  const code=$('issued-code').value;
+  if(!validInvite(code))throw Error('Issue a valid invitation first.');
+  try{
+    storeEnrollment(code);
+    location.assign('/customer/');
+    closeInvite();
+  }catch{
+    try{sessionStorage.removeItem(handoffKey)}catch{}
+    throw Error('This browser could not open enrollment directly. Your invitation is still available to copy.');
+  }
+}
+function receiveEnrollment(){
+  try{return takeEnrollment(sessionStorage)}catch{return null}
+}
+function prepareEnrollment(code){
+  if(!code)return;
+  if(user){msg('A customer is already signed in. Sign out before enrolling another member, then obtain a new invitation.');return}
+  $('invite-details').open=true;
+  $('invite-code').value=code;
+  $('member-name').focus();
+  msg('Invitation ready. Enter your display name and create your passkey.');
+}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 function action(label,fn,style='secondary'){const b=el('button',label,style);b.type='button';b.onclick=()=>run(fn);return b}
 async function call(path,data){
@@ -24,6 +64,7 @@ function showInvite(result){
 function closeInvite(){$('issued-code').value='';$('invitation').hidden=true}
 on('copy-code',async()=>{await navigator.clipboard.writeText($('issued-code').value);msg('Invitation copied.')});
 on('close-code',closeInvite);
+on('open-enrollment',openEnrollment);
 async function ensurePasskeys(register){
   if(!window.PublicKeyCredential||!PublicKeyCredential[register?'parseCreationOptionsFromJSON':'parseRequestOptionsFromJSON'])throw Error('Use a current passkey-enabled browser.');
 }
@@ -31,14 +72,24 @@ async function webAuth(register){
   await ensurePasskeys(register);
   const purpose=register?'register':'login',prefix='/customer/auth/'+purpose+'/';
   const data=register?{invite:$('invite-code').value.trim(),name:$('member-name').value.trim()}:{};
+  let opts;
+  try{opts=await call(prefix+'begin',data)}catch(e){
+    if(register&&e.status===403){
+      $('invite-code').value='';
+      throw Error('Enrollment was rejected. Check the display name and request a fresh company invitation.');
+    }
+    throw e;
+  }
+  let credential;
   try{
-    const opts=await call(prefix+'begin',data);
-    const credential=register?await navigator.credentials.create({publicKey:PublicKeyCredential.parseCreationOptionsFromJSON(opts)}):await navigator.credentials.get({publicKey:PublicKeyCredential.parseRequestOptionsFromJSON(opts)});
-    if(!credential)throw Error('Device verification was not completed.');
-    await call(prefix+'finish',{...data,response:credential.toJSON()});
-    $('invite-code').value='';
-    await refreshPortal();msg(register?'Company membership created.':'Signed in.');
-  }finally{if(register)$('invite-code').value=''}
+    credential=register?await navigator.credentials.create({publicKey:PublicKeyCredential.parseCreationOptionsFromJSON(opts)}):await navigator.credentials.get({publicKey:PublicKeyCredential.parseRequestOptionsFromJSON(opts)});
+  }catch{
+    throw Error(register?'Passkey creation was not completed. Confirm the device verification prompt and try again. Your invitation remains entered.':'Passkey sign-in was not completed. Confirm the device verification prompt and try again.');
+  }
+  if(!credential)throw Error('Device verification was not completed. Try again.');
+  await call(prefix+'finish',{...data,response:credential.toJSON()});
+  $('invite-code').value='';
+  await refreshPortal();msg(register?'Company membership created.':'Signed in.');
 }
 function resetForm(){
   editing=null;HTMLFormElement.prototype.reset.call($('campaign-form'));$('form-title').textContent='New campaign draft';$('save').textContent='Save draft';
@@ -125,7 +176,7 @@ async function refreshAdmin(){
     const status=t.status==='active'?'suspended':'active';actions.append(action(status==='suspended'?'Suspend workspace':'Reactivate workspace',async()=>{if(!confirm('Change this company workspace to '+status+'?'))return;await platform('status',{tenant:t.id,status});await refreshAdmin()}));row.append(actions);root.append(row)}
 }
 if(admin){
-  $('executive-link').hidden=false;$('admin').hidden=false;
+  $('executive-link').hidden=false;$('admin').hidden=false;$('open-enrollment').hidden=false;
   submit('new-tenant',async()=>{const result=await platform('tenants',{name:$('tenant-name').value});HTMLFormElement.prototype.reset.call($('new-tenant'));showInvite(result);await refreshAdmin();msg('Company workspace created.')});
   on('admin-refresh',refreshAdmin);run(refreshAdmin);
 }else{
@@ -143,5 +194,7 @@ if(admin){
     resetForm();await refreshAll();msg('Campaign saved as draft.');
   });
   submit('team-invite',async()=>showInvite(await api('invite',{role:$('team-role').value})));
-  run(refreshPortal);
+  // Consume the tab-local handoff before any asynchronous network request.
+  const invitation=receiveEnrollment();
+  run(async()=>{await refreshPortal();prepareEnrollment(invitation)});
 }
