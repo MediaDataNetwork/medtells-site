@@ -11,6 +11,9 @@ const base = process.env.MARKETPLACE_BASE || 'http://127.0.0.1:8765';
    await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
    const page=await context.newPage();
    assert.equal((await page.goto(base+'/')).status(),200);
+   // Use the same consent control a first-time visitor sees. No consent bypass.
+   await page.locator('#mt-cookie').getByRole('button',{name:'Necessary only',exact:true}).click();
+   assert.equal(await page.locator('#mt-cookie').isVisible(),false);
    const entry=page.locator('a[aria-label="Marketplace"]');
    assert.equal(await entry.count(),1);
    assert.equal(await entry.getAttribute('href'),'/marketplace/');
