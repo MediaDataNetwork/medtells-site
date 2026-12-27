@@ -205,13 +205,64 @@ async function refreshMembers(){
   const {members}=await api('members'),root=$('members');root.replaceChildren();
   for(const m of members){const row=el('div',undefined,'card'),head=el('div',undefined,'heading');head.append(el('span',m.name+' · '+m.role+' · '+m.status));if(m.role!=='owner'&&m.status==='active')head.append(action('Suspend',async()=>{if(!confirm('Suspend this team member and revoke their sessions?'))return;await api('members/suspend',{id:m.id});await refreshMembers()}));row.append(head);root.append(row)}
 }
+const commercialStates={requested:'Requested',invoiced:'Invoice available',approved:'Approved for activation',active:'Active',delivered:'Delivery confirmed',suspended:'Suspended',cancelled:'Cancelled'};
+function renderServiceOrders(root,model,isAdmin=false,tenant=null){
+  root.replaceChildren();
+  if(!model.orders.length)root.append(el('p','No service orders yet.','empty'));
+  for(const order of model.orders){
+    const service=model.catalog.find(s=>s.id===order.service);
+    const card=el('article',undefined,'card'),head=el('div',undefined,'heading');
+    head.append(el('h3',service.name),el('span',commercialStates[order.state],'status'));card.append(head);
+    if(order.invoice_ref)card.append(el('p','Invoice: '+order.invoice_ref,'muted'));
+    if(order.invoice_url&&order.state==='invoiced'){
+      const link=el('a','Open secure Stripe invoice');link.href=order.invoice_url;link.target='_blank';link.rel='noopener noreferrer';card.append(link);
+    }
+    if(order.service!=='marketing')card.append(el('p','Access and fulfillment are coordinated by MEDTells; this record does not grant access to external systems.','muted'));
+    if(isAdmin){
+      for(const [field,title] of [['approval_ref','Approval reference'],['activation_ref','Activation reference'],['delivery_ref','Delivery reference'],['suspension_ref','Management reference']])if(order[field])card.append(el('p',title+': '+order[field],'muted'));
+      const available={requested:['invoice','cancel'],invoiced:['approve','cancel'],approved:['activate','cancel'],active:['deliver','suspend'],delivered:['suspend'],suspended:['resume','cancel'],cancelled:[]}[order.state];
+      if(available.length){
+        const labels={invoice:'Record issued invoice',approve:'Confirm payment or agreed terms',activate:'Confirm service activation',deliver:'Confirm completed delivery',suspend:'Suspend service',resume:'Approve reactivation',cancel:'Cancel order'};
+        const instructions={invoice:'Enter the reference and hosted link of the actual invoice issued through Stripe.',approve:'Verify payment or signed agreed terms outside this workspace before approval.',activate:order.service==='marketing'?'Confirm activation authorization. This enables marketing workspace access for new commercial tenants.':'Confirm actual provisioning with the service owner or partner first.',deliver:'Confirm completed fulfillment with a non-sensitive receipt or handover reference.',suspend:order.service==='marketing'?'Confirm suspension. New commercial tenants will lose marketing access.':'First revoke external access with the service owner or partner.',resume:'Reconfirm approval; a separate activation is still required.',cancel:'Confirm that cancellation and any billing reconciliation have been handled outside this workspace.'};
+        const form=el('form'),choice=el('select'),cl=el('label','Action'),ref=el('input'),rl=el('label','Reference (no credentials or patient data)'),url=el('input'),ul=el('label','Hosted Stripe invoice link'),note=el('p',undefined,'muted'),button=el('button');
+        for(const value of available){const option=el('option',labels[value]);option.value=value;choice.append(option)}
+        ref.required=true;ref.maxLength=120;url.type='url';url.maxLength=2048;url.autocomplete='off';rl.append(ref);ul.append(url);cl.append(choice);button.type='submit';
+        const update=()=>{const a=choice.value;note.textContent=instructions[a];button.textContent=labels[a];ul.hidden=a!=='invoice';url.required=a==='invoice'};
+        choice.onchange=update;update();form.append(cl,note,rl,ul,button);
+        form.onsubmit=e=>{e.preventDefault();run(async()=>{
+          const a=choice.value;
+          if(!confirm(instructions[a]+' Continue?'))return;
+          const data={revision:order.revision,reference:ref.value.trim(),confirm:true};
+          if(a==='invoice')data.invoice_url=url.value.trim();
+          const updated=await platform('commercial/'+tenant+'/'+order.service+'/'+a,data);
+          renderServiceOrders(root,updated,true,tenant);msg('Service record updated.');
+        })};card.append(form);
+      }
+    }
+    root.append(card);
+  }
+}
+async function refreshCommercial(){
+  const model=await api('commercial');
+  $('commercial').hidden=false;
+  renderServiceOrders($('service-orders'),model);
+  const choices=$('service-choices');choices.replaceChildren();
+  const existing=new Set(model.orders.map(o=>o.service));
+  for(const service of model.catalog.filter(s=>!existing.has(s.id))){
+    const label=el('label'),box=el('input');box.type='checkbox';box.value=service.id;box.name='service';label.append(box,el('span',service.name));choices.append(label);
+  }
+  $('service-form').hidden=user.role!=='owner'||!choices.childNodes.length;
+  $('marketing-workspace').hidden=!model.marketingAccess;
+  if(!model.marketingAccess){campaignList=[];assetList=[];attachments.clear();opsReady=false;$('campaigns').replaceChildren();$('drive-assets').replaceChildren();$('deliveries').replaceChildren();$('audit-events').replaceChildren();$('delivery-campaign').replaceChildren();resetForm();$('drive-form').reset();$('delivery-form').reset()}
+  else await refreshAll();
+}
 async function refreshPortal(){
   try{user=await api('session')}catch(e){if(e.status!==403)throw e;user=null}
   $('signin').hidden=!!user;$('workspace').hidden=!user;
-  if(!user){campaignList=[];assetList=[];attachments.clear();opsReady=false;$('operations').hidden=true;$('drive-assets').replaceChildren();$('deliveries').replaceChildren();$('audit-events').replaceChildren();$('delivery-campaign').replaceChildren();$('drive-form').reset();$('delivery-form').reset();closeInvite();$('campaigns').replaceChildren();$('members').replaceChildren();resetForm();return}
+  if(!user){$('commercial').hidden=true;$('marketing-workspace').hidden=true;$('service-orders').replaceChildren();$('service-choices').replaceChildren();campaignList=[];assetList=[];attachments.clear();opsReady=false;$('operations').hidden=true;$('drive-assets').replaceChildren();$('deliveries').replaceChildren();$('audit-events').replaceChildren();$('delivery-campaign').replaceChildren();$('drive-form').reset();$('delivery-form').reset();closeInvite();$('campaigns').replaceChildren();$('members').replaceChildren();resetForm();return}
   $('company-name').textContent=user.tenant;$('identity').textContent=user.name+' · '+user.role;
   $('editor').hidden=user.role==='viewer';$('team').hidden=user.role!=='owner';
-  await refreshAll();if(user.role==='owner')await refreshMembers();
+  await refreshCommercial();if(user.role==='owner')await refreshMembers();
 }
 async function refreshAdmin(){
   const {tenants}=await platform('tenants'),root=$('tenants');root.replaceChildren();
@@ -219,7 +270,9 @@ async function refreshAdmin(){
   for(const t of tenants){const row=el('article',undefined,'card'),head=el('div',undefined,'heading'),label=el('div');
     label.append(el('h3',t.name),el('p',t.members+' active member(s) · '+t.status,'muted'));head.append(label,el('span',t.status,'status'));row.append(head);
     const actions=el('div',undefined,'actions');if(t.status==='active')actions.append(action('Issue owner invitation',async()=>showInvite(await platform('invite',{tenant:t.id,role:'owner'}))));
-    const status=t.status==='active'?'suspended':'active';actions.append(action(status==='suspended'?'Suspend workspace':'Reactivate workspace',async()=>{if(!confirm('Change this company workspace to '+status+'?'))return;await platform('status',{tenant:t.id,status});await refreshAdmin()}));row.append(actions);root.append(row)}
+    const status=t.status==='active'?'suspended':'active';actions.append(action(status==='suspended'?'Suspend workspace':'Reactivate workspace',async()=>{if(!confirm('Change this company workspace to '+status+'?'))return;await platform('status',{tenant:t.id,status});await refreshAdmin()}));row.append(actions);
+    const details=el('details'),summary=el('summary','Service orders & fulfillment'),orders=el('div');details.append(summary,orders);
+    details.ontoggle=()=>{if(details.open)run(async()=>renderServiceOrders(orders,await platform('commercial/'+t.id),true,t.id))};row.append(details);root.append(row)}
 }
 if(admin){
   $('executive-link').hidden=false;$('admin').hidden=false;$('open-enrollment').hidden=false;
@@ -229,7 +282,8 @@ if(admin){
   on('login',()=>webAuth(false));
   submit('register',()=>webAuth(true));
   on('logout',async()=>{await call('/customer/auth/logout',{});await refreshPortal();msg('Signed out.')});
-  on('refresh',refreshAll);on('ops-refresh',refreshAll);
+  on('refresh',refreshCommercial);on('ops-refresh',refreshCommercial);on('commercial-refresh',refreshCommercial);
+  submit('service-form',async()=>{const services=[...$('service-choices').querySelectorAll('input:checked')].map(x=>x.value);if(!services.length)throw Error('Select one or more services.');await api('commercial/request',{services});await refreshCommercial();msg('Service request submitted. MEDTells will issue your invoice after confirming scope.');});
   submit('drive-form',async()=>{await api('drive-assets',{name:$('drive-name').value,url:$('drive-url').value,kind:$('drive-kind').value});$('drive-form').reset();await refreshAll();msg('Drive file reference registered. No file was copied.')});
   submit('delivery-form',async()=>{const c=campaignList.find(x=>x.id===$('delivery-campaign').value),scheduled=Math.floor(new Date($('delivery-time').value).getTime()/1000);if(!c||!Number.isFinite(scheduled))throw Error('Choose an approved campaign and publication time.');if(!confirm('Schedule a manual delivery? This will not automatically publish to a social network.'))return;await api('deliveries',{campaign:c.id,revision:c.revision,scheduled,confirm:true});$('delivery-form').reset();await refreshAll();msg('Manual delivery scheduled.')});
   on('reset',resetForm);
@@ -244,3 +298,4 @@ if(admin){
   const invitation=receiveEnrollment();
   run(async()=>{await refreshPortal();prepareEnrollment(invitation)});
 }
+

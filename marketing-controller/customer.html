@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Marketing Orchestrator | Business Workspaces</title>
+<meta name="robots" content="noindex,nofollow"><title>MEDTells | Business Workspaces</title>
 <link rel="stylesheet" href="/customer/style.css"><script defer src="/customer/client.js"></script>
 </head>
 <body data-mode="portal">
-<header><div class="wrap"><a class="brand" href="/customer/">MEDTells <span>Marketing Orchestrator</span></a><a href="/" id="executive-link" hidden>Executive workspace</a></div></header>
+<header><div class="wrap"><a class="brand" href="/customer/">MEDTells <span>Business workspace</span></a><a href="/" id="executive-link" hidden>Executive workspace</a></div></header>
 <main class="wrap">
 <div id="message" role="status" aria-live="polite"></div>
 <section id="signin" hidden>
-<h1>Business workspace</h1><p>Sign in to your company's private marketing workspace.</p>
+<h1>Business workspace</h1><p>Sign in to your company's private MEDTells workspace.</p>
 <button id="login" type="button">Sign in with a passkey</button>
 <p class="muted">Use your device screen lock, fingerprint, face recognition or a compatible security key. Use a browser on your own device if a remote browser cannot access your passkey.</p>
 <details id="invite-details"><summary>First time? Join with a company invitation</summary>
@@ -21,6 +21,13 @@
 </section>
 <section id="workspace" hidden>
 <div class="heading"><div><h1 id="company-name"></h1><p id="identity"></p></div><button type="button" id="logout" class="secondary">Sign out</button></div>
+<section class="panel" id="commercial" hidden>
+<div class="heading"><div><h2>My services</h2><p class="muted">Select services, review your MEDTells invoices and track activation and delivery.</p></div><button type="button" id="commercial-refresh" class="secondary">Refresh services</button></div>
+<div id="service-orders"></div>
+<form id="service-form" hidden><fieldset><legend>Request services</legend><div id="service-choices" class="service-choices"></div></fieldset><button>Request selected services</button></form>
+<p class="muted">Invoice payment takes place on Stripe. MEDTells verifies payment or agreed terms before activation. Do not enter patient records or credentials here.</p>
+</section>
+<div id="marketing-workspace" hidden>
 <div class="layout">
 <section class="panel" id="editor" hidden><h2 id="form-title">New campaign draft</h2>
 <form id="campaign-form">
@@ -48,14 +55,16 @@
 <div id="deliveries"></div>
 <details id="audit-panel" hidden><summary>Workspace activity</summary><div id="audit-events"></div></details>
 </section>
+</div>
 <section id="team" class="panel" hidden><h2>Team access</h2><form id="team-invite" class="fields">
 <label>Invite role<select id="team-role"><option value="editor">Editor</option><option value="viewer">Viewer</option></select></label><button>Issue invitation</button></form><div id="members"></div></section>
 </section>
 <section id="admin" hidden>
-<div class="heading"><div><h1>Customer administration</h1><p>Provision and suspend independent company workspaces.</p></div><a href="/">Return to executive workspace</a></div>
+<div class="heading"><div><h1>Customer administration</h1><p>Register companies and manage service orders, invoices, activation and fulfillment.</p></div><a href="/">Return to executive workspace</a></div>
 <section class="panel"><h2>Create company</h2><form id="new-tenant" class="fields"><label>Company name<input id="tenant-name" maxlength="150" required></label><button>Create workspace &amp; owner invitation</button></form></section>
 <section class="panel"><div class="heading"><h2>Companies</h2><button id="admin-refresh" class="secondary">Refresh</button></div><div id="tenants"></div></section>
 </section>
 <section class="panel" id="invitation" hidden><h2>One-time invitation</h2><p>Share this code securely with the intended team member. It expires in 24 hours and can be used once. It will not be displayed again after this page closes.</p><label>Invitation code<input readonly id="issued-code"></label><button id="open-enrollment" type="button" hidden>Open customer enrollment</button><button id="copy-code" type="button" class="secondary">Copy invitation code</button><button id="close-code" type="button" class="secondary">Close</button></section>
 </main>
 </body></html>
+
