@@ -13,6 +13,28 @@ for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,de
    assert.ok(await page.locator('a[href^="mailto:team@medtells.com"]').count());
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),path+' overflows viewport');
   }
+  await page.goto(base+'/services/directory/');
+  await page.getByRole('link',{name:/Marketing Orchestrator/}).click();
+  await page.waitForURL(base+'/marketing-orchestrator/');
+  await page.goto(base+'/commercial-packages/#combined-proposal');
+  const proposal=page.locator('#combined-proposal');
+  await proposal.getByRole('checkbox',{name:'Marketing Orchestrator',exact:true}).check();
+  await proposal.getByRole('checkbox',{name:'Healthcare & Practice360',exact:true}).check();
+  const selection=await proposal.locator('#proposal-selection').innerText();
+  assert.match(selection,/2 services selected/);
+  const email=await proposal.locator('#combined-email').getAttribute('href');
+  const draft=new URL(email);
+  assert.equal(draft.protocol,'mailto:');
+  assert.equal(draft.pathname,'team@medtells.com');
+  assert.match(draft.searchParams.get('body'),/Healthcare & Practice360/);
+  assert.match(draft.searchParams.get('body'),/Marketing Orchestrator/);
+  assert.equal(await proposal.getByRole('link',{name:'Request written quote in storefront'}).getAttribute('href'),'https://medtells-api-preview8c73.scoryell.workers.dev/store/?qty_MED-ENTERPRISE=1');
+  await page.goto(base+'/get-started/#customer-access');
+  const section=page.locator('#customer-access');
+  await section.getByRole('heading',{name:'Access your MEDTells services'}).waitFor();
+  assert.equal(await section.getByRole('link',{name:'Sign in to Marketing Orchestrator'}).getAttribute('href'),'https://medtells-marketing-protected.scoryell.workers.dev/customer/');
+  await section.getByRole('link',{name:'Pay your existing invoice'}).click();
+  await page.waitForURL(base+'/pay-invoice/');
   await page.goto(base+'/commercial-packages/');
   await page.locator('#marketing').getByRole('link',{name:'Explore offering'}).click();
   await page.waitForURL(base+'/marketing-orchestrator/');
