@@ -20,6 +20,8 @@
       if(summary)summary.textContent='Operating instructions';
       navigation.after(help);
     }
+    const studio=el('button','Studio',navigation);
+    studio.type='button';styleAction(studio);studio.setAttribute('aria-controls','video-studio');
     for(const node of [executive,tv])if(node){const next=node.nextSibling;if(next?.nodeType===3&&next.textContent.trim()==='·')next.remove();styleAction(node);navigation.append(node);}
     main.prepend(navigation);
     const workspace=el('nav','',main);workspace.setAttribute('aria-label','Workspace sections');
@@ -28,7 +30,7 @@
     const overview=document.getElementById('brandTitle').closest('section');
     const panes=main.querySelector('.panes');
     const catalogPanel=typeof catalog!=='undefined'?catalog:null;
-    const groups=[['Overview',[overview]],['Products & Services',[catalogPanel]],['Audience Growth',[document.getElementById('audience-growth')]],['Create & Review Campaigns',[panes]],['Media Library',[library]],['Schedule & Publish',[scheduler,section]],['Gemini AI',[document.getElementById('gemini-marketing')]],['Performance & Backups',[document.getElementById('performance')?.closest('section'),document.getElementById('export')?.closest('section')]]];
+    const groups=[['Overview',[overview]],['Products & Services',[catalogPanel]],['Audience Growth',[document.getElementById('audience-growth')]],['Create & Review Campaigns',[panes]],['Studio',[library]],['Schedule & Publish',[scheduler,section]],['Gemini AI',[document.getElementById('gemini-marketing')]],['Performance & Backups',[document.getElementById('performance')?.closest('section'),document.getElementById('export')?.closest('section')]]];
     const managed=groups.flatMap(g=>g[1]).filter(Boolean);
     const original=new Map(managed.map(n=>[n,n.style.display]));
     const controls=[];
@@ -38,10 +40,16 @@
       if(scroll)workspace.scrollIntoView({block:'start'});
     };
     window.openMarketingSection=label=>{
+      if(label==='Media Library'){window.open(mediaDrive,'_blank','noopener,noreferrer');return;}
       const i=groups.findIndex(g=>g[0]===label);
       if(i>=0)show(i,true);
     };
-    groups.forEach(([label],i)=>{const b=el('button',label,workspace);b.type='button';styleAction(b);controls.push(b);b.onclick=()=>show(i,true);});
+    groups.forEach(([label],i)=>{
+      if(label==='Studio'){
+        externalLink(workspace,'Media Library',mediaDrive);
+        controls.push(studio);studio.onclick=()=>show(i,true);return;
+      }
+      const b=el('button',label,workspace);b.type='button';styleAction(b);controls.push(b);b.onclick=()=>show(i,true);});
     const revealTarget=target=>{if(!target)return;const i=groups.findIndex(g=>g[1].some(n=>n&&(n===target||n.contains(target))));if(i>=0)show(i);};
     main.addEventListener('click',e=>{
       const a=e.target.closest('a[href^="#"]');if(a){const id=a.getAttribute('href').slice(1);revealTarget(document.getElementById(id));}
@@ -60,13 +68,41 @@
   const library=document.createElement('section');
   section.before(library);
   const mediaDrive='https://drive.google.com/drive/folders/1GIJJDjaeTqe6VSYQCh2u_EOQ_3XElfiD';
-  const renderLibrary=()=>{
-    library.replaceChildren();
-    el('h2','Marketing Orchestrator • Media Library',library);
-    const drive=el('a','Download / Select Media',library);
-    drive.className='btn primary';styleAction(drive);drive.href=mediaDrive;drive.target='_blank';drive.rel='noopener noreferrer';
-    el('p','All businesses, vendors, products and services use this one Google Drive library. Open it to upload, preview or download original media. No additional MEDTells size limit applies. Campaign attachment is not automatic.',library);
+  const projectDrive='https://drive.google.com/drive/folders/1YxyRWUdD4qJssUi24wIlJJO77ljV4KMq';
+  function externalLink(parent,label,href){
+    const a=el('a',label,parent);
+    a.href=href;a.target='_blank';a.rel='noopener noreferrer';styleAction(a);
+    return a;
+  }
+  library.id='video-studio';
+  el('h2','MEDTells Video Studio',library);
+  el('p','Keep original clips, scripts, captions and finished videos in 01 - MEDTells. Drive transfers are manual. Only use material cleared for marketing.',library);
+  el('h3','1. Choose your footage',library);
+  externalLink(library,'Upload or download in Drive',projectDrive);
+  el('p','Create a project folder in Drive. Use New → File upload for originals. Select a file and choose Download to use it in Adobe.',library);
+  el('h3','2. Prepare your script',library);
+  const prompt=el('label','Autism 360 • 60-second draft • MEDTells character',library);
+  const script=el('textarea',[
+    '00–10 • Character on camera\nWhat if eight people could help one family find support? At MEDTells, we’re inviting you to make fourteen dollars a month your giving goal.',
+    '10–20 • Show family routines\nImagine a family planning a school day, looking for learning resources and keeping caregivers connected. That’s the idea behind the proposed Autism 360 membership.',
+    '20–33 • Show $12.60 + $1.40\nUnder the proposed plan, twelve dollars and sixty cents of each gift would go toward family assistance. One dollar and forty cents would cover administration, including fees.',
+    '33–48 • Show eight gifts and one membership\nEight gifts would provide a hundred dollars and eighty cents for assistance. With approval and available funds, Ladies Turn Global could pay MEDTells one hundred dollars for one eligible family’s monthly membership.',
+    '48–60 • Character returns. Show medtells.com/autism-family-support/\nVisit MEDTells dot com and choose Autism Family Support. Review the disclosures and confirm the recipient before giving. Monthly gifts aren’t automatic. Tax deductibility is unconfirmed.'
+  ].join('\n\n'),library);
+  script.id='studio-script';prompt.htmlFor=script.id;script.rows=12;script.style.width='100%';
+  el('p','Edits last until you reload. Save your script and upload it to the project folder.',library);
+  const save=el('button','Download script',library);save.type='button';styleAction(save);
+  save.onclick=()=>{
+    const url=URL.createObjectURL(new Blob([script.value],{type:'text/plain;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download='MEDTells-script.txt';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
   };
+  el('h3','3. Edit in Adobe',library);
+  externalLink(library,'Open Adobe Express','https://express.adobe.com/');
+  el('p','Start a video, import the clips and record the narration. Add captions and hold the final address on screen. Export MP4 at 1920 × 1080 for web or 1080 × 1920 for vertical video.',library);
+  el('h3','4. Review and store the export',library);
+  el('p','Check timing, sound, captions, disclosures and the destination link. Name the file MEDTells_Campaign_Format_v01.mp4. Upload it to the project folder, then reopen it in Drive to verify playback. Attach approved media separately when scheduling.',library);
+  externalLink(library,'Save finished video in Drive',projectDrive);
 
   const instructions=[["1. Sign in","Sign in as Owner at medtells.com/master-admin/ and open Marketing Orchestrator. Return to Master Controller if authorization expires."],["2. Select a business","Choose one of the five businesses and select or create the product or service."],["3. Generate campaign copy","In MEDTells, open Growth Studio. Use a free local template or confirm a potentially billable OpenAI request. Transfer the caption to Campaign creator. Optional voiceover files stay on this device."],["4. Prepare and save","Enter title, channel, date and copy. Save the draft or use Campaign Scheduler to create scheduled campaign drafts."],["5. Select media","Open Download / Select Media in the centralized Google Drive library. Check media and rights. Media is not automatically attached."],["6. Review before approval","Find the saved campaign and open Review and approve draft. Review copy, destination and schedule. Check the confirmation and approve only when satisfied. Approval alone does not publish."],["7. Authorize delivery","Open Review delivery & manual tasks. Check the review box. Add a manual task and download its calendar reminder, or open Review delivery for connected accounts. Verify actual account, time and media. Authorize public post only when ready. Unconnected channels and TikTok require manual posting."],["8. Monitor and troubleshoot","Check Delivery queue and verify publication on the network. Cancel pending deliveries if needed. After a campaign, enter cumulative results under Record campaign results. Download the current business results from Overview. Calendar files must be updated manually if tasks change. For Gemini errors, sign in again or use Test All 9 Gemini Functions. Keep free-tier billing and do not use Vertex AI. Never submit patient or confidential information."]];
   const help=el('details','',document.querySelector('main'));
@@ -242,7 +278,6 @@
   window.showDelivery=()=>{
     releaseVideo();
     renderReadiness();
-    renderLibrary();
     renderScheduler();
     section.replaceChildren();
     const top=el('div','',section);top.className='bar';
