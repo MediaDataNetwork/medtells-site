@@ -23,6 +23,9 @@ const base = process.env.MARKETPLACE_BASE || 'http://127.0.0.1:8765';
    await page.getByRole('heading',{name:'Explore our products & services',exact:true}).waitFor();
    const divisions=page.locator('#divisions article'), products=page.locator('#products article');
    assert.equal(await divisions.count(),12);
+   const donateCard=divisions.filter({has:page.getByRole('heading',{name:'Autism 360',exact:true})}).getByRole('link',{name:'Donate for Autism',exact:true});
+   assert.ok(await donateCard.isVisible());
+   assert.equal(await donateCard.getAttribute('href'),'/autism-family-support/');
    assert.equal(await products.count(),22);
    assert.equal(await page.locator('#divisions').isVisible(),true);
    assert.equal(await page.locator('#products').isVisible(),false);
@@ -75,6 +78,22 @@ const base = process.env.MARKETPLACE_BASE || 'http://127.0.0.1:8765';
     assert.equal(await page.getByRole('link',{name:'Already have an invoice?',exact:true}).getAttribute('href'),'/pay-invoice/');
     assert.ok(await page.locator('.detail-photo').evaluate(el=>el.complete&&el.naturalWidth>0),'missing product artwork');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),'detail page overflow: '+item.title);
+    if(item.title==='Autism 360'){
+     const donate=page.locator('.order-card').getByRole('link',{name:'Donate for Autism',exact:true});
+     assert.ok(await donate.isVisible());
+     assert.equal(await donate.getAttribute('href'),'/autism-family-support/');
+     assert.ok((await donate.boundingBox()).y < (await page.locator('.detail-price').boundingBox()).y,'donation must appear above request a quote');
+     await donate.click();
+     await page.waitForURL(base+'/autism-family-support/');
+     await page.getByRole('heading',{name:'Help an Autism Family Thrive',exact:true}).waitFor();
+     // The existing giving calculator adds amount and goal query parameters.
+     const handoff=page.locator('#donate-link');
+     await handoff.waitFor({state:'visible'});
+     const destination=new URL(await handoff.getAttribute('href'),base);
+     assert.equal(destination.origin,base);
+     assert.equal(destination.pathname,'/autism-family-support/donate/');
+     assert.equal((await page.goto(base+item.href)).status(),200);
+    }
     if(item.title==='GreenBridge Mobile'){
      assert.equal(orderHref,'/greenbridge/#plans');
      assert.equal(await page.getByRole('link',{name:'Continue to Perch Mobile'}).getAttribute('href'),'https://perchmobile.app/plans?ref=GB1');
