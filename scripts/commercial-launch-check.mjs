@@ -5,7 +5,7 @@ for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,de
  const browser=await engine.launch({headless:true});
  try{
   const context=await browser.newContext(options), page=await context.newPage();
-  for(const [path,heading] of [['/get-started/','How can MEDTells help you?'],['/demo/','See MEDTells in action.'],['/commercial-packages/','Choose the solution for your organization.'],['/support/','How can we help you?']]){
+  for(const [path,heading] of [['/get-started/','How can MEDTells help you?'],['/demo/','See MEDTells in action.'],['/commercial-packages/','Choose the solution for your organization.'],['/support/','How can we help you?'],['/marketing-orchestrator/','Marketing Orchestrator']]){
    const res=await page.goto(base+path);assert.equal(res.status(),200);
    await page.getByRole('heading',{name:heading,exact:true}).waitFor();
    assert.equal(await page.locator('header a.brand').getAttribute('href'),'/');
@@ -13,6 +13,11 @@ for(const [engine,options] of [[chromium,devices['Desktop Chrome']],[chromium,de
    assert.ok(await page.locator('a[href^="mailto:team@medtells.com"]').count());
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),path+' overflows viewport');
   }
+  await page.goto(base+'/commercial-packages/');
+  await page.locator('#marketing').getByRole('link',{name:'Explore offering'}).click();
+  await page.waitForURL(base+'/marketing-orchestrator/');
+  assert.ok((await page.getByRole('link',{name:'Request a proposal',exact:true}).first().getAttribute('href')).startsWith('mailto:team@medtells.com?subject='));
+  assert.equal(await page.getByRole('link',{name:'Existing customer sign-in',exact:true}).getAttribute('href'),'https://medtells-marketing-protected.scoryell.workers.dev/customer/');
   await page.goto(base+'/get-started/');
   await page.getByRole('link',{name:'Try Practice360',exact:true}).click();
   await page.waitForURL(base+'/practice360/');
