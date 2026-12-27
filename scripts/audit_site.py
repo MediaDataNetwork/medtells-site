@@ -26,10 +26,12 @@ def check(source, url):
         backend=root/'backend/marketing'
         worker=(backend/'worker.mjs').read_text(encoding='utf-8')
         customer=(backend/'customer.mjs').read_text(encoding='utf-8')
-        routes={'/customer/':'customer.html','/customer/client.js':'customer.js','/customer/style.css':'customer.css'}
+        routes={'/':'index.html','/customer/':'customer.html','/customer/client.js':'customer.js','/customer/style.css':'customer.css'}
         target=routes.get(p.path)
         dispatch="if(url.pathname.startsWith('/customer/'))return customerRoute(request,env)" in worker
-        if p.path=='/customer/':
+        if p.path=='/':
+            mapped="env.ASSETS.fetch(url.pathname==='/'?new Request(origin+'/index.html'):request)" in worker
+        elif p.path=='/customer/':
             mapped="(path==='/customer/'||path==='/customer-admin/'))return await asset(env,'/customer.html',admin)" in customer
         else:
             mapped="['/customer/client.js','/customer/style.css'].includes(path))return await asset(env,path.endsWith('.js')?'/customer.js':'/customer.css')" in customer
