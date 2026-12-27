@@ -1,0 +1,79 @@
+name: Marketing Orchestrator sales release
+on:
+  pull_request:
+    branches: [main]
+    paths: ['marketing-orchestrator/**','commercial-packages/index.html','get-started/index.html','demo/index.html','scripts/commercial-launch-check.mjs','.github/workflows/marketing-sales-release.yml']
+  push:
+    branches: [main]
+    paths: ['marketing-orchestrator/**','commercial-packages/index.html','get-started/index.html','demo/index.html','scripts/commercial-launch-check.mjs','.github/workflows/marketing-sales-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Audit local routes
+        run: python3 scripts/audit_site.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exercise desktop and mobile commercial routes
+        run: |
+          npm install --no-save --ignore-scripts @playwright/test@1.51.1
+          npx playwright install --with-deps chromium webkit
+          python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/medtells-sales-server.log 2>&1 &
+          for i in $(seq 1 15); do curl -fsS http://127.0.0.1:8765/marketing-orchestrator/ >/dev/null && break; sleep 1; done
+          node scripts/commercial-launch-check.mjs
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pages: write
+    concurrency:
+      group: medtells-training-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm Pages source and request publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          gh api "repos/$GH_REPO/pages" | jq -e '.build_type=="legacy" and .source.branch=="main" and .source.path=="/" and .cname=="medtells.com"'
+          gh api --method POST "repos/$GH_REPO/pages/builds" >/tmp/pages-request.json
+      - name: Verify live sales page and its entry points
+        run: |
+          set -eu
+          for i in $(seq 1 30); do
+            matched=yes
+            for route in marketing-orchestrator commercial-packages get-started demo; do
+              if ! curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "https://medtells.com/$route/?release=$GITHUB_SHA&attempt=$i" -o "/tmp/sales-$route.html" || ! cmp -s "/tmp/sales-$route.html" "$route/index.html"; then
+                matched=no
+                break
+              fi
+            done
+            if [ "$matched" = yes ]; then
+              echo 'PASS live product page, packages, get started and sample campaign'
+              exit 0
+            fi
+            sleep 8
+          done
+          echo '::error::Live sales publication does not match source'
+          exit 1
+      - name: Verify existing customer sign-in is reachable
+        run: |
+          set -eu
+          curl -fsSL --max-time 20 'https://medtells-marketing-protected.scoryell.workers.dev/customer/' -o /tmp/marketing-customer-signin.html
+          grep -Fq 'Business workspace' /tmp/marketing-customer-signin.html
+          echo 'PASS customer sign-in page reachable; authenticated acceptance is separate'
