@@ -94,7 +94,8 @@ try{
   await companyCard.getByText('Service orders & fulfillment',{exact:true}).click();
   const adminOrder=companyCard.locator('article').filter({has:ap.getByRole('heading',{name:'Marketing Orchestrator',exact:true})});
   const step=async(action,state,reference)=>{
-    await adminOrder.getByLabel('Action',{exact:true}).selectOption(action);
+    await expect(adminOrder).toBeVisible();
+    await adminOrder.locator('form select').selectOption(action);
     await adminOrder.getByLabel('Reference (no credentials or patient data)').fill(reference);
     if(action==='invoice')await adminOrder.getByLabel('Hosted Stripe invoice link').fill('https://invoice.stripe.com/i/SyntheticBrowserOnly');
     await adminOrder.locator('form button').click();
