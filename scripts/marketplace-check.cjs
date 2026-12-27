@@ -84,8 +84,10 @@ const base = process.env.MARKETPLACE_BASE || 'http://127.0.0.1:8765';
      assert.equal(await donate.getAttribute('href'),'/autism-family-support/');
      await donate.click();
      await page.waitForURL(base+'/autism-family-support/');
-     assert.ok(await page.locator('a[href="/autism-family-support/donate/"]').count(),'missing existing donation handoff');
-     await page.goBack();
+     await page.getByRole('heading',{name:'Help an Autism Family Thrive',exact:true}).waitFor();
+     await page.locator('a[href="/autism-family-support/donate/"]').waitFor({state:'attached'});
+     assert.equal(await page.locator('#donate-link').getAttribute('href'),'/autism-family-support/donate/');
+     assert.equal((await page.goto(base+item.href)).status(),200);
     }
     if(item.title==='GreenBridge Mobile'){
      assert.equal(orderHref,'/greenbridge/#plans');
