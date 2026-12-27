@@ -153,8 +153,8 @@ try{
  });
  await scenario('Education demonstration (local simulated result)',devices['Desktop Chrome'],async p=>{
   await go(p,'/training/master-demo/');
-  await p.waitForFunction(()=>!!window.trainingDemo);
-  assert.equal(await p.evaluate(()=>trainingDemo.data.length),14);
+  await p.locator('#lessons button').first().waitFor();
+  assert.equal(await p.locator('#lessons button').count(),14);
   await p.locator('#fill').click();await p.locator('#save').click();
   assert.match(await p.locator('#outcome').innerText(),/SIMULATED RESULT/);
  });
@@ -162,7 +162,7 @@ try{
   await go(p,'/pay-invoice/');
   await p.locator('#invoice-link').fill('https://example.invalid/i/not-a-real-invoice');
   await p.locator('#open-invoice').click();
-  assert.ok((await p.locator('#link-status').innerText()).trim(),'Missing link validation message');
+  assert.match(await p.locator('#link-status').innerText(),/Please use the complete secure Stripe invoice link/);
   assert.equal(new URL(p.url()).pathname,'/pay-invoice/');
  });
 }finally{await browser.close();}
