@@ -135,7 +135,7 @@ def run():
         check(name,request(client,path),lambda r: denial(r,{},True))
     check("Cross-origin executive challenge denied",request(client,"/auth/login/begin",b"{}",source="https://example.invalid"),lambda r: denial(r,{"error":"Not authorized"}))
     check("Executive passkey challenge",request(client,"/auth/login/begin",b"{}"),lambda r: challenge(r,"__Host-mt_challenge"))
-    check("Customer workspace sign-in",request(client,"/customer/"),lambda r: page(r,b"Business workspace",b"Join company and create passkey"))
+    check("Customer workspace sign-in",request(client,"/customer/"),lambda r: page(r,b"Business workspace",b"Join company and create passkey",b"My services",b"Request selected services"))
     for name,path in [
         ("Anonymous customer session denied","/customer/api/session"),
         ("Anonymous customer campaign API denied","/customer/api/campaigns"),
@@ -143,9 +143,12 @@ def run():
         ("Anonymous customer delivery API denied","/customer/api/deliveries"),
         ("Anonymous customer operations denied","/customer/api/operations"),
         ("Anonymous customer audit denied","/customer/api/audit"),
-        ("Anonymous customer administration denied","/customer-admin/api/tenants")
+        ("Anonymous customer administration denied","/customer-admin/api/tenants"),
+        ("Anonymous commercial catalogue and orders denied","/customer/api/commercial"),
+        ("Anonymous commercial administration denied","/customer-admin/api/commercial/00000000-0000-0000-0000-000000000000")
     ]:
         check(name,request(client,path),lambda r: denial(r,{"error":"Not authorized"},True))
+    check("Anonymous commercial service request denied",request(client,"/customer/api/commercial/request",b'{"services":["marketing"]}'),lambda r: denial(r,{"error":"Not authorized"},True))
     check("Customer passkey challenge",request(client,"/customer/auth/login/begin",b"{}"),lambda r: challenge(r,"__Host-mc_challenge"))
     lines = [line for _,line in checks]
     for line in lines:
@@ -159,3 +162,4 @@ def run():
 
 if __name__ == "__main__":
     sys.exit(run())
+

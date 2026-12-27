@@ -10,6 +10,7 @@ const db=new DatabaseSync(':memory:');
 db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
 const migration=readFileSync(new URL('./customer-schema.sql',import.meta.url),'utf8');db.exec(migration);db.exec(migration);
 const opsMigration=readFileSync(new URL('./customer-operations-schema.sql',import.meta.url),'utf8');db.exec(opsMigration);db.exec(opsMigration);
+const cm=readFileSync(new URL('./customer-commercial-schema.sql',import.meta.url),'utf8');db.exec(cm);db.exec(cm);
 const DB={prepare(query){
   const statement=db.prepare(query);let params=[];
   return {bind(...p){params=p;return this},first:()=>statement.get(...params),all:()=>({results:statement.all(...params)}),run:()=>({meta:statement.run(...params)})}
@@ -62,6 +63,33 @@ assert.equal((await call('/customer/auth/register/begin',{invite:a.invite,name:'
 assert.deepEqual(await asJSON(await call('/customer/api/session',undefined,ca),200),{tenant:'Alpha Test',name:'Alice',role:'owner'});
 assert.deepEqual(await asJSON(await call('/customer/api/session',undefined,cb),200),{tenant:'Beta Test',name:'Bob',role:'owner'});
 assert.equal((await call('/customer/api/campaigns')).status,403);
+const adminOrder=(tenant,service,action,revision,extra={})=>call('/customer-admin/api/commercial/'+tenant+'/'+service+'/'+action,{revision,confirm:true,reference:'Synthetic QA reference',...extra},'',owner);
+assert.equal((await call('/customer/api/commercial')).status,403);
+assert.equal((await call('/customer-admin/api/commercial/'+a.tenant,undefined,ca)).status,403);
+assert.equal((await call('/customer/api/campaigns',undefined,ca)).status,403);
+assert.equal((await call('/customer/api/drive-assets',undefined,ca)).status,403);
+const requestOrder=async(cookie,services)=>asJSON(await call('/customer/api/commercial/request',{services},cookie),200);
+await requestOrder(ca,['marketing','workflow']);
+await requestOrder(ca,['marketing']); // idempotent
+assert.equal((await asJSON(await call('/customer/api/commercial',undefined,ca),200)).orders.length,2);
+assert.equal((await asJSON(await call('/customer/api/commercial',undefined,cb),200)).orders.length,0);
+assert.equal((await adminOrder(a.tenant,'marketing','activate',1)).status,409);
+assert.equal((await adminOrder(a.tenant,'marketing','invoice',1,{invoice_url:'https://evil.example/i/fake'})).status,400);
+assert.equal((await adminOrder(a.tenant,'marketing','invoice',1,{invoice_url:'https://invoice.stripe.com/i/SyntheticOnly'})).status,200);
+assert.equal((await adminOrder(a.tenant,'marketing','approve',1)).status,409);
+assert.equal((await adminOrder(a.tenant,'marketing','approve',2)).status,200);
+assert.equal((await call('/customer/api/campaigns',undefined,ca)).status,403);
+assert.equal((await adminOrder(a.tenant,'marketing','activate',3)).status,200);
+assert.equal((await adminOrder(a.tenant,'marketing','deliver',4)).status,200);
+assert.equal((await asJSON(await call('/customer/api/commercial',undefined,ca),200)).orders.find(o=>o.service==='workflow').state,'requested');
+assert.equal((await adminOrder(a.tenant,'marketing','suspend',5)).status,200);
+assert.equal((await call('/customer/api/campaigns',undefined,ca)).status,403);
+assert.equal((await adminOrder(a.tenant,'marketing','resume',6)).status,200);
+assert.equal((await call('/customer/api/campaigns',undefined,ca)).status,403);
+assert.equal((await adminOrder(a.tenant,'marketing','activate',7)).status,200);
+await requestOrder(cb,['marketing']);
+for(const [i,action] of ['invoice','approve','activate'].entries())assert.equal((await adminOrder(b.tenant,'marketing',action,i+1,{invoice_url:'https://invoice.stripe.com/i/SyntheticOnlyB'})).status,200);
+
 for(const endpoint of ['operations','drive-assets','deliveries','audit'])assert.equal((await call('/customer/api/'+endpoint)).status,403);
 assert.equal((await asJSON(await call('/customer/api/operations',undefined,ca),200)).automaticPublishing,false);
 const drive={url:'https://drive.google.com/file/d/SyntheticTest12345/view',name:'Synthetic test',kind:'video'};
@@ -87,6 +115,8 @@ const viewerInvite=await asJSON(await call('/customer/api/invite',{role:'viewer'
 const viewerAuth=authenticator(),vreg=await passkey(viewerAuth,viewerInvite.invite,'Viewer');await asJSON(vreg,201);const cv=getCookie(vreg);
 assert.equal((await call('/customer/api/campaigns',undefined,cv)).status,200);
 assert.equal((await call('/customer/api/campaigns',draft,cv)).status,403);
+assert.equal((await call('/customer/api/commercial/request',{services:['autism']},cv)).status,403);
+assert.equal((await asJSON(await call('/customer/api/commercial',undefined,cv),200)).orders.find(o=>o.service==='marketing').invoice_url,null);
 assert.equal((await call('/customer/api/members',undefined,cv)).status,404);
 assert.equal((await call('/customer/api/invite',{role:'owner'},ca)).status,403);
 const viewer=(await asJSON(await call('/customer/api/members',undefined,ca),200)).members.find(m=>m.role==='viewer');
@@ -113,3 +143,4 @@ assert.equal((await passkey(authA,null,null,false)).status,200);
 assert.equal(db.prepare('SELECT COUNT(*) n FROM customer_audit WHERE tenant_id=?').get(a.tenant).n>0,true);
 assert.equal(db.prepare('SELECT COUNT(*) n FROM marketing_keys').get().n,0);
 console.log('Customer workspaces: cryptographic enrollment, tenant boundaries, role checks, revocation, replay protection and executive isolation passed.');
+

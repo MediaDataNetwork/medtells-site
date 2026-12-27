@@ -52,3 +52,36 @@ Set the separate Worker secret DELIVERY_ENABLED to yes only after authorization.
 Dates use America/Los_Angeles, including daylight saving. Pick a 5-minute slot at least one minute and at most 90 days ahead. Refresh the queue for current results. Cancel before dispatch. Editing, deleting or revoking a saved campaign cancels waiting jobs. Revoking the approving passkey also cancels its waiting jobs. Scheduled items over 30 minutes late expire. Blocked or expired jobs require fresh scheduling. Accepted indicates an upload receipt only. Review means the outcome is uncertain. Check the destination directly, then create a new draft only if no post exists. Sending older than 15 minutes moves to Review. No blind retries. Each scheduled delivery keeps an approval snapshot and audit history, separate from local JSON backups. The dashboard shows up to 500 entries, prioritizing active items.
 
 TikTok is a manual reminder with caption copying. Create and post the video in the official app and mark it complete. Email and X use manual export. No content is sent from these three channels by this scheduler.
+
+
+## Central customer commercial lifecycle
+
+Use the existing Master Controller owner session to open Customer administration.
+Create a company and issue its one-time enrollment invitation. After the owner
+registers a device passkey, the company can select any of the ten existing service
+categories in My services. Service orders are scoped to that company. Finance
+must issue the real invoice in the existing Stripe account and provide its
+hosted invoice link and reference; no Stripe calls or charges are made here.
+Open the company's Service orders & fulfillment panel to record the issued
+invoice, verify payment or authorized contractual terms, confirm provisioning,
+and record completed delivery. The reference fields are for non-sensitive
+business references, not patient data, access tokens or credentials.
+
+New companies are subject to the marketing entitlement: activation enables
+their private campaign, Drive-reference and manual delivery desk; suspension
+or cancellation denies these APIs. Existing companies keep their existing
+marketing access. For the other nine categories, activation and delivery are
+operator-confirmed external fulfillment records, not automatic provisioning
+or proof that partner systems are operational. Revoke access at the relevant
+partner before recording suspension. Marking an invoice approved does not
+automatically collect funds; cancellation does not issue a refund. The existing
+company-wide suspension still invalidates customer sessions.
+
+Release applies only the idempotent customer-commercial-schema.sql on the
+existing medtells-marketing-db before deploying the Worker. No data is copied
+or altered, and no additional storage, secrets, or billing are required.
+The synthetic acceptance tests never contact Stripe or external partners,
+publish posts or use real customer data. Live anonymous smoke tests verify
+the sign-in UI, service API boundaries, and WebAuthn challenge contracts;
+physical passkey enrollment and an actual paid invoice are separate acceptance
+activities.

@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs';
 import {customerRoute} from './customer.mjs';
 import {origin} from './auth.mjs';
 const db=new DatabaseSync(':memory:');
-for(const name of ['schema.sql','customer-schema.sql','customer-operations-schema.sql']){
+for(const name of ['schema.sql','customer-schema.sql','customer-operations-schema.sql','customer-commercial-schema.sql']){
   db.exec(readFileSync(new URL('./'+name,import.meta.url),'utf8'));
 }
 const DB={prepare(query){
@@ -78,6 +78,35 @@ try{
   await p.locator('#member-name').fill('Synthetic Owner A');
   await p.getByRole('button',{name:'Join company and create passkey'}).click();
   await expect(p.getByRole('heading',{name:'Synthetic Browser A',exact:true})).toBeVisible({timeout:15000});
+  await expect(p.locator('#commercial')).toBeVisible();
+  await expect(p.locator('#editor')).toBeHidden();
+  await p.getByLabel('Marketing Orchestrator',{exact:true}).check();
+  await p.getByLabel('Enterprise workflow',{exact:true}).check();
+  await p.getByRole('button',{name:'Request selected services'}).click();
+  const order=p.locator('#service-orders article').filter({has:p.getByRole('heading',{name:'Marketing Orchestrator',exact:true})});
+  await expect(order.getByText('Requested',{exact:true})).toBeVisible();
+  // Separate platform-owner UI records an illustrative issued invoice, approval,
+  // activation and fulfillment. The fake hosted link is never opened.
+  const adminBrowser=await openBrowser({admin:true});
+  const ap=adminBrowser.page;
+  await ap.goto(origin+'/customer-admin/');
+  const companyCard=ap.locator('#tenants > article').filter({has:ap.getByRole('heading',{name:'Synthetic Browser A',exact:true})});
+  await companyCard.getByText('Service orders & fulfillment',{exact:true}).click();
+  const adminOrder=companyCard.locator('article').filter({has:ap.getByRole('heading',{name:'Marketing Orchestrator',exact:true})});
+  const step=async(action,state,reference)=>{
+    await adminOrder.getByLabel('Action',{exact:true}).selectOption(action);
+    await adminOrder.getByLabel('Reference (no credentials or patient data)').fill(reference);
+    if(action==='invoice')await adminOrder.getByLabel('Hosted Stripe invoice link').fill('https://invoice.stripe.com/i/SyntheticBrowserOnly');
+    await adminOrder.locator('form button').click();
+    await expect(adminOrder.getByText(state,{exact:true})).toBeVisible();
+  };
+  await step('invoice','Invoice available','QA invoice 001');
+  await p.getByRole('button',{name:'Refresh services'}).click();
+  await expect(order.getByRole('link',{name:'Open secure Stripe invoice'})).toBeVisible();
+  await expect(p.locator('#editor')).toBeHidden();
+  await step('approve','Approved for activation','QA approval 001');
+  await step('activate','Active','QA activation 001');
+  await p.getByRole('button',{name:'Refresh services'}).click();
   await expect(p.locator('#editor')).toBeVisible();
   await p.locator('#title').fill('Synthetic campaign');
   await p.locator('#channel').selectOption('Facebook');
@@ -101,21 +130,29 @@ try{
   await p.locator('#delivery-time').fill(future.toISOString().slice(0,16));
   await p.getByRole('button',{name:'Schedule manual delivery'}).click();
   await expect(p.locator('#deliveries').getByText('Scheduled — manual',{exact:false})).toBeVisible();
+  await step('deliver','Delivery confirmed','QA fulfillment 001');
   await logoutAndLogin(p,'Synthetic Browser A');
   await expect(p.getByRole('heading',{name:'Synthetic campaign',exact:true})).toBeVisible();
   await expect(p.locator('#deliveries').getByText('Scheduled — manual',{exact:false})).toBeVisible();
+  await expect(order.getByText('Delivery confirmed',{exact:true})).toBeVisible();
+  await step('suspend','Suspended','QA suspension 001');
+  await p.getByRole('button',{name:'Refresh services'}).click();
+  await expect(p.locator('#editor')).toBeHidden();
+  assert.equal(await p.evaluate(async()=> (await fetch('/customer/api/campaigns')).status),403);
+  await adminBrowser.context.close();
   // A second independent tenant uses WebAuthn without the 2025 JSON helper APIs.
   const company=await createCompany('Synthetic Browser B');
   const b=await openBrowser({compatibility:true});
   await enroll(b.page,'Synthetic Browser B','Synthetic Owner B',company.invite);
-  await expect(b.page.getByText('No campaigns yet.',{exact:true})).toBeVisible();
-  await expect(b.page.getByText('No Drive file references registered.',{exact:true})).toBeVisible();
-  await expect(b.page.getByText('No manual deliveries scheduled.',{exact:true})).toBeVisible();
+  await expect(b.page.getByText('No service orders yet.',{exact:true})).toBeVisible();
+  await expect(b.page.locator('#editor')).toBeHidden();
+  assert.equal(await b.page.evaluate(async()=> (await fetch('/customer/api/campaigns')).status),403);
   await logoutAndLogin(b.page,'Synthetic Browser B');
   assert.equal(await b.page.evaluate(async()=> (await fetch('/customer-admin/api/tenants')).status),403);
   await b.context.close();
   await a.context.close();
   assert.equal(db.prepare('SELECT COUNT(*) n FROM customer_members').get().n,2);
   assert.equal(db.prepare('SELECT COUNT(*) n FROM marketing_keys').get().n,0);
-  console.log('PASS actual Chromium WebAuthn: admin handoff, enrollment, re-login, legacy JSON compatibility, campaign, Drive reference, approval, manual schedule and tenant isolation. Synthetic local data only; no publication.');
+  console.log('PASS actual Chromium WebAuthn: admin handoff, enrollment, re-login, legacy JSON compatibility, commercial lifecycle, invoice approval, activation, campaign, Drive reference, manual schedule, delivery, suspension and tenant isolation. Synthetic local data only; no publication.');
 }finally{await browser.close();db.close()}
+

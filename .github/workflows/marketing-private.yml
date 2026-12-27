@@ -29,7 +29,7 @@ jobs:
           node-version: '24'
       - name: Test private workspace
         working-directory: backend/marketing
-        run: npm ci --ignore-scripts --no-audit && node training.test.mjs && node test.mjs && node publishing.test.mjs && node owner-sso.test.mjs && node customer.test.mjs && node customer-onboarding-ui.test.mjs && node --check ../../marketing-controller/customer.js && node --check ../../marketing-controller/planner.js && node --check ../../marketing-controller/publishing.js
+        run: npm ci --ignore-scripts --no-audit && node training.test.mjs && node test.mjs && node publishing.test.mjs && node owner-sso.test.mjs && node customer-commercial.test.mjs && node customer.test.mjs && node customer-onboarding-ui.test.mjs && node --check ../../marketing-controller/customer.js && node --check ../../marketing-controller/planner.js && node --check ../../marketing-controller/publishing.js
       - name: Exercise real browser customer enrollment and campaign workflow
         working-directory: backend/marketing
         run: |
@@ -77,7 +77,16 @@ jobs:
           assert config['d1_databases'][0]['database_name'] == 'medtells-marketing-db', 'Unexpected D1 database'
           print('Production target and credential presence verified; no credentials printed.')
           PY
-      - name: Release existing Worker without database changes
+      - name: Apply additive commercial schema on the existing customer database
+        working-directory: backend/marketing
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then unset CLOUDFLARE_ACCOUNT_ID; fi
+          npx --no-install wrangler d1 execute medtells-marketing-db --remote --file=customer-commercial-schema.sql
+          npx --no-install wrangler d1 execute medtells-marketing-db --remote --command="SELECT version FROM customer_schema_version WHERE version=3"
+      - name: Release existing Worker with preserved bindings
         working-directory: backend/marketing
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -97,3 +106,4 @@ jobs:
       - name: Verify live sign-in and private API protections
         working-directory: backend/marketing
         run: python3 verify-production.py
+

@@ -2,6 +2,7 @@ import {generateRegistrationOptions,generateAuthenticationOptions,verifyRegistra
 import {Buffer} from 'node:buffer';
 import {origin} from './auth.mjs';
 import {isOperationsPath,operations} from './customer-operations.mjs';
+import {commercialReady,marketingAllowed,isCommercialPath,commercialCustomer,commercialAdmin} from './customer-commercial.mjs';
 
 const rpID=new URL(origin).hostname, sessionAge=14400, inviteAge=86400;
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'};
@@ -131,6 +132,15 @@ function campaignData(data){
 async function customerApi(req,env,path){
   const db=env.DB,user=await identity(req,db);
   if(!user)return deny();
+  if(isCommercialPath(path)){
+    if(!['GET','POST'].includes(req.method))return deny();
+    let data;if(req.method==='POST'){await throttle(req,env,'commercial');data=await body(req)}
+    const r=await commercialCustomer(db,path,req.method,user,data);return reply(r.status,r.data);
+  }
+  if((isOperationsPath(path)&&path!=='audit')||path==='campaigns'||path.startsWith('campaigns/')){
+    if(!await commercialReady(db))return reply(503,{error:'Commercial workspace migration required'});
+    if(!await marketingAllowed(db,user.tenant_id))return deny();
+  }
   if(isOperationsPath(path)){
     if(!['GET','POST'].includes(req.method))return deny();
     let data;
@@ -194,6 +204,11 @@ async function customerApi(req,env,path){
 async function adminApi(req,env,path,owner){
   if(owner?.kind!=='master-owner-v1')return deny();
   const db=env.DB,actor='platform-owner';
+  if(isCommercialPath(path)){
+    if(!['GET','POST'].includes(req.method))return deny();
+    let data;if(req.method==='POST'){await throttle(req,env,'commercial-admin');data=await body(req)}
+    const r=await commercialAdmin(db,path,req.method,data);return reply(r.status,r.data);
+  }
   if(req.method==='GET'&&path==='tenants'){
     const data=await sql(db,'SELECT t.id,t.name,t.status,t.created,(SELECT COUNT(*) FROM customer_members m WHERE m.tenant_id=t.id AND m.status=?) members FROM customer_tenants t ORDER BY t.created DESC LIMIT 250','active').all();
     return reply(200,{tenants:data.results});
@@ -203,9 +218,11 @@ async function adminApi(req,env,path,owner){
   const data=await body(req);
   if(path==='tenants'){
     if(!bounded(data.name,150))return reply(400);
+    if(!await commercialReady(db))return reply(503,{error:'Commercial workspace migration required'});
     const tenant=id(),token=random(),digest=await hash(token);
     await db.batch([
       sql(db,'INSERT INTO customer_tenants(id,name) VALUES(?,?)',tenant,data.name.trim()),
+      sql(db,'INSERT INTO customer_commercial_tenants(tenant_id) VALUES(?)',tenant),
       sql(db,'INSERT INTO customer_invites(digest,tenant_id,role,expires) VALUES(?,?,?,unixepoch()+?)',digest,tenant,'owner',inviteAge),
       audit(db,tenant,actor,'tenant-created',tenant)
     ]);
@@ -247,3 +264,4 @@ export async function customerRoute(req,env,platformOwner=null){
     return missing();
   }catch(e){if(e instanceof Http)return reply(e.status,{error:'Request rejected'});return reply(503,{error:'Customer workspace unavailable'})}
 }
+
