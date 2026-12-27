@@ -75,6 +75,15 @@ const base = process.env.MARKETPLACE_BASE || 'http://127.0.0.1:8765';
     assert.equal(await page.getByRole('link',{name:'Already have an invoice?',exact:true}).getAttribute('href'),'/pay-invoice/');
     assert.ok(await page.locator('.detail-photo').evaluate(el=>el.complete&&el.naturalWidth>0),'missing product artwork');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),'detail page overflow: '+item.title);
+    if(item.title==='Autism 360'){
+     const donate=page.getByRole('link',{name:'Donate for Autism',exact:true});
+     assert.ok(await donate.isVisible());
+     assert.equal(await donate.getAttribute('href'),'/autism-family-support/');
+     await donate.click();
+     await page.waitForURL(base+'/autism-family-support/');
+     assert.ok(await page.locator('a[href="/autism-family-support/donate/"]').count(),'missing existing donation handoff');
+     await page.goBack();
+    }
     if(item.title==='GreenBridge Mobile'){
      assert.equal(orderHref,'/greenbridge/#plans');
      assert.equal(await page.getByRole('link',{name:'Continue to Perch Mobile'}).getAttribute('href'),'https://perchmobile.app/plans?ref=GB1');
