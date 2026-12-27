@@ -73,6 +73,10 @@ assert.equal(customer.passkeyCalls(),1);
 const replay=await app('portal',a.shared);
 assert.equal(replay.$('invite-code').value,'');
 assert.equal(replay.passkeyCalls(),0);
+replay.eval('user={role:"owner"};prepareEnrollment("'+token+'")');
+assert.equal(replay.$('invite-code').value,'');
+assert.match(replay.$('message').textContent,/already signed in/);
+assert.equal(replay.passkeyCalls(),0);
 for(const bad of [
   'malformed JSON',
   JSON.stringify({code:'wrong',issued:Date.now()}),
