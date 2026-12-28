@@ -1,0 +1,4 @@
+.footer-row > nav {column-gap:clamp(.4rem,0.74vw,.65rem);justify-content:center}
+.mt-footer-actions {display:flex;gap:.65rem;flex-wrap:wrap;justify-content:center;max-width:100%}
+.mt-footer-actions > a.action {flex:1 0 13.7rem;padding-inline:.65rem;flex-wrap:nowrap;justify-content:center;max-width:100%}
+@media(max-width:74rem){.footer-row{justify-content:center}.footer-row > nav{flex-basis:100%}}
